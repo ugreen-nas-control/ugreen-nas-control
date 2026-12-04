@@ -18,22 +18,44 @@ export default {
     fan: { chip: 'ITE IT8613E', fans: { fan2: 'cpu', fan3: 'case', fan4: 'case' }, kind: 'probe', minPctFloor: 25 },
     verified: {
         leds: {
-            status: 'expected',
-            note: "UGREEN's LED driver lists the plain DXP6800 with six bay LEDs, but with another frame than the one that works on the DXP6800 Pro; the plugin has not been tried on this model. Use Identify to confirm the bay order."
+            status: 'community',
+            by: 'LiboGuo (issue 386)',
+            version: '5.8.0',
+            date: '2026-12-04',
+            ref: 'https://github.com/ugreen-nas-control/ugreen-nas-control/issues/386',
+            note: "Reported working on a DXP6800 Plus. UGREEN's LED driver lists the plain DXP6800 with another frame; the plain DXP6800 was not tested."
         },
         fans: {
-            status: 'expected',
-            note: "Same IT8613E as the DXP6800 Pro. UGREEN's own fan driver wires the whole DXP6800 family like the Pro (cpu on header 2, case fans on headers 3 and 4; header 4 is switched through UGREEN's register 0x1e, not yet checked on this model), but this model is probed first: fan control stays off until you confirm the result of the fan probe. Not run on this model yet."
+            status: 'community',
+            by: 'LiboGuo (issue 386)',
+            version: '5.8.0',
+            date: '2026-12-04',
+            ref: 'https://github.com/ugreen-nas-control/ugreen-nas-control/issues/386',
+            note: "Reported working on a DXP6800 Plus: the fan probe agrees with UGREEN's wiring (cpu on header 2, case fans on headers 3 and 4). Fan control stays off until you confirm the result of the fan probe. The plain DXP6800 was not tested."
         },
         case: {
-            status: 'expected',
-            note: 'Drawn like the DXP6800 Pro, as the plugin does for every model without a drawing of its own; not compared on a device.'
+            status: 'community',
+            by: 'LiboGuo (issue 386)',
+            version: '5.8.0',
+            date: '2026-12-04',
+            ref: 'https://github.com/ugreen-nas-control/ugreen-nas-control/issues/386',
+            note: 'Reported working on a DXP6800 Plus: six bays, M.2 slots m2-1, m2-2 and system. Drawn like the DXP6800 Pro; the plain DXP6800 was not tested.'
         },
-        sensors: { status: 'expected' },
-        panel: { status: 'expected' }
+        sensors: {
+            status: 'community',
+            by: 'LiboGuo (issue 386)',
+            version: '5.8.0',
+            date: '2026-12-04',
+            ref: 'https://github.com/ugreen-nas-control/ugreen-nas-control/issues/386',
+            note: 'Reported working on a DXP6800 Plus. The plain DXP6800 was not tested.'
+        },
+        panel: {
+            status: 'expected',
+            note: 'Both buttons read as released on a DXP6800 Plus; a press and the beeper are not confirmed.'
+        }
     },
     sources: ['https://github.com/ugreen-opensource/kernel-6.12'],
-    note: "Six bays. UGREEN's driver sources list the DXP6800 and a DXP6800+; nobody has reported either to this plugin yet. Fan control after a fan probe.",
+    note: 'Six bays. LEDs, fans, case view and sensors reported working on a DXP6800 Plus; the plain DXP6800 has not been reported. Fan control after a fan probe.',
     shots: false,
     fixture: { cpu: 'Intel Core i5-1235U', ram: { type: 'DDR5', mt: 4800 } }
 } satisfies Model;
