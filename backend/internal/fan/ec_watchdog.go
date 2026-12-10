@@ -226,8 +226,8 @@ func (p *Petter) tickEC(ec *EC, now time.Time) (st WatchdogStatus, ok bool, err 
 }
 
 // tickITE feeds the IT8613E watchdog. A keepalive write of a non-zero value also starts a stopped timer on this chip,
-// so it writes only to a timer the BIOS armed (iteRouted) or one seen counting down (see ite_watchdog.go); a
-// non-zero value that routes its reset nowhere is reported and left alone. While it87_wdt is loaded nothing at all is accessed.
+// so it writes only to a timer the BIOS armed (iteArmed) or one seen counting down (see ite_watchdog.go); a
+// non-zero value that fails iteArmed is reported and left alone. While it87_wdt is loaded nothing at all is accessed.
 func (p *Petter) tickITE(c *Chip, now time.Time) (st WatchdogStatus, ok bool, err error) {
 	if !isIT8613Model(productName()) {
 		return WatchdogStatus{}, false, nil
@@ -285,7 +285,7 @@ func (p *Petter) tickITE(c *Chip, now time.Time) (st WatchdogStatus, ok bool, er
 	}
 	n := int(cur.val)
 	p.status.Counter = &n
-	if !p.counting && !iteRouted(cur) {
+	if !p.counting && !iteArmed(cur) {
 		p.status.State = WdtNotCounting
 		p.record(now)
 		return p.status, true, nil
