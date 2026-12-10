@@ -1,6 +1,7 @@
 package fan
 
 import (
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -96,13 +97,13 @@ func plausibleTemp(t int) bool { return t >= tempMin && t <= tempMax }
 
 // temp reads a hwmon input in °C; an implausible reading is recorded in NotConnected and returns nil.
 func (s *Sensors) temp(source, path string) *int {
-	t, _ := s.tempOK(source, path)
+	t, _ := s.tempOK(readInt, source, path)
 	return t
 }
 
-// tempOK is temp that also says whether the file could be read.
-func (s *Sensors) tempOK(source, path string) (*int, bool) {
-	t := milli(path)
+// tempOK is temp that also says whether the file could be read; rd reads the integer in it.
+func (s *Sensors) tempOK(rd func(string) (int, bool), source, path string) (*int, bool) {
+	t := milliFrom(rd, path)
 	if t == nil {
 		return nil, false
 	}
@@ -117,8 +118,10 @@ func (s *Sensors) tempOK(source, path string) (*int, bool) {
 	return nil, true
 }
 
-func milli(path string) *int {
-	n, ok := readInt(path)
+func milli(path string) *int { return milliFrom(readInt, path) }
+
+func milliFrom(rd func(string) (int, bool), path string) *int {
+	n, ok := rd(path)
 	if !ok {
 		return nil
 	}
@@ -155,16 +158,62 @@ func (r *SensorReader) Read() Sensors {
 	}
 	fresh := false
 	if r.plan == nil || r.plan.hwmon != hwmonDir || r.plan.sys != sysDir || now().Sub(r.plan.found) >= sensorRediscover {
-		r.plan, fresh = discoverSensors(), true
-		r.plan.found = now()
+		r.rediscover(now())
+		fresh = true
 	}
 	s, ok := r.plan.read()
 	if !ok && !fresh {
-		r.plan = discoverSensors()
-		r.plan.found = now()
+		r.rediscover(now())
 		s, _ = r.plan.read()
 	}
 	return s
+}
+
+// rediscover drops the plan, closing its open files, and finds the sensors again.
+func (r *SensorReader) rediscover(now time.Time) {
+	r.plan.close()
+	r.plan = discoverSensors()
+	r.plan.found = now
+	r.plan.fds = &fdCache{files: map[string]*os.File{}}
+}
+
+// fdCache keeps the sensor files open and reads them from offset 0, which sysfs answers with a fresh value each time.
+// A failed read reopens the file once, so a replaced file is followed; a file that is gone is dropped.
+type fdCache struct {
+	files map[string]*os.File
+	buf   [64]byte
+}
+
+func (c *fdCache) readInt(path string) (int, bool) {
+	for attempt := 0; attempt < 2; attempt++ {
+		f := c.files[path]
+		if f == nil {
+			var err error
+			if f, err = os.Open(path); err != nil {
+				return 0, false
+			}
+			c.files[path] = f
+		}
+		n, err := f.ReadAt(c.buf[:], 0)
+		if err == nil || err == io.EOF {
+			if n == len(c.buf) {
+				return readInt(path) // longer than any temperature
+			}
+			if v, perr := strconv.Atoi(strings.TrimSpace(string(c.buf[:n]))); perr == nil {
+				return v, true
+			}
+		}
+		_ = f.Close()
+		delete(c.files, path)
+	}
+	return 0, false
+}
+
+func (c *fdCache) close() {
+	for p, f := range c.files {
+		_ = f.Close()
+		delete(c.files, p)
+	}
 }
 
 // sensorPlan is where the sensors are: the hwmon chips we read and the input files of each.
@@ -172,6 +221,13 @@ type sensorPlan struct {
 	hwmon, sys string // the roots it was found under
 	found      time.Time
 	chips      []chipPlan
+	fds        *fdCache // nil: open each file for every read
+}
+
+func (p *sensorPlan) close() {
+	if p != nil && p.fds != nil {
+		p.fds.close()
+	}
 }
 
 type chipPlan struct {
@@ -229,8 +285,12 @@ func discoverSensors() *sensorPlan {
 func (p *sensorPlan) read() (s Sensors, ok bool) {
 	s = Sensors{NVMeExtra: []Temp{}, NIC: []NICTemp{}, NotConnected: []NotConnected{}}
 	ok = true
+	rd := readInt
+	if p.fds != nil {
+		rd = p.fds.readInt
+	}
 	temp := func(source, path string) *int {
-		t, readable := s.tempOK(source, path)
+		t, readable := s.tempOK(rd, source, path)
 		ok = ok && readable
 		return t
 	}
