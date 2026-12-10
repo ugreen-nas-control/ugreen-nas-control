@@ -108,7 +108,7 @@ export const WATCHDOG = {
     sub: 'If the BIOS watchdog is on, the plugin feeds it while the system is alive. If the system freezes, the feed stops and the hardware resets the box. DXP4800 GT and iDX6011 Pro, and the DXP2800, DXP4800, DXP4800 Plus and Pro, DXP6800 Pro and DXP8800 Plus. On the last group the feed is not yet confirmed on hardware: switch the BIOS watchdog off if the box still resets.',
     tech: [
         'The plugin never arms it. It feeds a timer that is already running, and stopping or uninstalling never triggers a reset.',
-        'Feeds: DXP4800 GT and iDX6011 Pro (embedded controller) and the IT8613E models, where it writes only to a timer whose reset routing the BIOS set. A stale value with the BIOS watchdog off is never written. No feed on the DXP2800 GT, the plain iDX6011 and iDX6012.',
+        'Feeds: DXP4800 GT and iDX6011 Pro (embedded controller) and the IT8613E models, where it writes only to a timer whose registers show the BIOS armed it. A stale value with the BIOS watchdog off is never written. No feed on the DXP2800 GT, the plain iDX6011 and iDX6012.',
         'That a feed reloads the counter is not yet confirmed on hardware; the card says so if a feed did not take.'
     ],
     steps: [
@@ -116,7 +116,7 @@ export const WATCHDOG = {
         [
             'refresh',
             'The plugin feeds it',
-            'A small service rewrites the timeout on a steady beat while the system is alive. On the IT8613E it first checks that the BIOS armed the timer.'
+            'A small service rewrites the timeout on a steady beat while the system is alive. On the IT8613E it first checks that the registers show the BIOS armed it.'
         ],
         ['reset', 'A frozen box reboots itself', 'The beat stops, the timer runs out, the hardware resets the box.']
     ]
