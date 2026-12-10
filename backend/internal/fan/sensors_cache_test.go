@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -48,7 +50,9 @@ func TestSensorReaderRediscoversAfter30sAndAfterAFailedRead(t *testing.T) {
 		t.Fatalf("after 30 s: %+v", s)
 	}
 
-	// A file that cannot be read any more (the hwmon renumbered) rediscovers within the same read.
+	// A file that cannot be read any more (the hwmon renumbered) rediscovers within the same read. Sysfs fails the
+	// read of a removed attribute; a removed regular file keeps answering through its open descriptor, so empty it.
+	os.Truncate(filepath.Join(hwmonDir, "hwmon0", "temp1_input"), 0)
 	if err := os.RemoveAll(filepath.Join(hwmonDir, "hwmon0")); err != nil {
 		t.Fatal(err)
 	}
@@ -85,6 +89,79 @@ func TestSensorReaderMatchesReadSensors(t *testing.T) {
 	}
 	if want.CPU == nil || len(want.NVMeExtra) != 1 || len(want.NotConnected) != 1 {
 		t.Fatalf("fixture does not cover what it should: %+v", want)
+	}
+}
+
+func openSensorFiles(t *testing.T) int {
+	t.Helper()
+	ents, err := os.ReadDir("/proc/self/fd")
+	if err != nil {
+		t.Skip("no /proc/self/fd")
+	}
+	n := 0
+	for _, e := range ents {
+		if l, _ := os.Readlink(filepath.Join("/proc/self/fd", e.Name())); strings.HasPrefix(l, hwmonDir) {
+			n++
+		}
+	}
+	return n
+}
+
+func TestSensorReaderKeepsFilesOpenAndClosesThemOnRediscovery(t *testing.T) {
+	set := sensorTree(t)
+	set("hwmon/hwmon0/name", "coretemp\n")
+	set("hwmon/hwmon0/temp1_label", "Package id 0\n")
+	set("hwmon/hwmon0/temp1_input", "50000\n")
+	set("hwmon/hwmon0/temp2_label", "Core 0\n")
+	set("hwmon/hwmon0/temp2_input", "48000\n")
+	clock := time.Unix(1000, 0)
+	r := &SensorReader{now: func() time.Time { return clock }}
+	t.Cleanup(func() { r.plan.close() })
+
+	for i := 0; i < 3; i++ {
+		set("hwmon/hwmon0/temp1_input", strconv.Itoa(50000+i*1000)+"\n")
+		if s := r.Read(); s.CPU == nil || *s.CPU != 50+i || openSensorFiles(t) != 2 {
+			t.Fatalf("read %d: %+v, %d files open", i, s, openSensorFiles(t))
+		}
+	}
+	// Rediscovery closes the old files before it opens the new ones; the count never grows.
+	for i := 0; i < 3; i++ {
+		clock = clock.Add(sensorRediscover)
+		r.Read()
+		if n := openSensorFiles(t); n != 2 {
+			t.Fatalf("after rediscovery %d: %d files open", i, n)
+		}
+	}
+	// Changed roots drop the plan too.
+	set("other/hwmon0/name", "coretemp\n")
+	oldH := hwmonDir
+	hwmonDir = filepath.Join(filepath.Dir(oldH), "other")
+	r.Read()
+	hwmonDir = oldH
+	if n := openSensorFiles(t); n != 0 {
+		t.Fatalf("after the roots changed: %d files open", n)
+	}
+}
+
+func TestSensorReaderFollowsAReplacedFile(t *testing.T) {
+	set := sensorTree(t)
+	set("hwmon/hwmon0/name", "coretemp\n")
+	set("hwmon/hwmon0/temp1_label", "Package id 0\n")
+	set("hwmon/hwmon0/temp1_input", "50000\n")
+	r := &SensorReader{now: func() time.Time { return time.Unix(1000, 0) }}
+	t.Cleanup(func() { r.plan.close() })
+	r.Read()
+
+	// The open file is stale after a replacement; its failed read makes the reader open the new one.
+	path := filepath.Join(hwmonDir, "hwmon0", "temp1_input")
+	os.Truncate(path, 0)
+	os.Rename(path, path+".old")
+	set("hwmon/hwmon0/temp1_input", "61000\n")
+	if s := r.Read(); s.CPU == nil || *s.CPU != 61 {
+		t.Fatalf("after the replacement: %+v", s)
+	}
+	if n := openSensorFiles(t); n != 1 {
+		t.Fatalf("%d files open", n)
 	}
 }
 
