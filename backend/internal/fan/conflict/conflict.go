@@ -9,6 +9,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/testenv"
 )
@@ -54,6 +56,8 @@ type Roots struct {
 	Hwmon       string // /sys/class/hwmon
 	Proc        string // /proc
 	Self        int    // our own pid, never reported
+	// Cache lets a long-running caller skip the kernel threads in Running; nil scans every pid.
+	Cache *ProcCache
 }
 
 // Default returns the real paths; each can be moved with the UGREEN_* variable of the shell tools.
@@ -219,6 +223,7 @@ type Process struct {
 // daemon findings.
 func (r Roots) Running() []Process {
 	dirs, _ := filepath.Glob(filepath.Join(r.Proc, "[0-9]*"))
+	live := r.Cache.begin()
 	var out []Process
 	seen := map[string]bool{}
 	for _, dir := range dirs {
@@ -226,10 +231,22 @@ func (r Roots) Running() []Process {
 		if err != nil || pid == r.Self {
 			continue
 		}
+		var born time.Time
+		if r.Cache != nil {
+			st, err := os.Stat(dir)
+			if err != nil {
+				continue
+			}
+			born = st.ModTime()
+			if r.Cache.skip(pid, born, live) {
+				continue
+			}
+		}
 		b, err := os.ReadFile(filepath.Join(dir, "cmdline"))
 		if err != nil {
 			continue
 		}
+		r.Cache.note(pid, born, len(b) == 0, live)
 		for _, d := range daemons {
 			if program(string(b)) != d.arg {
 				continue
@@ -247,8 +264,60 @@ func (r Roots) Running() []Process {
 			out = append(out, Process{ID: d.arg, Plugin: d.plugin, Name: d.name, Controls: d.controls, PID: pid})
 		}
 	}
+	r.Cache.end(live)
 	slices.SortFunc(out, func(a, b Process) int { return strings.Compare(a.ID, b.ID) })
 	return out
+}
+
+// ProcCache remembers which pids had an empty command line (kernel threads), so Running does not read them on
+// every call. An entry is tied to the pid and the time the kernel created /proc/<pid> (a new process under a
+// reused pid gets a new time, and a stat is far cheaper than opening cmdline), is trusted only after two empty
+// reads (a process in the middle of exec can read empty once) and is dropped when the pid leaves /proc. A pid
+// that is not cached is read in full, so a rival is never skipped for longer than that.
+type ProcCache struct {
+	mu   sync.Mutex
+	idle map[int]idlePID
+}
+
+type idlePID struct {
+	born      time.Time
+	confirmed bool
+}
+
+// begin returns the pids seen by this scan; end swaps them in as the cache. All three are no-ops on nil.
+func (c *ProcCache) begin() map[int]idlePID {
+	if c == nil {
+		return nil
+	}
+	c.mu.Lock()
+	return map[int]idlePID{}
+}
+
+func (c *ProcCache) end(live map[int]idlePID) {
+	if c == nil {
+		return
+	}
+	c.idle = live
+	c.mu.Unlock()
+}
+
+// skip says whether pid is a confirmed kernel thread; the entry is carried into the new scan.
+func (c *ProcCache) skip(pid int, born time.Time, live map[int]idlePID) bool {
+	e, ok := c.idle[pid]
+	if !ok || !e.born.Equal(born) || !e.confirmed {
+		return false
+	}
+	live[pid] = e
+	return true
+}
+
+// note records what a full read of pid found.
+func (c *ProcCache) note(pid int, born time.Time, empty bool, live map[int]idlePID) {
+	if c == nil || !empty {
+		return
+	}
+	prev, ok := c.idle[pid]
+	live[pid] = idlePID{born: born, confirmed: ok && prev.born.Equal(born)}
 }
 
 func (r Roots) daemons() (out []Conflict) {
