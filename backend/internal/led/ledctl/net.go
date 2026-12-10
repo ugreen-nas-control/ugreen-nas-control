@@ -1,8 +1,10 @@
 package ledctl
 
 import (
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
+	"net"
 	"regexp"
 	"strconv"
 	"strings"
@@ -14,7 +16,12 @@ var (
 	baseSpeed  = regexp.MustCompile(`[0-9]+base`)
 )
 
+// ipRouteDefault lists the IPv4 default routes in `ip route show default` form. They come from /proc/net/route;
+// `ip` runs only when that file cannot be read.
 func (c *Ctl) ipRouteDefault() []string {
+	if lines, ok := procDefaultRoutes(c.Env.ProcNetRoute); ok {
+		return lines
+	}
 	out, _ := c.Run.Output("ip", "route", "show", "default")
 	s := string(out)
 	if s == "" {
@@ -78,6 +85,38 @@ func (c *Ctl) networkDevice() string {
 	return dev
 }
 
+// procDefaultRoutes turns the default routes of /proc/net/route (destination and mask 0, route up, with an
+// interface) into `ip route show default` lines. Addresses are hex in host byte order.
+func procDefaultRoutes(path string) ([]string, bool) {
+	rows, ok := readLines(path)
+	if !ok {
+		return nil, false
+	}
+	var out []string
+	for _, row := range rows {
+		f := strings.Fields(row)
+		if len(f) < 8 || f[0] == "Iface" || f[0] == "*" || f[1] != "00000000" || f[7] != "00000000" {
+			continue
+		}
+		flags, err := strconv.ParseUint(f[3], 16, 32)
+		if err != nil || flags&0x1 == 0 { // RTF_UP
+			continue
+		}
+		gw, err := strconv.ParseUint(f[2], 16, 32)
+		if err != nil {
+			continue
+		}
+		line := "default"
+		if gw != 0 {
+			var b [4]byte
+			binary.NativeEndian.PutUint32(b[:], uint32(gw))
+			line += " via " + net.IP(b[:]).String()
+		}
+		out = append(out, line+" dev "+f[0]+" metric "+f[6])
+	}
+	return out, true
+}
+
 // gatewayFailLimit is how many probes in a row must miss the gateway before the verdict turns red.
 const gatewayFailLimit = 3
 
@@ -110,28 +149,40 @@ func (c *Ctl) linkCheck(dev string) (bool, string) {
 // them without our traffic (REACHABLE -> STALE -> DELAY -> PROBE), so a STALE entry on an idle box is fine.
 var neighbourAlive = map[string]bool{"REACHABLE": true, "STALE": true, "DELAY": true, "PROBE": true, "PERMANENT": true, "NOARP": true, "COMPLETE": true}
 
+// pickNeighbourState is the first state, unless a later one is alive and the best so far is not.
+func pickNeighbourState(states []string) string {
+	best := ""
+	for _, s := range states {
+		if best == "" || (neighbourAlive[s] && !neighbourAlive[best]) {
+			best = s
+		}
+	}
+	return best
+}
+
 // gatewayNeighbour is the kernel neighbour state of the gateway on dev ("" = no entry). It sends no packet.
-// `ip -j neigh` covers IPv4 and IPv6; when it is missing or prints no JSON, /proc/net/arp answers for IPv4
+// The table is read over rtnetlink (c.neighbours). When that fails, `ip -j neigh` covers IPv4 and IPv6, and when it
+// is missing or prints no JSON, /proc/net/arp answers for IPv4
 // (flag 0x2 = complete, reported as COMPLETE; anything else as INCOMPLETE).
 func (c *Ctl) gatewayNeighbour(dev, gateway string) string {
+	if c.neighbours != nil {
+		if states, err := c.neighbours(dev, gateway); err == nil {
+			return pickNeighbourState(states)
+		}
+	}
 	out, code := c.Run.Output("ip", "-j", "neigh", "show", gateway, "dev", dev)
 	var entries []struct {
 		Dst   string   `json:"dst"`
 		State []string `json:"state"`
 	}
 	if code == 0 && json.Unmarshal(out, &entries) == nil {
-		best := ""
+		var states []string
 		for _, e := range entries {
-			if e.Dst != gateway {
-				continue
-			}
-			for _, s := range e.State {
-				if best == "" || (neighbourAlive[s] && !neighbourAlive[best]) {
-					best = s
-				}
+			if e.Dst == gateway {
+				states = append(states, e.State...)
 			}
 		}
-		return best
+		return pickNeighbourState(states)
 	}
 	if strings.Contains(gateway, ":") {
 		return ""

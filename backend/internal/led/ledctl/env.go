@@ -42,12 +42,14 @@ type Env struct {
 	Product        string // UGREEN_PRODUCT or DMI product name
 
 	// Fixed system paths; injectable here for unit tests.
-	DMIProduct  string
-	OSRelease   string
-	ProcIomem   string
-	ProcModules string
-	SysI2C      string
-	Proc        string // proc filesystem, to tell our own pids from reused ones
+	DMIProduct   string
+	OSRelease    string
+	ProcNetRoute string // /proc/net/route, the IPv4 routes
+	NoNetlink    bool   // UGREEN_NO_NETLINK=1: neighbours from `ip` only (the parity runs script the answers)
+	ProcIomem    string
+	ProcModules  string
+	SysI2C       string
+	Proc         string // proc filesystem, to tell our own pids from reused ones
 }
 
 func orDefault(get func(string) string, key, def string) string {
@@ -87,6 +89,8 @@ func EnvFromGetenv(get func(string) string, self string) Env {
 		DMIProduct:     orDefault(get, "UGREEN_DMI_PRODUCT", "/sys/class/dmi/id/product_name"),
 		OSRelease:      orDefault(get, "UGREEN_OSRELEASE", "/proc/sys/kernel/osrelease"),
 		ProcIomem:      orDefault(get, "UGREEN_PROC_IOMEM", "/proc/iomem"),
+		ProcNetRoute:   orDefault(get, "UGREEN_PROC_NET_ROUTE", "/proc/net/route"),
+		NoNetlink:      get("UGREEN_NO_NETLINK") == "1",
 		ProcModules:    orDefault(get, "UGREEN_PROC_MODULES", "/proc/modules"),
 		SysI2C:         orDefault(get, "UGREEN_SYS_I2C", "/sys/bus/i2c/devices"),
 		Proc:           orDefault(get, "UGREEN_PROC", "/proc"),
