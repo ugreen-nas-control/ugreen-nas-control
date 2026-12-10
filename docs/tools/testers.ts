@@ -35,7 +35,7 @@ export const TESTERS: { login: string; did: string }[] = [
     { login: 'DawidZwd', did: 'DXP4800 Pro: model report with the M.2 root ports and the fan-mode report (#391)' },
     { login: 'Bollex43', did: 'DXP8800 Plus: report of the warning on spun-down disk inputs (#388) and the log analysis of the emergency input flap (#364)' },
     { login: 'PauloJSPereira', did: 'DXP2800: model report and the watchdog reset report (#390, #392)' },
-    { login: 'kenchiichi', did: 'DXP6800 Pro: model report on 5.9.1 with the raw watchdog registers (#405)' },
+    { login: 'kenchiichi', did: 'DXP6800 Pro: model report with the raw watchdog registers, the watchdog fix test and the reset-button test (#405)' },
     { login: 'Adnouf', did: 'DXP4800 GT: model report on a second box with a newer BIOS and kernel (#406)' }
 ];
 

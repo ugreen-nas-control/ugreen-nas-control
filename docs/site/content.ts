@@ -39,7 +39,7 @@ export const STRIP = [
     ['Quiet fans that fail safe.', 'Multi-point curves. Too hot: every fan to 100 percent. Plugin stops: BIOS values return.'],
     [
         'A frozen box reboots itself.',
-        'Keep the BIOS watchdog on: the plugin feeds it on the DXP4800 GT, iDX6011 Pro and the IT8613E models (not yet confirmed there).'
+        'Keep the BIOS watchdog on: the plugin feeds it on the DXP4800 GT, iDX6011 Pro and the IT8613E models (confirmed on the DXP6800 Pro).'
     ],
     [`${NO_KERNEL_MODULE}.`, 'Nothing to rebuild after an Unraid update. A weekly check watches the newest Unraid kernel for what the plugin relies on.'],
     ['See your box.', 'Case view, bay LEDs and a dashboard tile, drawn for your model.']
@@ -105,7 +105,7 @@ export const COMPARE_HEAD = {
 /** Watchdog band. Scoped to what UGREEN's source and this repo show: pet-only, never arm. */
 export const WATCHDOG = {
     title: 'A frozen box reboots itself.',
-    sub: 'If the BIOS watchdog is on, the plugin feeds it while the system is alive. If the system freezes, the feed stops and the hardware resets the box. DXP4800 GT and iDX6011 Pro, and the DXP2800, DXP4800, DXP4800 Plus and Pro, DXP6800 Pro and DXP8800 Plus. On the last group the feed is not yet confirmed on hardware: switch the BIOS watchdog off if the box still resets.',
+    sub: 'If the BIOS watchdog is on, the plugin feeds it while the system is alive. If the system freezes, the feed stops and the hardware resets the box. DXP4800 GT and iDX6011 Pro, and the DXP2800, DXP4800, DXP4800 Plus and Pro, DXP6800 Pro and DXP8800 Plus. On the last group the feed is confirmed on the DXP6800 Pro; on the others switch the BIOS watchdog off if the box still resets.',
     tech: [
         'The plugin never arms it. It feeds a timer that is already running, and stopping or uninstalling never triggers a reset.',
         'Feeds: DXP4800 GT and iDX6011 Pro (embedded controller) and the IT8613E models, where it writes only to a timer whose registers show the BIOS armed it. A stale value with the BIOS watchdog off is never written. No feed on the DXP2800 GT, the plain iDX6011 and iDX6012.',
