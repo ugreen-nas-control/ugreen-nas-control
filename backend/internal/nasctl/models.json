@@ -849,8 +849,12 @@
         },
         "fans": { "status": "unsupported" },
         "case": {
-          "status": "expected",
-          "note": "Front and rear after UGREEN's product renders. The inside layout follows an owner's photo of the board and the manual (RAM 1 beside the M.2 slots; M.2-1 below the RAM, M.2-2 beside it)."
+          "status": "community",
+          "by": "pullingj (issue 376)",
+          "version": "5.9.1",
+          "date": "2026-12-09",
+          "ref": "https://github.com/ugreen-nas-control/ugreen-nas-control/issues/376",
+          "note": "Front, rear and inside confirmed by an owner on 5.9.1, including the upright power inlet, DIMM positions and M.2 slot orientation. The inside layout follows an owner's photo of the board and the manual (RAM 1 beside the M.2 slots; M.2-1 below the RAM, M.2-2 beside it)."
         },
         "sensors": { "status": "expected" },
         "panel": { "status": "unsupported", "note": "Newer than UGREEN's driver source, which names no button or beeper path for it." }
