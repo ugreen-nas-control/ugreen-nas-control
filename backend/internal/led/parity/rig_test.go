@@ -79,6 +79,8 @@ func newRig(t *testing.T, impl, product string) *rig {
 	e["UGREEN_SYS_I2C"] = r.path("sys/bus/i2c/devices")
 	e["UGREEN_PROC_MODULES"] = r.path("proc/modules")
 	e["UGREEN_PROC_IOMEM"] = r.path("proc/iomem")
+	e["UGREEN_PROC_NET_ROUTE"] = r.path("proc/net/route")
+	e["UGREEN_NO_NETLINK"] = "1"
 	e["UGREEN_DMI_PRODUCT"] = r.path("sys/class/dmi/id/product_name")
 	e["UGREEN_NOTIFY_DIR"] = r.path("notify")
 	e["UGREEN_UDEV_DATA"] = r.path("udev")

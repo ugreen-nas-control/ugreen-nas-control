@@ -2,6 +2,7 @@ package ledctl
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -199,11 +200,12 @@ func newRig(t *testing.T, product string) *rig {
 		IdentifyPrefix: p("run/identify-"), AlertState: p("run/alert"), PhasePrefix: p("run/phase-"),
 		ShutdownMark: p("run/shutdown"), BusCache: p("run/bus"), NetState: p("run/net"), DynamixCfg: p("dynamix.cfg"), UdevData: p("udev"),
 		MaxspeedCache: p("run/maxspeed"), NotifyDir: p("notify"), Now: "1200", Product: product,
-		DMIProduct: p("dmi"), OSRelease: p("osrelease"), ProcIomem: p("iomem"), ProcModules: p("modules"), SysI2C: p("sys/i2c"),
+		DMIProduct: p("dmi"), OSRelease: p("osrelease"), ProcIomem: p("iomem"), ProcNetRoute: p("proc/net/route"), ProcModules: p("modules"), SysI2C: p("sys/i2c"),
 	}
 	r := &rig{t: t, dir: dir, env: env, chip: newMemChip(), run: newRunner(), out: &bytes.Buffer{}, err: &bytes.Buffer{}}
 	r.c = New(env, r.chip, r.run, r.out, r.err)
 	r.c.Sleep = func(time.Duration) {}
+	r.c.neighbours = func(string, string) ([]string, error) { return nil, errors.New("no netlink in tests") }
 	r.c.Name = "ctl"
 	return r
 }

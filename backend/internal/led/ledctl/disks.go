@@ -384,6 +384,10 @@ func (c *Ctl) bayPortsLoad() []string {
 // devpathsRefresh finds where each sdX sits (resolved /sys/block/sdX/device). Redone when the
 // set of disks changes and at the latest after a minute.
 func (c *Ctl) devpathsRefresh() {
+	if c.devLoaded && c.Now().Sub(c.devAt) < time.Minute && c.devDir.same(c.Env.SysBlock) {
+		return
+	}
+	st, trusted, statOK := stampOf(c.Env.SysBlock)
 	var list []string
 	sig := ""
 	for _, n := range listDir(c.Env.SysBlock) {
@@ -393,6 +397,7 @@ func (c *Ctl) devpathsRefresh() {
 		}
 	}
 	c.devList = list
+	c.devDir = stamped{st, trusted && statOK}
 
 	if c.devLoaded && sig == c.devSig && c.Now().Sub(c.devAt) < time.Minute {
 		return
@@ -469,14 +474,37 @@ func isErrorStatus(s string) bool {
 
 var leadingDigits = regexp.MustCompile(`^[0-9]+`)
 
+// smartEntry is a parsed smartctl file, kept until the file changes.
+type smartEntry struct {
+	stamp  stamped
+	val    [4]uint64 // attributes 5, 187, 197, 198
+	failed int
+}
+
 // smartNow reads the watched SMART values from Unraid's cached smartctl output, plus Unraid's
 // read/write error count: "5=0 187=0 197=0 198=0 failed=0 errors=0".
 // 188 (Command_Timeout) is left out: Seagate reports raw values like "0 0 0".
 func (c *Ctl) smartNow(slot, errs string) string {
 	path := c.Env.SmartDir + "/" + slot
-	if !isReadable(path) {
-		return "5=0 187=0 197=0 198=0 failed=0 errors=" + errs
+	e, hit := c.smartCache[path]
+	if !hit || !e.stamp.same(path) {
+		if !isReadable(path) {
+			delete(c.smartCache, path)
+			return "5=0 187=0 197=0 198=0 failed=0 errors=" + errs
+		}
+		st, trusted, statOK := stampOf(path)
+		e = c.smartParse(path)
+		e.stamp = stamped{st, trusted && statOK}
+		if c.smartCache == nil {
+			c.smartCache = map[string]smartEntry{}
+		}
+		c.smartCache[path] = e
 	}
+	return fmt.Sprintf("5=%d 187=%d 197=%d 198=%d failed=%d errors=%s", e.val[0], e.val[1], e.val[2], e.val[3], e.failed, errs)
+}
+
+// smartParse reads the watched attributes of a smartctl output file.
+func (c *Ctl) smartParse(path string) smartEntry {
 	val := map[string]uint64{"5": 0, "187": 0, "197": 0, "198": 0}
 	failed := 0
 	data, _ := os.ReadFile(path)
@@ -511,7 +539,7 @@ func (c *Ctl) smartNow(slot, errs string) string {
 			failed = 1
 		}
 	}
-	return fmt.Sprintf("5=%d 187=%d 197=%d 198=%d failed=%d errors=%s", val["5"], val["187"], val["197"], val["198"], failed, errs)
+	return smartEntry{val: [4]uint64{val["5"], val["187"], val["197"], val["198"]}, failed: failed}
 }
 
 // smartWarnings lists the values that rose above what was acknowledged ("5=8 errors=2").

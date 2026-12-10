@@ -7,9 +7,32 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"syscall"
+	"time"
 
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/fsx"
 )
+
+// fileStamp tells whether a file or directory changed without reading it: a rewrite changes the mtime or the
+// size, a replacement (rename into place) the inode.
+type fileStamp struct {
+	mod, size int64
+	ino       uint64
+}
+
+// stampOf stats path. trusted is false when it was modified less than 2 s ago: the timestamp may be too
+// coarse (vfat on /boot keeps 2 s, and an in-place rewrite keeps the inode) to show the next write, so such a stamp must not stand in for a re-read.
+func stampOf(path string) (st fileStamp, trusted, ok bool) {
+	fi, err := os.Stat(path)
+	if err != nil {
+		return st, false, false
+	}
+	st = fileStamp{mod: fi.ModTime().UnixNano(), size: fi.Size()}
+	if sys, isStat := fi.Sys().(*syscall.Stat_t); isStat {
+		st.ino = uint64(sys.Ino)
+	}
+	return st, time.Since(fi.ModTime()) > 2*time.Second, true
+}
 
 // IFS whitespace of `read`: space, tab, newline.
 const ifs = " \t\n"
