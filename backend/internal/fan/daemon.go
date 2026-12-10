@@ -29,7 +29,7 @@ var (
 var (
 	tick = 2 * time.Second
 
-	readSensors = ReadSensors
+	readSensors = (&SensorReader{}).Read
 )
 
 const (
@@ -554,7 +554,14 @@ func warmInputs(ctx context.Context, in InputSource, c Config, ids []string) {
 }
 
 // detectConflicts is a variable so that tests can stand in for the system.
-var detectConflicts = func() []conflict.Conflict { return conflict.Default().Detect() }
+var detectConflicts = func() []conflict.Conflict {
+	r := conflict.Default()
+	r.Cache = rivalProcs
+	return r.Detect()
+}
+
+// rivalProcs keeps the kernel threads out of the per-tick /proc scan.
+var rivalProcs = &conflict.ProcCache{}
 
 func rivalNames(list []conflict.Conflict) string {
 	names := make([]string, len(list))

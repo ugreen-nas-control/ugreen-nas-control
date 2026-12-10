@@ -1,0 +1,113 @@
+package fan
+
+import (
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func sensorTree(t *testing.T) (set func(path, content string)) {
+	t.Helper()
+	dir := t.TempDir()
+	oldH, oldS, oldI := hwmonDir, sysDir, disksINI
+	t.Cleanup(func() { hwmonDir, sysDir, disksINI = oldH, oldS, oldI })
+	hwmonDir, sysDir, disksINI = filepath.Join(dir, "hwmon"), filepath.Join(dir, "sys"), filepath.Join(dir, "none.ini")
+	return func(path, content string) {
+		full := filepath.Join(dir, path)
+		os.MkdirAll(filepath.Dir(full), 0o755)
+		if err := os.WriteFile(full, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestSensorReaderRediscoversAfter30sAndAfterAFailedRead(t *testing.T) {
+	set := sensorTree(t)
+	set("hwmon/hwmon0/name", "coretemp\n")
+	set("hwmon/hwmon0/temp1_label", "Package id 0\n")
+	set("hwmon/hwmon0/temp1_input", "50000\n")
+	clock := time.Unix(1000, 0)
+	r := &SensorReader{now: func() time.Time { return clock }}
+
+	if s := r.Read(); s.CPU == nil || *s.CPU != 50 || len(s.NVMe) != 0 {
+		t.Fatalf("first read: %+v", s)
+	}
+
+	// A chip that appears is not looked for before 30 s, but the values of the known one are read at once.
+	set("hwmon/hwmon1/name", "nvme\n")
+	set("hwmon/hwmon1/temp1_input", "40000\n")
+	set("hwmon/hwmon0/temp1_input", "60000\n")
+	clock = clock.Add(sensorRediscover - time.Second)
+	if s := r.Read(); s.CPU == nil || *s.CPU != 60 || len(s.NVMe) != 0 {
+		t.Fatalf("before 30 s: %+v", s)
+	}
+	clock = clock.Add(time.Second)
+	if s := r.Read(); len(s.NVMe) != 1 || s.NVMe[0].Temp == nil || *s.NVMe[0].Temp != 40 {
+		t.Fatalf("after 30 s: %+v", s)
+	}
+
+	// A file that cannot be read any more (the hwmon renumbered) rediscovers within the same read.
+	if err := os.RemoveAll(filepath.Join(hwmonDir, "hwmon0")); err != nil {
+		t.Fatal(err)
+	}
+	set("hwmon/hwmon2/name", "coretemp\n")
+	set("hwmon/hwmon2/temp1_label", "Package id 0\n")
+	set("hwmon/hwmon2/temp1_input", "70000\n")
+	clock = clock.Add(time.Second)
+	if s := r.Read(); s.CPU == nil || *s.CPU != 70 {
+		t.Fatalf("after a failed read: %+v", s)
+	}
+}
+
+func TestSensorReaderMatchesReadSensors(t *testing.T) {
+	set := sensorTree(t)
+	set("hwmon/hwmon0/name", "k10temp\n")
+	set("hwmon/hwmon0/temp1_label", "Tctl\n")
+	set("hwmon/hwmon0/temp1_input", "56750\n")
+	set("hwmon/hwmon1/name", "nvme\n")
+	set("hwmon/hwmon1/temp1_label", "Composite\n")
+	set("hwmon/hwmon1/temp1_input", "41000\n")
+	set("hwmon/hwmon1/temp2_label", "Sensor 1\n")
+	set("hwmon/hwmon1/temp2_input", "39000\n")
+	set("sys/class/net/eth0/x", "")
+	set("hwmon/hwmon2/name", "eth0\n")
+	set("hwmon/hwmon2/temp1_label", "PHY Temperature\n")
+	set("hwmon/hwmon2/temp1_input", "-128000\n")
+	r := &SensorReader{}
+	want := ReadSensors()
+	for i := 0; i < 2; i++ {
+		got := r.Read()
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("read %d: %+v want %+v", i, got, want)
+		}
+	}
+	if want.CPU == nil || len(want.NVMeExtra) != 1 || len(want.NotConnected) != 1 {
+		t.Fatalf("fixture does not cover what it should: %+v", want)
+	}
+}
+
+func BenchmarkSensorReader(b *testing.B) {
+	dir := b.TempDir()
+	for i := 0; i < 8; i++ {
+		d := filepath.Join(dir, "hwmon", "hwmon"+string(rune('0'+i)))
+		os.MkdirAll(d, 0o755)
+		os.WriteFile(filepath.Join(d, "name"), []byte("nvme\n"), 0o644)
+		os.WriteFile(filepath.Join(d, "temp1_input"), []byte("40000\n"), 0o644)
+	}
+	oldH, oldI := hwmonDir, disksINI
+	defer func() { hwmonDir, disksINI = oldH, oldI }()
+	hwmonDir, disksINI = filepath.Join(dir, "hwmon"), filepath.Join(dir, "none.ini")
+	b.Run("ReadSensors", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			ReadSensors()
+		}
+	})
+	b.Run("SensorReader", func(b *testing.B) {
+		r := &SensorReader{}
+		for i := 0; i < b.N; i++ {
+			r.Read()
+		}
+	})
+}
