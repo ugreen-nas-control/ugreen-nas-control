@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"runtime/debug"
 )
 
@@ -33,6 +34,16 @@ func tuneGC() {
 	}
 	if os.Getenv("GOMEMLIMIT") == "" {
 		debug.SetMemoryLimit(24 << 20)
+	}
+}
+
+// oneProcessor limits Go code to one core in the long-running daemons. They tick every 0.2 to 2 s and do nothing in
+// between; a CPU profile on a DXP4800 GT showed the idle scheduler (findRunnable, park_m) and the GC worker spread
+// over all Ps at about 34 % of the LED daemon's CPU and 10 % of the fan daemon's. Blocking syscalls (/dev/port, flock
+// polling, child processes) keep their own threads. GOMAXPROCS in the environment wins.
+func oneProcessor() {
+	if os.Getenv("GOMAXPROCS") == "" {
+		runtime.GOMAXPROCS(1)
 	}
 }
 

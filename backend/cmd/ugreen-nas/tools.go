@@ -37,6 +37,9 @@ func runFan(args []string) int {
 		}
 		return 0
 	}
+	if len(args) > 0 && args[0] == "daemon" {
+		oneProcessor()
+	}
 	os.Args = append([]string{"ugreen-nas-fan"}, args...)
 	fan.Main()
 	return 0
@@ -56,6 +59,7 @@ func runLEDCtl(name string, args []string) int {
 		var stop context.CancelFunc
 		ctx, stop = signal.NotifyContext(ctx, syscall.SIGTERM, syscall.SIGINT)
 		defer stop()
+		oneProcessor()
 	}
 
 	self := selfPath()
