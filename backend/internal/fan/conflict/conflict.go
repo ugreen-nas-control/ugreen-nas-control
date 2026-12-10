@@ -4,13 +4,15 @@
 package conflict
 
 import (
+	"bufio"
+	"bytes"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
-	"time"
 
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/testenv"
 )
@@ -170,15 +172,21 @@ func (r Roots) plugins() (out []Conflict) {
 }
 
 func (r Roots) modules() (out []Conflict) {
-	b, _ := os.ReadFile(r.ProcModules)
-	loaded := map[string]bool{}
-	for _, line := range strings.Split(string(b), "\n") {
-		if f := strings.Fields(line); len(f) > 0 {
-			loaded[f[0]] = true
+	loaded := make([]bool, len(modules))
+	if f, err := os.Open(r.ProcModules); err == nil {
+		sc := bufio.NewScanner(f)
+		for sc.Scan() {
+			name, _, _ := bytes.Cut(bytes.TrimLeft(sc.Bytes(), " \t"), []byte(" "))
+			for i, m := range modules {
+				if string(name) == m.id {
+					loaded[i] = true
+				}
+			}
 		}
+		_ = f.Close()
 	}
-	for _, m := range modules {
-		if loaded[m.id] || isDir(filepath.Join(r.SysModule, m.id)) {
+	for i, m := range modules {
+		if loaded[i] || isDir(filepath.Join(r.SysModule, m.id)) {
 			out = append(out, Conflict{Kind: KindModule, ID: m.id, Name: m.name, Controls: m.controls, Severity: SeverityWarn})
 		}
 	}
@@ -222,33 +230,24 @@ type Process struct {
 // Running lists the rival processes with their pids (the first pid of each program), by the same match as the
 // daemon findings.
 func (r Roots) Running() []Process {
-	dirs, _ := filepath.Glob(filepath.Join(r.Proc, "[0-9]*"))
-	live := r.Cache.begin()
+	pids := procPIDs(r.Proc)
+	live := r.Cache.begin(lastPID(r.Proc))
+	bp := cmdlinePool.Get().(*[]byte)
+	defer cmdlinePool.Put(bp)
 	var out []Process
 	seen := map[string]bool{}
-	for _, dir := range dirs {
-		pid, err := strconv.Atoi(filepath.Base(dir))
-		if err != nil || pid == r.Self {
+	for _, pid := range pids {
+		if pid == r.Self || r.Cache.skip(pid, live) {
 			continue
 		}
-		var born time.Time
-		if r.Cache != nil {
-			st, err := os.Stat(dir)
-			if err != nil {
-				continue
-			}
-			born = st.ModTime()
-			if r.Cache.skip(pid, born, live) {
-				continue
-			}
-		}
-		b, err := os.ReadFile(filepath.Join(dir, "cmdline"))
+		b, err := readCmdline(filepath.Join(r.Proc, strconv.Itoa(pid), "cmdline"), *bp)
 		if err != nil {
 			continue
 		}
-		r.Cache.note(pid, born, len(b) == 0, live)
+		r.Cache.note(pid, len(b) == 0, live)
+		prog := program(b)
 		for _, d := range daemons {
-			if program(string(b)) != d.arg {
+			if string(prog) != d.arg {
 				continue
 			}
 			if seen[d.arg] {
@@ -269,31 +268,108 @@ func (r Roots) Running() []Process {
 	return out
 }
 
+// procPIDs lists the numeric entries of dir, unsorted.
+func procPIDs(dir string) []int {
+	f, err := os.Open(dir)
+	if err != nil {
+		return nil
+	}
+	defer func() { _ = f.Close() }()
+	names, _ := f.Readdirnames(-1)
+	pids := make([]int, 0, len(names))
+	for _, n := range names {
+		if n == "" || n[0] < '0' || n[0] > '9' {
+			continue
+		}
+		if pid, err := strconv.Atoi(n); err == nil {
+			pids = append(pids, pid)
+		}
+	}
+	return pids
+}
+
+// cmdlineMax bounds what is read of a cmdline: the program and the script behind an interpreter are in the first
+// words.
+const cmdlineMax = 4096
+
+var cmdlinePool = sync.Pool{New: func() any { b := make([]byte, cmdlineMax); return &b }}
+
+// readCmdline reads at most len(buf) bytes of path into buf; when the file is longer, the word cut at the end
+// is dropped.
+func readCmdline(path string, buf []byte) ([]byte, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = f.Close() }()
+	n := 0
+	for n < len(buf) {
+		m, err := f.Read(buf[n:])
+		n += m
+		if err != nil {
+			if err == io.EOF {
+				return buf[:n], nil
+			}
+			return nil, err
+		}
+	}
+	if i := bytes.LastIndexByte(buf[:n], 0); i >= 0 {
+		n = i + 1
+	}
+	return buf[:n], nil
+}
+
+// lastPID is the pid the kernel handed out last (5th field of loadavg), -1 when it cannot be read.
+func lastPID(proc string) int {
+	f, err := os.Open(filepath.Join(proc, "loadavg"))
+	if err != nil {
+		return -1
+	}
+	defer func() { _ = f.Close() }()
+	var buf [128]byte
+	n, _ := f.Read(buf[:])
+	fields := bytes.Fields(buf[:n])
+	if len(fields) < 5 {
+		return -1
+	}
+	pid, err := strconv.Atoi(string(fields[4]))
+	if err != nil {
+		return -1
+	}
+	return pid
+}
+
 // ProcCache remembers which pids had an empty command line (kernel threads), so Running does not read them on
-// every call. An entry is tied to the pid and the time the kernel created /proc/<pid> (a new process under a
-// reused pid gets a new time, and a stat is far cheaper than opening cmdline), is trusted only after two empty
-// reads (a process in the middle of exec can read empty once) and is dropped when the pid leaves /proc. A pid
-// that is not cached is read in full, so a rival is never skipped for longer than that.
+// every call. The kernel allocates pids cyclically, so a pid is reused only after last_pid wraps at pid_max:
+// when last_pid is lower than at the previous scan, the whole cache is dropped (a wrap with more than pid_max
+// forks between two scans is not detected). An
+// entry is trusted only after two empty reads (a process in the middle of exec can read empty once) and is
+// dropped when the pid leaves /proc. A pid that is not cached is read in full, and without a readable last_pid
+// every pid is.
 type ProcCache struct {
 	mu   sync.Mutex
-	idle map[int]idlePID
+	last int
+	idle map[int]bool // pid -> confirmed by a second empty read
 }
 
-type idlePID struct {
-	born      time.Time
-	confirmed bool
-}
-
-// begin returns the pids seen by this scan; end swaps them in as the cache. All three are no-ops on nil.
-func (c *ProcCache) begin() map[int]idlePID {
+// begin returns the pids seen by this scan, nil when the cache cannot be trusted (then every pid is read);
+// end swaps them in as the cache. All four methods are no-ops on a nil cache or a nil scan.
+func (c *ProcCache) begin(last int) map[int]bool {
 	if c == nil {
 		return nil
 	}
 	c.mu.Lock()
-	return map[int]idlePID{}
+	if last < 0 || last < c.last {
+		c.idle = nil
+	}
+	c.last = max(last, 0)
+	if last < 0 {
+		return nil
+	}
+	return map[int]bool{}
 }
 
-func (c *ProcCache) end(live map[int]idlePID) {
+func (c *ProcCache) end(live map[int]bool) {
 	if c == nil {
 		return
 	}
@@ -302,22 +378,21 @@ func (c *ProcCache) end(live map[int]idlePID) {
 }
 
 // skip says whether pid is a confirmed kernel thread; the entry is carried into the new scan.
-func (c *ProcCache) skip(pid int, born time.Time, live map[int]idlePID) bool {
-	e, ok := c.idle[pid]
-	if !ok || !e.born.Equal(born) || !e.confirmed {
+func (c *ProcCache) skip(pid int, live map[int]bool) bool {
+	if live == nil || !c.idle[pid] {
 		return false
 	}
-	live[pid] = e
+	live[pid] = true
 	return true
 }
 
 // note records what a full read of pid found.
-func (c *ProcCache) note(pid int, born time.Time, empty bool, live map[int]idlePID) {
-	if c == nil || !empty {
+func (c *ProcCache) note(pid int, empty bool, live map[int]bool) {
+	if live == nil || !empty {
 		return
 	}
-	prev, ok := c.idle[pid]
-	live[pid] = idlePID{born: born, confirmed: ok && prev.born.Equal(born)}
+	_, seenBefore := c.idle[pid]
+	live[pid] = seenBefore
 }
 
 func (r Roots) daemons() (out []Conflict) {
@@ -346,22 +421,32 @@ func Known() []KnownPlugin {
 var interpreters = []string{"sh", "bash", "dash", "ash", "zsh", "php", "perl", "ruby", "bun", "node", "python", "python3"}
 
 // program: base name of argv[0], or of the script when argv[0] is an interpreter. A tool that only has a rival's
-// name among its arguments (pgrep -f, grep, tail, an editor) is not that rival.
-func program(cmdline string) string {
-	words := strings.Split(cmdline, "\x00")
-	if len(words) == 0 || words[0] == "" {
-		return ""
+// name among its arguments (pgrep -f, grep, tail, an editor) is not that rival. The result points into cmdline.
+func program(cmdline []byte) []byte {
+	word, rest, _ := bytes.Cut(cmdline, []byte{0})
+	if len(word) == 0 {
+		return nil
 	}
-	prog := filepath.Base(words[0])
-	if !slices.Contains(interpreters, prog) {
+	prog := baseName(word)
+	if !slices.ContainsFunc(interpreters, func(i string) bool { return string(prog) == i }) {
 		return prog
 	}
-	for _, w := range words[1:] {
-		if w != "" && !strings.HasPrefix(w, "-") {
-			return filepath.Base(w)
+	for len(rest) > 0 {
+		word, rest, _ = bytes.Cut(rest, []byte{0})
+		if len(word) > 0 && word[0] != '-' {
+			return baseName(word)
 		}
 	}
 	return prog
+}
+
+// baseName is filepath.Base for a non-empty path, without a copy.
+func baseName(p []byte) []byte {
+	t := bytes.TrimRight(p, "/")
+	if len(t) == 0 {
+		return p[:1]
+	}
+	return t[bytes.LastIndexByte(t, '/')+1:]
 }
 
 // Blocking says whether a running rival writes what is: Fan or LED.
