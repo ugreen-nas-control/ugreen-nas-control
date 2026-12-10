@@ -118,6 +118,7 @@ func (r *wdtRig) tick(t *testing.T, d time.Duration) WatchdogStatus {
 }
 
 const cfgSecondsKRST = iteWdtSeconds | 0x40 | 0x10 // TOV1, KRST, PWROK
+const cfgSecondsProof = iteWdtSeconds | 0x20       // TOV1, TOVE only: no reset route, so only a count-down arms it
 
 func TestITEWatchdogOffNoWrites(t *testing.T) {
 	r := newWdtRig(t, 0, cfgSecondsKRST, false)
@@ -138,8 +139,8 @@ func TestITEWatchdogCountingPets(t *testing.T) {
 		lo, hi byte
 		gap    time.Duration
 	}{
-		{"seconds", cfgSecondsKRST, 0x2c, 0x01, 2 * time.Second}, // 300
-		{"minutes", 0x50, 5, 0, 62 * time.Second},                // ceil(300 / 60)
+		{"seconds", cfgSecondsProof, 0x2c, 0x01, 2 * time.Second}, // 300
+		{"minutes", 0x20, 5, 0, 62 * time.Second},                 // ceil(300 / 60)
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			r := newWdtRig(t, 1000, tc.cfg, true)
@@ -176,7 +177,7 @@ func TestITEWatchdogCountingPets(t *testing.T) {
 // The proof spans daemon ticks: nothing sleeps under the lock, and a minutes timer needs more than a minute between the
 // samples (it cannot move faster, so two samples seconds apart prove nothing).
 func TestITEWatchdogProofSpansTicks(t *testing.T) {
-	r := newWdtRig(t, 1000, 0x50, true) // minutes; the fake falls on every read
+	r := newWdtRig(t, 1000, 0x20, true) // minutes; the fake falls on every read
 	sioGap = 5 * time.Second
 	start := time.Now()
 	for _, d := range []time.Duration{0, 2 * time.Second, 30 * time.Second, 20 * time.Second} {
@@ -196,7 +197,7 @@ func TestITEWatchdogProofSpansTicks(t *testing.T) {
 }
 
 func TestITEWatchdogStaticValueNeverWritten(t *testing.T) {
-	r := newWdtRig(t, 500, cfgSecondsKRST, false)
+	r := newWdtRig(t, 500, cfgSecondsProof, false)
 	for i := range 20 {
 		if st := r.tick(t, 10*time.Second); st.State != WdtNotCounting || st.Armed {
 			t.Fatalf("tick %d: %+v", i, st)
@@ -211,7 +212,7 @@ func TestITEWatchdogStaticValueNeverWritten(t *testing.T) {
 }
 
 func TestITEWatchdogLatchResets(t *testing.T) {
-	r := newWdtRig(t, 1000, cfgSecondsKRST, true)
+	r := newWdtRig(t, 1000, cfgSecondsProof, true)
 	r.tick(t, 0)
 	r.tick(t, 2*time.Second)
 	if !r.p.counting || len(r.f.wlog) != 3 {
@@ -437,7 +438,7 @@ func TestITEWatchdogRestartRestoresTimer(t *testing.T) {
 }
 
 func TestITEWatchdogMarkerIgnoredWhenTimerRuns(t *testing.T) {
-	r := newWdtRig(t, 1000, cfgSecondsKRST, false)
+	r := newWdtRig(t, 1000, cfgSecondsProof, false)
 	if err := writeJSONAtomic(iteWdtMarkerPath, wdtMarker{Cfg: cfgSecondsKRST, Value: 300}); err != nil {
 		t.Fatal(err)
 	}
@@ -568,7 +569,7 @@ func TestITEWatchdogReportsRawRegisters(t *testing.T) {
 		raw   string
 	}{
 		{"off", 0, 0x50, 0x00, false, WdtOff, "0x71=00 0x72=50 0x73=00 0x74=00"},
-		{"stale", 10, 0x50, 0x01, false, WdtNotCounting, "0x71=01 0x72=50 0x73=0a 0x74=00"},
+		{"stale DXP6800 Pro off", 56, 0x20, 0x01, false, WdtNotCounting, "0x71=01 0x72=20 0x73=38 0x74=00"},
 		{"stale no routing", 0x138, 0x80, 0x00, false, WdtNotCounting, "0x71=00 0x72=80 0x73=38 0x74=01"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -594,5 +595,78 @@ func TestITEWatchdogNoRawWhileYielding(t *testing.T) {
 	r.p.Yield = true
 	if st := r.tick(t, time.Second); st.State != WdtYielded || st.Raw != "" {
 		t.Fatalf("status %+v", st)
+	}
+}
+
+// A BIOS-armed timer whose value register stands still (DXP2800 reads a constant 10) is fed on the cadence, in both
+// units, and a clean stop disarms it because it fed.
+func TestITEWatchdogRoutedConstantValueIsFed(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		cfg    byte
+		val    uint16
+		lo, hi byte
+		step   time.Duration
+	}{
+		{"seconds", iteWdtSeconds | 0x40 | 0x10, 10, 0x2c, 0x01, 100 * time.Second}, // 300 s
+		{"minutes", 0x40 | 0x10, 10, 5, 0, 100 * time.Second},                       // ceil(300 / 60)
+		{"seconds KRST only", iteWdtSeconds | 0x40, 10, 0x2c, 0x01, 100 * time.Second},
+		{"minutes PWROK only", 0x10, 10, 5, 0, 100 * time.Second},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := newWdtRig(t, tc.val, tc.cfg, false)
+			st := r.tick(t, 0)
+			want := []sioWrite{{7, 0x72, tc.cfg}, {7, 0x73, tc.lo}, {7, 0x74, tc.hi}}
+			if tc.hi > 0 { // the MSB grows: it goes first
+				want = []sioWrite{{7, 0x72, tc.cfg}, {7, 0x74, tc.hi}, {7, 0x73, tc.lo}}
+			}
+			if st.State != WdtArmed || !st.Armed || !slices.Equal(r.f.wlog, want) {
+				t.Fatalf("first tick %+v, writes %v", st, r.f.wlog)
+			}
+			r.f.wlog = nil
+			r.tick(t, 10*time.Second)
+			if len(r.f.wlog) != 0 {
+				t.Fatalf("fed within the interval: %v", r.f.wlog)
+			}
+			r.f.setVal(tc.val) // the BIOS value is back (a constant register)
+			if st := r.tick(t, tc.step); st.State != WdtArmed || !slices.Equal(r.f.wlog, want) {
+				t.Fatalf("second feed %+v, writes %v", st, r.f.wlog)
+			}
+			r.f.wlog = nil
+			if err := r.p.Stop(r.chip); err != nil {
+				t.Fatal(err)
+			}
+			if want := []sioWrite{{7, 0x73, 0}, {7, 0x74, 0}}; !slices.Equal(r.f.wlog, want) {
+				t.Fatalf("stop writes %v", r.f.wlog)
+			}
+		})
+	}
+}
+
+// The DXP6800 Pro with the BIOS watchdog off keeps a stale value with TOVE only: it is never written, however long.
+func TestITEWatchdogStaleValueWithoutRouteNeverWritten(t *testing.T) {
+	r := newWdtRig(t, 56, 0x20, false)
+	for i := range 10 {
+		if st := r.tick(t, 70*time.Second); st.State != WdtNotCounting || st.Armed {
+			t.Fatalf("tick %d: %+v", i, st)
+		}
+	}
+	if len(r.f.wlog) != 0 {
+		t.Fatalf("writes %v", r.f.wlog)
+	}
+	if err := r.p.Stop(r.chip); err != nil || len(r.f.wlog) != 0 {
+		t.Fatalf("stop: %v %v", err, r.f.wlog)
+	}
+}
+
+func TestITEWatchdogValueZeroWithRouteIsOff(t *testing.T) {
+	r := newWdtRig(t, 0, 0x40|0x10, false)
+	for range 3 {
+		if st := r.tick(t, 70*time.Second); st.State != WdtOff || st.Armed {
+			t.Fatalf("%+v", st)
+		}
+	}
+	if len(r.f.wlog) != 0 {
+		t.Fatalf("writes %v", r.f.wlog)
 	}
 }

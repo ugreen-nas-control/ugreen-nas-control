@@ -15,7 +15,8 @@ import (
 // bit 7 selects seconds (clear = minutes), bit 6 resets through KRST#, bit 4 also through PWROK (:91-96,170-183). The
 // driver starts and keeps alive with the same write: WDTCFG, then LSB, then MSB (here MSB first when it grows) (:168-187,213-216,273-278); a zero value
 // stops it (:218-221). There is no enable bit, so a keepalive write of a non-zero value also starts a stopped timer.
-// That is why this tool pets only a timer it has seen count down (Petter.tickITE) and never writes WDTCTRL.
+// That is why this tool pets only an armed timer (non-zero value with a reset route, iteRouted, or seen counting down;
+// Petter.tickITE) and never writes WDTCTRL.
 const (
 	sioLDNGPIO = 0x07 // the watchdog's logical device (it87_wdt.c:44-46)
 
@@ -25,6 +26,8 @@ const (
 	iteRegWdtHi   = 0x74
 
 	iteWdtSeconds = 0x80 // WDTCFG: unit is seconds, clear = minutes
+	iteWdtKRST    = 0x40 // WDTCFG: timeout resets through KRST#
+	iteWdtPWROK   = 0x10 // WDTCFG: timeout also resets through PWROK
 
 	iteWdtMaxValue = 65535 // 16-bit value register of the IT8613 (it87_wdt.c:56)
 )
@@ -35,6 +38,12 @@ var (
 	sioGap     = 1500 * time.Millisecond
 	sioGapSlow = 61 * time.Second
 )
+
+// iteRouted: the BIOS armed the timer. A non-zero value alone is not enough (a stale value stays after the BIOS
+// watchdog is switched off, with both reset bits clear), and the value register may not count down.
+func iteRouted(w ITEWdt) bool {
+	return w.val != 0 && w.cfg&(iteWdtKRST|iteWdtPWROK) != 0
+}
 
 func sampleGap(cfg byte) time.Duration {
 	if cfg&iteWdtSeconds == 0 {
@@ -157,7 +166,7 @@ func wdtUnits(cfg byte, seconds int) int {
 	return min(max(seconds, 1), iteWdtMaxValue)
 }
 
-// WatchdogPet reloads a timer that was seen counting: cfg as read (keeps the BIOS's reset bits), then the value. It
+// WatchdogPet reloads an armed timer (iteRouted, or seen counting): cfg as read (keeps the BIOS's reset bits), then the value. It
 // refuses a stopped timer (cur.val == 0: this write would start it) and never writes 0x71.
 func (c *Chip) WatchdogPet(cur ITEWdt, seconds int) error {
 	if cur.val == 0 || seconds < 1 {
