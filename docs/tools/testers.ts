@@ -24,14 +24,19 @@ export const TESTERS: { login: string; did: string }[] = [
     { login: 'nlvw', did: 'DXP2800 GT: LED confirmation, model report and the missing reset button (#366)' },
     { login: 'zeusmaggy-web', did: 'DXP4800 Plus: internal M.2 slot identification (#365)' },
     { login: 'Atsukio', did: 'DXP4800 Plus: model report with the internal M.2 slot (#375)' },
-    { login: 'pullingj', did: 'DXP8800 Ultra: diagnostics, M.2 slot numbering from the manual and case-view reports (#376)' },
+    {
+        login: 'pullingj',
+        did: 'DXP8800 Ultra: diagnostics, M.2 slot numbering from the manual, case-view reports and the case-view confirmation on 5.9.1 (#376)'
+    },
     {
         login: 'LiboGuo',
         did: 'DXP6800 Plus: first model report with full diag, fan probe run, LED, fan, case view and sensors confirmation and front-panel button and beeper tests (#386)'
     },
     { login: 'DawidZwd', did: 'DXP4800 Pro: model report with the M.2 root ports and the fan-mode report (#391)' },
     { login: 'Bollex43', did: 'DXP8800 Plus: report of the warning on spun-down disk inputs (#388) and the log analysis of the emergency input flap (#364)' },
-    { login: 'PauloJSPereira', did: 'DXP2800: model report and the watchdog reset report (#390, #392)' }
+    { login: 'PauloJSPereira', did: 'DXP2800: model report and the watchdog reset report (#390, #392)' },
+    { login: 'kenchiichi', did: 'DXP6800 Pro: model report on 5.9.1 with the raw watchdog registers (#405)' },
+    { login: 'Adnouf', did: 'DXP4800 GT: model report on a second box with a newer BIOS and kernel (#406)' }
 ];
 
 /** Testers on the Unraid forum without a known GitHub account: named, not linked. */
