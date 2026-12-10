@@ -2,8 +2,11 @@ package fan
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"syscall"
@@ -13,6 +16,31 @@ import (
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/fan/conflict"
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/hw"
 )
+
+func TestFanWriteLogReportsFailureAndActualRecovery(t *testing.T) {
+	var state fanWriteLog
+	var got []string
+	logf := func(format string, args ...any) { got = append(got, fmt.Sprintf(format, args...)) }
+	fault := errors.New("fan3: write failed")
+
+	state.report(nil, true, logf)
+	state.report(hw.ErrLockTimeout, false, logf)
+	state.report(fault, true, logf)
+	state.report(nil, false, logf) // yielded, paused or already in BIOS mode
+	state.report(fault, true, logf)
+	state.report(nil, true, logf)
+	state.report(nil, true, logf)
+	state.report(fault, true, logf)
+
+	want := []string{
+		"fan write failed: " + hw.ErrLockTimeout.Error(),
+		"fan writes recovered",
+		"fan write failed: fan3: write failed",
+	}
+	if !slices.Equal(got, want) {
+		t.Fatalf("logged %q, want %q", got, want)
+	}
+}
 
 // hardeningEnv points the daemon at a temp dir and a quick tick; the returned function starts it.
 func hardeningEnv(t *testing.T, cfg string) (chip *loopChip, start func() chan error) {

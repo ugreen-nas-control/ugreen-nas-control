@@ -286,6 +286,7 @@ func runDaemon(chip Fans) (runErr error) {
 	}()
 	lastStep := time.Time{}
 	lastJob, lastQuiet := "", false
+	var writeLog fanWriteLog
 	hist := NewHistory(outputIDs(chip.Outputs()), now())
 	defer serveHistory(historyPath, hist, logf)()
 
@@ -343,6 +344,7 @@ func runDaemon(chip Fans) (runErr error) {
 		default:
 		}
 
+		attemptedWrite := false
 		err := withLock(func() error {
 			// Feed the EC or IT8613E watchdog if the BIOS armed it, on every path below (also while yielding to a rival, in bios
 			// mode, during a calibration and in an emergency). Never arms it; rate-limited by the petter.
@@ -360,6 +362,7 @@ func runDaemon(chip Fans) (runErr error) {
 			if c.Mode == "bios" {
 				k.reset()
 				driveAll(SrcBIOS)
+				attemptedWrite = len(current) > 0
 				return release(chip, bios, current)
 			}
 
@@ -422,6 +425,7 @@ func runDaemon(chip Fans) (runErr error) {
 			// One failing output must not keep the others from their speed (an emergency 100 % included).
 			var werrs []error
 			for _, ch := range chip.Outputs() {
+				attemptedWrite = true
 				next := plan.Out[ch.ID]
 				if err := chip.SetPWM(ch, percentToDuty(next, chip.MaxDuty())); err != nil {
 					werrs = append(werrs, fmt.Errorf("%s: %w", ch.ID, err))
@@ -436,9 +440,7 @@ func runDaemon(chip Fans) (runErr error) {
 			}
 			return errors.Join(werrs...)
 		})
-		if err != nil {
-			logf("fan write failed: %v", err)
-		}
+		writeLog.report(err, attemptedWrite, logf)
 
 		calib := calibCache.get(calibPath)
 		sample := Sample{At: now(), CPU: st.CPUTemp, CaseTemp: st.CaseTemp, Fans: map[string]FanSample{}}
@@ -483,6 +485,21 @@ func runDaemon(chip Fans) (runErr error) {
 			return nil
 		case <-ticker.C:
 		}
+	}
+}
+
+type fanWriteLog struct {
+	failed bool
+}
+
+func (l *fanWriteLog) report(err error, attemptedWrite bool, logf func(string, ...any)) {
+	switch {
+	case err != nil && !l.failed:
+		l.failed = true
+		logf("fan write failed: %v", err)
+	case err == nil && attemptedWrite && l.failed:
+		l.failed = false
+		logf("fan writes recovered")
 	}
 }
 
