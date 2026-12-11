@@ -27,7 +27,7 @@ export default {
             ref: 'https://github.com/ugreen-nas-control/ugreen-nas-control/issues/152',
             version: '5.7.0',
             date: '2026-11-30',
-            note: 'Through /dev/mem on the AMD DesignWare I2C controller. Identify per bay and power LED colours seen on the box.'
+            note: 'Through /dev/mem on the AMD DesignWare I2C controller. Identify per bay and power LED colours seen on the box. VSeidel-Lab also confirmed SMBus block writes with the upstream v0.4-beta CLI on two TrueNAS/HexOS units and left-to-right SATA bay order on one of them.'
         },
         fans: {
             status: 'verified',
@@ -55,7 +55,10 @@ export default {
         },
         panel: { status: 'expected', note: "Buttons from UGREEN's driver source; the vendor driver has no beeper for this model." }
     },
-    sources: ['https://ai.ugreen.com/products/ugreen-nasync-dxp4800-gt-4-bay-nas-storage', 'https://github.com/miskcoo/ugreen_leds_controller/issues/100'],
+    sources: [
+        'https://ai.ugreen.com/products/ugreen-nasync-dxp4800-gt-4-bay-nas-storage',
+        'https://github.com/miskcoo/ugreen_leds_controller/pull/100#issuecomment-7604778697'
+    ],
     note: 'Four bays (SATA or U.2), two M.2 slots, two 10G LAN ports. Fan control through the IT5571 embedded controller; LEDs through /dev/mem.',
     shots: true
 } satisfies Model;

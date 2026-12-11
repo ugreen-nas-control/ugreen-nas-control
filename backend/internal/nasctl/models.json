@@ -427,7 +427,7 @@
           "ref": "https://github.com/ugreen-nas-control/ugreen-nas-control/issues/152",
           "version": "5.7.0",
           "date": "2026-11-30",
-          "note": "Through /dev/mem on the AMD DesignWare I2C controller. Identify per bay and power LED colours seen on the box."
+          "note": "Through /dev/mem on the AMD DesignWare I2C controller. Identify per bay and power LED colours seen on the box. VSeidel-Lab also confirmed SMBus block writes with the upstream v0.4-beta CLI on two TrueNAS/HexOS units and left-to-right SATA bay order on one of them."
         },
         "fans": {
           "status": "verified",

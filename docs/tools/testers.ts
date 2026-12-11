@@ -36,7 +36,8 @@ export const TESTERS: { login: string; did: string }[] = [
     { login: 'Bollex43', did: 'DXP8800 Plus: report of the warning on spun-down disk inputs (#388) and the log analysis of the emergency input flap (#364)' },
     { login: 'PauloJSPereira', did: 'DXP2800: model report and the watchdog reset report (#390, #392)' },
     { login: 'kenchiichi', did: 'DXP6800 Pro: model report with the raw watchdog registers, the watchdog fix test and the reset-button test (#405)' },
-    { login: 'Adnouf', did: 'DXP4800 GT: model report on a second box with a newer BIOS and kernel (#406)' }
+    { login: 'Adnouf', did: 'DXP4800 GT: model report on a second box with a newer BIOS and kernel (#406)' },
+    { login: 'VSeidel-Lab', did: 'Upstream LED CLI tests on two DXP4800 GTs and two DXP2800s, plus GT SATA bay-order confirmation (miskcoo PR 100)' }
 ];
 
 /** Testers on the Unraid forum without a known GitHub account: named, not linked. */
