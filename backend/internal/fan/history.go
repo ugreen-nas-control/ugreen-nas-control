@@ -308,14 +308,27 @@ func (h *History) Answer(rng string, now time.Time) HistoryAnswer {
 	} else {
 		rng = Range1h
 	}
+	points := r.n
+	if cur.n > 0 {
+		points++
+	}
 	a := HistoryAnswer{
 		OK: true, Running: true, Range: rng, Step: step, Now: now.Unix(), Since: h.started,
 		Drivers: append([]string(nil), h.drivers...),
-		T:       []int64{}, CPU: []*float64{}, Case: []*float64{},
+		T:       make([]int64, 0, points),
+		CPU:     make([]*float64, 0, points),
+		Case:    make([]*float64, 0, points),
 	}
 	for _, id := range h.ids {
 		a.Fans = append(a.Fans, HistoryFan{ID: id, Role: roles[id]})
-		a.Series = append(a.Series, HistorySeries{ID: id, Pct: []*int{}, RPM: []*int{}, Temp: []*float64{}, Drv: []int{}, Mods: []int{}})
+		a.Series = append(a.Series, HistorySeries{
+			ID:   id,
+			Pct:  make([]*int, 0, points),
+			RPM:  make([]*int, 0, points),
+			Temp: make([]*float64, 0, points),
+			Drv:  make([]int, 0, points),
+			Mods: make([]int, 0, points),
+		})
 	}
 	add := func(p point) {
 		a.T = append(a.T, int64(p.t))
