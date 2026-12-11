@@ -2,7 +2,9 @@ package fan
 
 import (
 	"bufio"
+	"bytes"
 	"fmt"
+	"io"
 	"math"
 	"os"
 	"regexp"
@@ -76,14 +78,17 @@ func defaultConfig() Config {
 }
 
 func readValues(path string) map[string]string {
-	values := map[string]string{}
 	f, err := os.Open(path)
 	if err != nil {
-		return values
+		return map[string]string{}
 	}
 	defer func() { _ = f.Close() }()
+	return scanValues(f)
+}
 
-	scanner := bufio.NewScanner(f)
+func scanValues(r io.Reader) map[string]string {
+	values := map[string]string{}
+	scanner := bufio.NewScanner(r)
 	for scanner.Scan() {
 		key, value, ok := strings.Cut(strings.TrimSpace(scanner.Text()), "=")
 		if !ok || strings.HasPrefix(key, "#") {
@@ -96,8 +101,11 @@ func readValues(path string) map[string]string {
 
 // LoadConfig reads the settings; anything missing or broken keeps its default.
 func LoadConfig(path string) Config {
+	return parseConfig(readValues(path))
+}
+
+func parseConfig(v map[string]string) Config {
 	c := defaultConfig()
-	v := readValues(path)
 
 	warn := func(key string) {
 		c.Warnings = append(c.Warnings, fmt.Sprintf("setting %s=%q is not valid, using the default", key, truncate(v[key], 40)))
@@ -149,6 +157,34 @@ func LoadConfig(path string) Config {
 	}
 
 	return c
+}
+
+// daemonConfigCache compares the contents on every tick, including same-size updates
+// on filesystems with coarse timestamps. Large files use the ordinary streaming parser.
+type daemonConfigCache struct {
+	model  string
+	buf    [4096]byte
+	raw    []byte
+	parsed Config
+	loaded bool
+}
+
+func (c *daemonConfigCache) get(path string) Config {
+	var raw []byte
+	if f, err := os.Open(path); err == nil {
+		n, readErr := io.ReadFull(f, c.buf[:])
+		_ = f.Close()
+		if readErr != io.EOF && readErr != io.ErrUnexpectedEOF {
+			return ApplyModelLimits(LoadConfig(path), c.model)
+		}
+		raw = c.buf[:n]
+	}
+	if !c.loaded || !bytes.Equal(raw, c.raw) {
+		c.raw = append(c.raw[:0], raw...)
+		c.parsed = ApplyModelLimits(parseConfig(scanValues(bytes.NewReader(raw))), c.model)
+		c.loaded = true
+	}
+	return c.parsed
 }
 
 func truncate(s string, n int) string {

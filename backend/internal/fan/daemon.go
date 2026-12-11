@@ -295,10 +295,11 @@ func runDaemon(chip Fans) (runErr error) {
 	ticker := time.NewTicker(tick)
 	defer ticker.Stop()
 
+	config := daemonConfigCache{model: model}
 	warned := map[string]bool{} // invalid settings are logged once
 	for {
 		// The model's limits cap the user's: the stricter crit value wins (ApplyModelLimits never raises one).
-		c := ApplyModelLimits(LoadConfig(configPath), model)
+		c := config.get(configPath)
 		for _, w := range c.Warnings {
 			if !warned[w] {
 				warned[w] = true
