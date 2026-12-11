@@ -47,7 +47,10 @@ func readLine(path string) (line string, ok bool) {
 	if err != nil {
 		return "", false
 	}
-	s := string(data)
+	return firstLine(string(data))
+}
+
+func firstLine(s string) (string, bool) {
 	i := strings.IndexByte(s, '\n')
 	if i < 0 {
 		return trimIFS(s), false
