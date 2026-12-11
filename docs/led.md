@@ -61,6 +61,13 @@ BIOS `EM_DXP2800S_SUB2_*`: the LED MCU (ACPI `HT32F522`, `\_SB_.PC00.I2C1.MCU0`)
 - `ugreen-nas-ctl led-*` switches the LED part on and off and imports the settings of UGREEN LED Control ([cli.md](cli.md)).
 - Shutdown: the Unraid event script `plugin/event/stopping` runs `ugreen-nas-ctl event stopping`, which tells the LED backend so the power LED can signal it.
 
+## Upstream CLI hardware report
+
+[VSeidel-Lab's report from 11 December 2026](https://github.com/miskcoo/ugreen_leds_controller/pull/100#issuecomment-7604778697) covers four units tested with the upstream v0.4-beta userspace CLI.
+
+- **DXP4800 GT:** On two TrueNAS SCALE 25.10 (HexOS) units, the CLI found the LED controller and controlled power, network and bay LEDs with the SMBus block protocol selected explicitly. SATA HCTL order matched bays 1–4 from left to right on one unit. The report lists both DesignWare and PIIX4 adapters. Which adapter the CLI selected is still open.
+- **DXP2800:** Both Proxmox Backup Server 4 units worked with the upstream default protocol over Intel I801. The CLI exposed four disk LED channels on each two-bay unit. The reporter observed that channels 3 and 4 needed to be switched off explicitly after boot. Board revisions are unknown.
+
 ## Open questions for device owners
 
 The checksum orders below remain unchanged. Upstream's merged [#100](https://github.com/miskcoo/ugreen_leds_controller/pull/100) uses low-byte-first SMBus checksums; its GT hardware test supports that choice, but does not settle the high-byte-first iDX frames taken from UGREEN's driver. Testing needs an acknowledged write, a hardware status read and a visual check on each model.

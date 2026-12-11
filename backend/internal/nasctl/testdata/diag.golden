@@ -37,7 +37,7 @@ rivals: -
 ```
 registry: dxp4800-gt (DXP4800 GT), overall verified
 note: Four bays (SATA or U.2), two M.2 slots, two 10G LAN ports. Fan control through the IT5571 embedded controller; LEDs through /dev/mem.
-leds: verified on 5.7.0 2026-11-30 - Through /dev/mem on the AMD DesignWare I2C controller. Identify per bay and power LED colours seen on the box.
+leds: verified on 5.7.0 2026-11-30 - AMD DesignWare via /dev/mem. Bay Identify and power colours verified. VSeidel-Lab confirmed SMBus block writes with the upstream CLI on two TrueNAS/HexOS units and left-to-right SATA bay order on one.
   led_support: expected bays, detected supported true, blocker - [n/a]
   led_controller: expected ok, detected ok [ok]
 fans: verified on 5.7.0 2026-11-30 - CPU fan and case fan measured; the roles are not swapped.
