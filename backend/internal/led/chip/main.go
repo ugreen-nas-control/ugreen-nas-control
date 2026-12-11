@@ -100,6 +100,9 @@ var openLedBus = func(path string, force bool) (ledBus, error) {
 	if getLayout() == layoutCS201x {
 		return openCS201xBus(path, force)
 	}
+	if getLayout() == layoutDXP480T {
+		return openDXP480TBus(path, force)
+	}
 	b, err := openBus(path, force)
 	if err != nil {
 		return nil, err
@@ -161,6 +164,9 @@ func (c *cli) run(args []string) int {
 	if args[0] == "effect" {
 		if getLayout() == layoutCS201x {
 			return c.fail(errors.New("effects are not supported on the DXP2800 GT"))
+		}
+		if getLayout() == layoutDXP480T {
+			return c.fail(errors.New("effects are not supported on the DXP480T Plus: one white and orange power LED"))
 		}
 		if len(args) != 3 {
 			return c.usageError()
@@ -244,7 +250,7 @@ func (c *cli) run(args []string) int {
 					_, _ = fmt.Fprintln(c.out, plainLine(s))
 				}
 			}
-		} else if len(leds) == 1 {
+		} else if args[1] != "all" && len(leds) == 1 { // `get all` stays keyed by LED name even when the model has one LED
 			c.printJSON(statuses[leds[0]])
 		} else {
 			c.printJSON(statuses)
@@ -353,14 +359,9 @@ func (c *cli) runDXP480T(busPath string, force bool) int {
 		return c.fail(err)
 	}
 	defer b.close()
-	if _, err := verifyPowerChip(b); err != nil {
-		return c.fail(err)
-	}
 
-	for _, w := range dxp480tWhite {
-		if err := b.writeByteData(w[0], w[1]); err != nil {
-			return c.fail(fmt.Errorf("0x26 register 0x%02x: %w", w[0], err))
-		}
+	if err := powerWhiteInit(b); err != nil {
+		return c.fail(err)
 	}
 	return 0
 }

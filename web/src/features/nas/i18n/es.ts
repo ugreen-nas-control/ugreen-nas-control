@@ -198,7 +198,7 @@ export const es: Record<Key, string> = {
     'model.box': 'En el {model}: {leds} {fans} {case}',
     'model.leds.bays': 'El control de LED abarca los LED de las bahías y el LED de encendido.',
     'model.leds.power':
-        'El control de LED abarca solo el LED de encendido (blanco fijo mientras el control de LED está activado; no admite color, brillo ni apagado).',
+        'El control de LED abarca solo el LED de encendido (blanco o naranja, brillo, parpadeo y respiración; no hay LED de bahías ni de red).',
     'model.leds.none': 'No hay control de LED.',
     'model.fans.fixed': 'El control de ventiladores está disponible.',
     'model.fans.probe': 'El control de ventiladores se inicia tras una prueba que confirmes.',

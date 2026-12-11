@@ -388,3 +388,21 @@ func TestStatusProbesThePowerChipOnTheDXP480TPlus(t *testing.T) {
 		t.Errorf("calls %v", calls)
 	}
 }
+
+// The DXP480T Plus has only the power LED: apply never addresses a bay or network LED.
+func TestApplyOnlyAddressesThePowerLEDOnTheDXP480TPlus(t *testing.T) {
+	r := newRig(t, "DXP480T Plus")
+	r.config(`power_color="255 255 255"` + "\n" + `power_brightness="255"`)
+	r.ctl("apply")
+	calls := r.chip.callList()
+	if len(calls) == 0 {
+		t.Fatal("apply made no chip calls")
+	}
+	for _, c := range calls {
+		for _, bad := range []string{"netdev", "disk", "gbe"} {
+			if strings.Contains(c, bad) {
+				t.Errorf("call %q addresses a LED the model lacks", c)
+			}
+		}
+	}
+}

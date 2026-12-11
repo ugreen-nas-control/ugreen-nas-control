@@ -181,7 +181,7 @@
           "status": "partial",
           "by": "users",
           "ref": "https://github.com/miskcoo/ugreen_leds_controller/issues/6",
-          "note": "Only the power LED works; the model has no drive bays. A 5.5.0 owner (#271) reports the LEDs do not work there: LED probe failed, 0 LEDs; the power LED blinks white at power-on."
+          "note": "Only the power LED works; the model has no drive bays. A 5.5.0 owner (#271) reports the LEDs do not work there: LED probe failed, 0 LEDs; the power LED blinks white at power-on. The plugin finds the chip by its id (0xa5b5) and sets white or orange, brightness, blink and breath (white only), the register set of the UGREEN driver; checked by register readback and by eye on one box. No RGB and no bay or network LEDs."
         },
         "fans": {
           "status": "unsupported",

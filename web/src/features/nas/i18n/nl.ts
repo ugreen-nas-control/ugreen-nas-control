@@ -206,7 +206,7 @@ export const nl: Record<Key, string> = {
     'model.box': 'Op de {model}: {leds} {fans} {case}',
     'model.leds.bays': 'LED-besturing omvat de bay-LED’s en de voedings-LED.',
     'model.leds.power':
-        'LED-besturing omvat alleen de voedings-LED (vast wit zolang LED-besturing aan staat; kleur, helderheid en uitschakelen worden niet ondersteund).',
+        'LED-besturing omvat alleen de voedings-LED (wit of oranje, helderheid, knipperen en ademen; er zijn geen schijf- of netwerk-LED’s).',
     'model.leds.none': 'Er is geen LED-besturing.',
     'model.fans.fixed': 'Ventilatorregeling is beschikbaar.',
     'model.fans.probe': 'Ventilatorregeling start na een test die je bevestigt.',

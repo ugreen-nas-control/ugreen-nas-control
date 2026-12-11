@@ -146,6 +146,9 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 
 	bays := c.bays
 	netDev := c.networkDevice()
+	if !c.validLED("netdev") {
+		netDev = "" // no network LED (DXP480T Plus): nothing to watch, nothing to write
+	}
 	defer func() { _ = os.Remove(c.Env.NetState) }()
 	probe := &netProbe{ok: true}
 
@@ -387,7 +390,9 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 				}
 			}
 
-			if netStatus == "manual" {
+			if !c.validLED("netdev") {
+				// A model without a network LED (DXP480T Plus).
+			} else if netStatus == "manual" {
 				// Hand it back to the saved manual look once.
 				if netWanted != "manual" {
 					if netBlinking {
