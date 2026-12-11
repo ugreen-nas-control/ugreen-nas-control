@@ -2,6 +2,7 @@ package fan
 
 import (
 	"os"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -17,11 +18,11 @@ func mapped(pwm, tach string) ProbeOutput { return ProbeOutput{PWM: pwm, Status:
 
 func TestFanKind(t *testing.T) {
 	for model, want := range map[string]string{
-		"DXP6800 Pro": KindFixed, "DXP4800 GT": KindFixed, "iDX6011 Pro": KindFixed,
+		"DXP6800 Pro": KindFixed, "DXP4800 GT": KindFixed, "iDX6011 Pro": KindFixed, "DXP480T Plus": KindFixed,
 		"DXP2800": KindProbe, "DXP4800": KindProbe, "DXP4800 Plus": KindProbe, "DXP4800 Pro": KindProbe, "DXP8800 Plus": KindProbe,
 		"DXP2800 GT": KindProbe, "iDX6011": KindReadOnly, "iDX6012": KindReadOnly, "iDX6012 Pro": "", "DX4600 Pro": "", "": "",
 		"DXP6800": KindProbe, "DXP6800 Plus": KindProbe, "DXP8800": KindProbe, "DXP8800 Pro": KindProbe,
-		"DXP6800 Ultra": "", "DXP6800S": "", "DXP8800 Ultra": "", "DXP2800S": "", "DXP4800S": "", "DH2600": "", "DXP480T Plus": "",
+		"DXP6800 Ultra": "", "DXP6800S": "", "DXP8800 Ultra": "", "DXP2800S": "", "DXP4800S": "", "DH2600": "",
 	} {
 		if got := FanKind(model); got != want {
 			t.Errorf("%q: %q, want %q", model, got, want)
@@ -246,5 +247,70 @@ func TestProbeModelsKeepTheDXP6800Table(t *testing.T) {
 	}
 	if c := chip.(*Chip); c.floor != 0 || len(c.Channels) != 3 {
 		t.Fatalf("chip = %+v", c)
+	}
+}
+
+// The DXP480T Plus needs no probe: UGREEN's wiring (cpu on header 3, case on 2 and 4) is built in, the daemon's
+// fixed roles (fan2 cpu, fan3 and fan4 case) fit it, and every output is driven by its own header's registers.
+func TestDXP480TPlusBuiltinMap(t *testing.T) {
+	m := builtinFanMap("DXP480T Plus")
+	if m == nil {
+		t.Fatal("no built-in map")
+	}
+	if err := m.validate("DXP480T Plus"); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]struct{ role, pwm, tach string }{
+		"fan2": {"cpu", "pwm3", "fan3"}, "fan3": {"case", "pwm2", "fan2"}, "fan4": {"case", "pwm4", "fan4"},
+	}
+	if len(m.Outputs) != len(want) {
+		t.Fatalf("outputs %+v", m.Outputs)
+	}
+	for _, o := range m.Outputs {
+		if w := want[o.ID]; w.role != o.Role || w.pwm != o.PWM || w.tach != o.Tach {
+			t.Errorf("%s: %+v, want %+v", o.ID, o, w)
+		}
+	}
+	// the cpu fan (id fan2) reads tach 3 and writes the duty and control registers of header 3; header 4 keeps 0x1e
+	byID := map[string]Channel{}
+	for _, c := range m.channels() {
+		byID[c.ID] = c
+	}
+	if c := byID["fan2"]; c.TachLow != 0x0f || c.Duty != 0x73 || c.Ctrl != 0x17 {
+		t.Errorf("cpu fan channel %+v", c)
+	}
+	if c := byID["fan4"]; c.TachLow != 0x80 || c.Duty != 0x7b || c.Ctrl != iteCtrlHeader4 {
+		t.Errorf("fan4 channel %+v", c)
+	}
+	caps, ok := CapsFor("DXP480T Plus")
+	if !ok || caps.Kind != KindFixed || caps.Channels != 3 || caps.MinPctFloor != probeFloorPct || caps.Watchdog {
+		t.Errorf("caps %+v %v", caps, ok)
+	}
+	if err := errNoIT8613Probe("DXP480T Plus"); err == nil {
+		t.Error("a fixed model has no fan probe")
+	}
+	if !HasIT8613E("DXP480T Plus") {
+		t.Error("the DXP480T Plus has an IT8613E")
+	}
+	if builtinFanMap("DXP4800 Plus") != nil {
+		t.Error("only the DXP480T Plus has a built-in map")
+	}
+}
+
+// The DXP480T Plus controls the fans only after fan_control="1"; every other model keeps the default "on".
+func TestFanControlIsOptInOnTheDXP480TPlus(t *testing.T) {
+	old := dmiDir
+	t.Cleanup(func() { dmiDir = old })
+	dmiDir = t.TempDir()
+	for model, def := range map[string]bool{"DXP480T Plus": false, "DXP6800 Pro": true} {
+		if err := os.WriteFile(filepath.Join(dmiDir, "product_name"), []byte(model+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if got := parseConfig(map[string]string{}).FanControl; got != def {
+			t.Errorf("%s: unset fan_control gives %v, want %v", model, got, def)
+		}
+		if !parseConfig(map[string]string{"fan_control": "1"}).FanControl || parseConfig(map[string]string{"fan_control": "0"}).FanControl {
+			t.Errorf("%s: an explicit fan_control is not followed", model)
+		}
 	}
 }

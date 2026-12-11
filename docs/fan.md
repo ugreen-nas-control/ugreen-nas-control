@@ -25,6 +25,13 @@ How `ugreen-nas-fan` reads and drives the fan chips. Unraid's kernel has no driv
 - Never below 25 % (the case fan stalls near 20 %); emergency limits 88 C CPU and 60 C disk.
 - `ugreen-nas-fan backlight [set <0-100>]` reads and sets the LCD brightness (EC register `0xa5`, 1 = full, 198 = off) and touches nothing else of the display.
 
+### DXP480T Plus, ITE IT8613E
+
+- Wiring built in, no fan probe: cpu fan on header 3, case fans on headers 2 and 4, as UGREEN's driver drives them (`ug_it86x-cpufan.c:236-243,271-275`); a fan probe on a DXP480T Plus found every output on the tach of the same number. Header 4's control register is `0x1e`.
+- The fan ids are fixed by role (fan2 cpu, fan3 and fan4 case), so the cpu fan on header 3 is fan2, the case fan on header 2 is fan3 and the case fan on header 4 is fan4 (`builtinFanMap`).
+- Fan control is opt-in on this model: without `fan_control="1"` in `fan.cfg` (the fan control switch on the Fans page) the daemon does not start and nothing is written to the chip.
+- Never below 25 % like the probe models; the watchdog is not fed (the IT8613E watchdog of this model is not used by the plugin, [watchdog.md](watchdog.md)). Measured on one box: the cpu fan follows the daemon's target through pwm3 (pwm 105 at 41 % to 227 at 89 %, 2198 to 3901 rpm), the case fans hold the floor (pwm 64), `set case 70` moves only pwm2 and pwm4 and `set cpu 60` only pwm3, and a stop or `restore` writes back the BIOS values (pwm 60, 127, 60, manual).
+
 ### DXP2800 GT, Chipsea CS201x embedded controller
 
 - Reached through the Super-I/O window `0x2e`/`0x2f` (host-to-EC device) and the EC's indirect register window; two fans: CPU (fan1) and system (fan3 role case), duty in percent (0-100), tachometer the rpm.

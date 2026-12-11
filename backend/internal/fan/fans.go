@@ -63,6 +63,14 @@ func detectFans(p Ports, model string) (Fans, error) {
 		return detectEC(p, ecSpecIdx)
 	case isDXP2800GT(model):
 		return DetectCS201x(p, model)
+	case builtinFanMap(model) != nil:
+		c, err := Detect(p)
+		if err != nil {
+			return nil, err
+		}
+		c.floor = percentToDuty(probeFloorPct, 255)
+		c.Channels = builtinFanMap(model).channels()
+		return c, nil
 	case FanKind(model) == KindProbe:
 		c, err := Detect(p)
 		if err != nil {

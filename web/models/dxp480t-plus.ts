@@ -15,7 +15,11 @@ export default {
     led: 'power',
     caseView: 'full',
     caseVariant: 'rear480',
-    fan: null,
+    fan: {
+        chip: 'ITE IT8613E',
+        fans: { fan2: 'cpu', fan3: 'case', fan4: 'case' },
+        minPctFloor: 25
+    },
     verified: {
         leds: {
             status: 'partial',
@@ -24,8 +28,8 @@ export default {
             note: 'Only the power LED works; the model has no drive bays. A 5.5.0 owner (#271) reports the LEDs do not work there: LED probe failed, 0 LEDs; the power LED blinks white at power-on.'
         },
         fans: {
-            status: 'unsupported',
-            note: "UGREEN's fan driver expects cpu on header 3 and case fans on headers 2 and 4; header 4 is unconfirmed, so there is no fan control."
+            status: 'expected',
+            note: "Built-in wiring from UGREEN's own driver, no fan probe: cpu fan on header 3, case fans on headers 2 and 4 (its rpm sample reads fan3 as the cpu fan, fan2 and fan4 as system fans; header 4's control register is 0x1e). A fan probe on a DXP480T Plus found each output on the tach of the same number. The plugin's fan ids are fixed by role, so the cpu fan on header 3 shows as fan2. Never below 25 % like every IT8613E model without a measured floor. Fan control is off until the owner switches it on. On one box with it on, the cpu fan (pwm3, shown as fan2) followed the daemon's target from 41 % to 89 % in 5 s steps (pwm 105 to 227, 2198 to 3901 rpm) and the case fans (pwm2, pwm4) held the 25 % floor (pwm 64, about 2100 and 1900 rpm). Driven one role at a time with the daemon stopped, `set case 70` moved only pwm2 and pwm4 (179, 5192 and 4927 rpm) and `set cpu 60` only pwm3 (153, 2934 rpm), each `restore` wrote back pwm 60, 127, 60. On stop the BIOS values came back exactly (pwm 60, 127, 60, manual). The IT8613E watchdog is not used here and its BIOS state was not read, so whether it recovers a frozen box is untested."
         },
         case: {
             status: 'partial',

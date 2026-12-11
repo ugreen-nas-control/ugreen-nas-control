@@ -45,6 +45,8 @@ func CapsFor(model string) (FanCaps, bool) {
 		c.Channels = len(ecChannelsIdxPro)
 	case isIdxPlain(model):
 		c.Channels = len(ecChannelsIdx)
+	case builtinFanMap(model) != nil:
+		c.Channels = len(builtinFanMap(model).Outputs)
 	case kind == KindProbe:
 		if m, err := loadFanMap(model); err == nil {
 			c.Channels = len(m.Outputs)

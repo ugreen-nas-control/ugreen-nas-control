@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	// KindFixed: the wiring is known (DXP6800 Pro, DXP4800 GT, iDX6011 Pro).
+	// KindFixed: the wiring is known (DXP6800 Pro, DXP4800 GT, iDX6011 Pro, DXP480T Plus).
 	KindFixed = "fixed"
 	// KindProbe: an IT8613E whose header wiring is not known. Fan control stays off until the user confirmed a map
 	// found by `probe-fans run`.
@@ -25,7 +25,7 @@ const (
 // DXP2800 GT is a probe-like model too: its CS201x fans need `ugreen-nas-fan cs201x confirm`, not the IT8613E probe.
 func FanKind(model string) string {
 	switch {
-	case model == "DXP6800 Pro", isDXP4800GT(model), isIdxPro(model):
+	case model == "DXP6800 Pro", isDXP4800GT(model), isIdxPro(model), builtinFanMap(model) != nil:
 		return KindFixed
 	case isProbeModel(model), isDXP2800GT(model):
 		return KindProbe
@@ -91,9 +91,23 @@ var probeHints = map[string]probeHint{
 	"DXP8800 Pro":  {hintOutputs("2:cpu", "3:case", "4:case")},
 	"DXP6800":      {hintOutputs("2:cpu", "3:case", "4:case")},
 	"DXP6800 Plus": {hintOutputs("2:cpu", "3:case", "4:case")},
-	// Not a probe model (header 4, no model file with fans): hint only. cpu on header 3, case on 2 and 4
-	// (ug_it86x-cpufan.c:236-243,271-275@c75c5ab).
-	"DXP480T Plus": {hintOutputs("3:cpu", "2:case", "4:case")},
+}
+
+// builtinFanMap is the wiring of an IT8613E model that is known without a probe, the same shape as a confirmed fan
+// map. DXP480T Plus: UGREEN's driver drives the cpu fan on header 3 and the case fans on headers 2 and 4
+// (ug_it86x-cpufan.c:236-243,271-275@c75c5ab), its rpm sample reads fan3 as the cpu fan and fan2 and fan4 as system fans
+// (:60-64), and the fan probe of a DXP480T Plus found each output on the tach of the same number. Header 4's control
+// register is UGREEN's 0x1e. The daemon's roles are fixed per id (fan2 cpu, fan3 and fan4 case), so the cpu fan on
+// pwm3 is "fan2", the case fan on pwm2 "fan3".
+func builtinFanMap(model string) *FanMap {
+	if model != "DXP480T Plus" {
+		return nil
+	}
+	return &FanMap{Version: 1, Model: model, Chip: "IT8613", Outputs: []FanMapOutput{
+		{ID: "fan2", Role: "cpu", PWM: "pwm3", Tach: "fan3"},
+		{ID: "fan3", Role: "case", PWM: "pwm2", Tach: "fan2"},
+		{ID: "fan4", Role: "case", PWM: "pwm4", Tach: "fan4"},
+	}}
 }
 
 // Fan floor of the probe models: the driver never writes less, and the probe never drives below it. Case fans of
@@ -259,8 +273,13 @@ func allocateIDs(choice map[string]string) ([]FanMapOutput, error) {
 // minPctFloor is the lowest speed the hardware of the model runs at; 0 when it has none above the configurable minimum.
 // Every probe model is clamped to probeFloorPct (Chip.SetPWM, the CS201x driver).
 func minPctFloor(model string) int {
-	if FanKind(model) == KindProbe {
+	if FanKind(model) == KindProbe || builtinFanMap(model) != nil {
 		return probeFloorPct
 	}
 	return 0
 }
+
+// ControlOptIn: on this model the daemon writes to the fans only after the owner switched fan control on
+// (fan_control="1"); everywhere else an unset fan_control means on. The DXP480T Plus wiring comes from UGREEN's driver
+// and a probe, but regulation and the hand-back to the BIOS were not yet confirmed there.
+func ControlOptIn(model string) bool { return builtinFanMap(model) != nil }

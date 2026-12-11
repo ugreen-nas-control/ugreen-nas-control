@@ -263,7 +263,7 @@ func TestMQTTPublisherOnlyRunsWhenSwitchedOn(t *testing.T) {
 }
 
 func TestFanStartSkipsUnsupportedModels(t *testing.T) {
-	for _, model := range []string{"DXP8800 Ultra", "DXP480T Plus", "iDX6011", "unknown", "DXP6800 Pro", "DXP4800 Plus"} {
+	for _, model := range []string{"DXP8800 Ultra", "iDX6011", "unknown", "DXP6800 Pro", "DXP4800 Plus"} {
 		t.Run(model, func(t *testing.T) {
 			f := newFixture(t)
 			write(t, filepath.Join(f.c.Env.DMIDir, "product_name"), model+"\n")
@@ -277,6 +277,29 @@ func TestFanStartSkipsUnsupportedModels(t *testing.T) {
 				}
 			} else if rc != 0 || !os.IsNotExist(err) || f.errw.Len() != 0 {
 				t.Fatalf("unsupported model: rc %d, tool call %v, stderr %q", rc, err, f.errw)
+			}
+		})
+	}
+}
+
+// The DXP480T Plus has its wiring built in, but the daemon writes to the fans only after the owner switched fan
+// control on: an upgrade must not start it by itself.
+func TestFanStartOnTheDXP480TPlusIsOptIn(t *testing.T) {
+	for _, tc := range []struct {
+		name, cfg string
+		started   bool
+	}{{"no setting", "", false}, {"switched off", "fan_control=\"0\"\n", false}, {"switched on", "fan_control=\"1\"\n", true}} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFixture(t)
+			write(t, filepath.Join(f.c.Env.DMIDir, "product_name"), "DXP480T Plus\n")
+			if tc.cfg != "" {
+				write(t, f.c.Env.FanCfg, tc.cfg)
+			}
+			args := fakePublisher(t, f, "echo probe failed >&2; exit 1")
+			rc := f.c.fanStart()
+			_, err := os.Stat(args)
+			if tc.started && (rc != 1 || err != nil) || !tc.started && (rc != 0 || !os.IsNotExist(err)) {
+				t.Fatalf("rc %d, tool call %v, stdout %q", rc, err, f.out)
 			}
 		})
 	}
