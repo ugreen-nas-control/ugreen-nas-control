@@ -2331,7 +2331,7 @@ function main(root: HTMLElement): void {
 
     function nvmeModule(L: number, H: number, ssd: Nvme, mirror = false): string {
         const name = String(ssd.model || ssd.id)
-            .replace(/ SSD/, '')
+            .replace(/ SSD(?= )/, '') // "Samsung SSD 990 PRO" -> "Samsung 990 PRO"; a bare "PCIe SSD" stays whole
             .replace(/\s+/g, ' ')
             .trim();
         const size = fmtSize(ssd.size_bytes);
@@ -2560,9 +2560,21 @@ function main(root: HTMLElement): void {
             return `${frame}${place(x + 11, 92, 214, true, nvmeModule(214, 96, drive, true))}${tempBadge6800(x, 348, drive.temp)}${boardText(x + 54, 360, label)}${roleText ? boardText(x, 388, roleText) : ''}`;
         };
 
+        // The internal system slot (the factory SSD of the UGOS module) is not one of the four user slots: a strip below them.
+        const sys = hw.nvme.find(d => d.slot === 'system');
+        const sysStrip = (() => {
+            const label = t('in.system');
+            const frame = `<rect x="40" y="446" width="930" height="100" rx="8" style="fill:var(--bd-g1);stroke:var(--bd-edge)" stroke-width="2"/>`;
+            if (!sys)
+                return `${frame}<g transform="translate(60 459)"><rect width="262" height="74" rx="3" fill="none" style="stroke:var(--bd-sockedge)" stroke-width="2" stroke-dasharray="6 5"/></g>${boardText(346, 502, t('in.slot_empty', { label }))}`;
+            const role = sys.boot ? t('nvme.boot') : ssdRoleText(sys.role);
+
+            return `${frame}${place(60, 459, 262, false, nvmeModule(262, 74, sys))}${tempBadge6800(346, 468, sys.temp)}${boardText(400, 479, label)}${role ? boardText(400, 494, role) : ''}`;
+        })();
+
         return `
-            <svg class="unc-board-svg" viewBox="0 0 1000 470" role="img" aria-label="${escapeHtml(t('case.inside'))}">
-                <rect x="10" y="10" width="980" height="450" rx="26" style="fill:var(--bd-g2);stroke:var(--bd-edge)" stroke-width="3"/>
+            <svg class="unc-board-svg" viewBox="0 0 1000 560" role="img" aria-label="${escapeHtml(t('case.inside'))}">
+                <rect x="10" y="10" width="980" height="540" rx="26" style="fill:var(--bd-g2);stroke:var(--bd-edge)" stroke-width="3"/>
                 <rect x="40" y="40" width="570" height="390" rx="8" style="fill:var(--bd-g1);stroke:var(--bd-edge)" stroke-width="2"/>
                 <text x="60" y="64" style="fill:var(--bd-text)" font-size="15" font-weight="800">${escapeHtml(t('in.bottom_case'))}</text>
                 ${[0, 1, 2, 3].map(slot).join('')}
@@ -2570,6 +2582,7 @@ function main(root: HTMLElement): void {
                 <text x="654" y="76" style="fill:var(--bd-text)" font-size="15" font-weight="800">${escapeHtml(t('in.gt_panel'))}</text>
                 ${wideRam(170, memory[0], 1)}
                 ${wideRam(290, memory[1], 2)}
+                ${sysStrip}
             </svg>`;
     }
 

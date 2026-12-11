@@ -390,11 +390,22 @@ export const caseModel = (hw: { model?: string }): CaseModel => (CASE_MODELS.fin
 // The M.2 slots that stand in for bays.
 const M2_BAYS = 4;
 
-// An all-flash model has no SATA bays: its M.2 slots become the bays 01..04 of the case pictures. The root ports of the
-// slots are not mapped, so the SSDs follow the order of their PCIe addresses.
+// An all-flash model has no SATA bays: its M.2 slots become the bays 01..04 of the case pictures. The internal system
+// SSD ("system") is no user slot and stays out. An SSD the backend placed in "m2-N" takes bay N; the others (a plain
+// "m2": the slot is not known) fill the free bays in the order of their PCIe addresses.
 export function withM2Bays<T extends { model?: string; nvme: Nvme[] | null; bays: Bay[] | null }>(hw: T): T {
     if (!caseModel(hw).m2Bays) return hw;
-    const ssds = [...(hw.nvme || [])].sort((a, b) => (a.pci || '').localeCompare(b.pci || '') || a.id.localeCompare(b.id));
+    const user = [...(hw.nvme || [])]
+        .filter(n => n.slot !== 'system')
+        .sort((a, b) => (a.pci || '').localeCompare(b.pci || '') || a.id.localeCompare(b.id));
+    const ssds: (Nvme | undefined)[] = Array.from({ length: M2_BAYS });
+    const loose: Nvme[] = [];
+    for (const n of user) {
+        const i = /^m2-(\d+)$/.test(n.slot) ? Number(n.slot.slice(3)) - 1 : -1;
+        if (i >= 0 && i < M2_BAYS && !ssds[i]) ssds[i] = n;
+        else loose.push(n);
+    }
+    for (let i = 0; i < M2_BAYS && loose.length; i++) if (!ssds[i]) ssds[i] = loose.shift();
     const bays: Bay[] = Array.from({ length: M2_BAYS }, (_, i) => {
         const n = ssds[i];
         if (!n) return { bay: i + 1, present: false, hdd: false, temp: null, standby: false };

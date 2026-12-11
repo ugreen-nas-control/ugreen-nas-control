@@ -10,7 +10,7 @@ export default {
     ram: { type: 'DDR5', mt: 4800 },
     bays: 0,
     m2Slots: 4,
-    m2: { slots: ['m2-1', 'm2-2', 'm2-3', 'm2-4'], pcieSlot: false },
+    m2: { slots: ['m2-1', 'm2-2', 'm2-3', 'm2-4', 'system'], pcieSlot: false },
     lan: { maxMbit: [10000] },
     led: 'power',
     caseView: 'full',
@@ -33,7 +33,7 @@ export default {
             version: '5.5.0',
             date: '2026-11-08',
             ref: 'https://github.com/ugreen-nas-control/ugreen-nas-control/issues/271',
-            note: "Drawn after UGREEN's manual (front, rear ports, four M.2 slots 01 to 04, two SO-DIMM sockets); which SSD sits in which slot is assumed from the PCIe order. Works on 5.5.0 (#271): no bays, one LAN port and the M.2 drives are listed; the diag found five NVMe drives where the registry has four slots, all shown as plain m2, so the slot order is still unconfirmed."
+            note: "Drawn after UGREEN's manual (front, rear ports, four M.2 slots 01 to 04, two SO-DIMM sockets); which SSD sits in which slot is assumed from the PCIe order. Works on 5.5.0 (#271): no bays, one LAN port and the M.2 drives are listed; the diag found five NVMe drives where the registry has four slots. A second box shows the same five root ports: the factory SSD sits behind 00:1d.0 and is the system slot, the other four are mapped to M.2 1 to 4 in root-port order (00:06.0, 00:06.2, 00:1c.0, 00:1d.2), which is assumed, so the slot order is still unconfirmed."
         },
         sensors: {
             status: 'community',
