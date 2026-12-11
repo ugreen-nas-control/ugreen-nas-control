@@ -383,6 +383,7 @@ const (
 	regClearBits  = 0xb1
 	regModeWhite  = 0x50
 	regModeOrange = 0x51
+	regChipID     = 0x5a
 	bitWhite      = 1
 	bitOrange     = 2
 	modeNone      = 0
@@ -416,4 +417,30 @@ func IdxLayout(product string) string {
 		return "" // no other Pro exists (UGREEN lists "iDX6011 Pro" only, leds-mcu.c:88-90@c75c5ab)
 	}
 	return "idx"
+}
+
+// dxp480tChipID is what UGREEN's driver reads from registers 0x5a (high byte) and 0x5b when it binds to the power LED
+// chip (dxp480t/leds-mcu-n76e003.c:469-495@c75c5ab). Something else answering at 0x26 is not that chip.
+const dxp480tChipID = 0xa5b5
+
+type byteReader interface {
+	readByte(byte) (byte, error)
+}
+
+// verifyPowerChip reads the chip id of the power LED chip, read only, and requires 0xa5b5. It is the one check before
+// anything is written to 0x26 and what picks the adapter.
+func verifyPowerChip(r byteReader) (uint16, error) {
+	hi, err := r.readByte(regChipID)
+	if err != nil {
+		return 0, fmt.Errorf("0x26 does not answer: %w", err)
+	}
+	lo, err := r.readByte(regChipID + 1)
+	if err != nil {
+		return 0, fmt.Errorf("0x26 does not answer: %w", err)
+	}
+	id := uint16(hi)<<8 | uint16(lo)
+	if id != dxp480tChipID {
+		return id, fmt.Errorf("0x26 answers with chip id 0x%04x, the DXP480T Plus power LED chip has 0x%04x", id, dxp480tChipID)
+	}
+	return id, nil
 }

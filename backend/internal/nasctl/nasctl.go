@@ -749,12 +749,17 @@ func (c *Ctl) powerStop() { c.terminate(c.Env.PowerPidFile, 30) }
 // while the daemon or an effect was writing) is not "no controller". It returns the stdout of the last try and, on
 // failure, the tool's own reason.
 func (c *Ctl) ledProbe() (out string, ok bool, reason string) {
+	// The DXP480T Plus has no controller at 0x3a: its power LED chip at 0x26 has its own probe.
+	args := []string{"probe"}
+	if strings.HasPrefix(c.ledModel(), "DXP480T") {
+		args = []string{"dxp480t", "probe"}
+	}
 	for i := range 3 {
 		if i > 0 {
 			c.Sleep(300 * time.Millisecond)
 		}
 		var err error
-		if out, err = runTimeout(toolTimeout, c.Env.LEDI2C, "probe"); err == nil {
+		if out, err = runTimeout(toolTimeout, c.Env.LEDI2C, args...); err == nil {
 			return out, true, ""
 		}
 		reason = strings.TrimSpace(strings.TrimPrefix(err.Error(), "ERROR: "))
