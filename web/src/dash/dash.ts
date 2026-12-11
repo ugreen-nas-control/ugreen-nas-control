@@ -299,10 +299,32 @@ function init(): void {
     });
     paintLinks(root, null, null, null);
 
-    load(root);
     // Hidden tab: no polling at all (UNCPoll). The dashboard is often left open on a screen, so no idle pause here.
     window.UNCPoll.setIdle(Number.POSITIVE_INFINITY);
-    window.UNCPoll.every(() => load(root), POLL_MS);
+    const canObserve = typeof IntersectionObserver !== 'undefined';
+    const visible = new Set<Element>();
+    const task = window.UNCPoll.every(
+        () => load(root),
+        POLL_MS,
+        () => !canObserve || visible.size > 0
+    );
+    if (!canObserve) {
+        if (window.UNCPoll.awake()) void load(root);
+        return;
+    }
+
+    const observer = new IntersectionObserver(entries => {
+        const wasOnScreen = visible.size > 0;
+        for (const { target, isIntersecting } of entries) {
+            if (isIntersecting) visible.add(target);
+            else visible.delete(target);
+        }
+        if (visible.size > 0 && !wasOnScreen && window.UNCPoll.awake()) task.poke();
+    });
+    observer.observe(root);
+    // Unraid keeps the live summary in the header when the body is collapsed.
+    const header = document.getElementById('unc-dash-state')?.closest('.section');
+    if (header) observer.observe(header);
 }
 
 if (document.readyState === 'loading') {
