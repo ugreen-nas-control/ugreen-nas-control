@@ -46,7 +46,7 @@ func isIdxPlain(model string) bool { return model == "iDX6011" || model == "iDX6
 // checks; nothing is assumed, the probe decides. DX4600/DX4700 stay out: a source comment is the only evidence.
 func isProbeModel(model string) bool {
 	switch model {
-	case "DXP2800", "DXP4800", "DXP4800 Plus", "DXP4800 Pro", "DXP6800", "DXP6800 Plus", "DXP8800", "DXP8800 Pro", "DXP8800 Plus":
+	case "DXP2800", "DXP4800", "DXP4800 Plus", "DXP4800 Pro", "DXP480T Plus", "DXP6800", "DXP6800 Plus", "DXP8800", "DXP8800 Pro", "DXP8800 Plus":
 		return true
 	}
 	return false
@@ -91,8 +91,7 @@ var probeHints = map[string]probeHint{
 	"DXP8800 Pro":  {hintOutputs("2:cpu", "3:case", "4:case")},
 	"DXP6800":      {hintOutputs("2:cpu", "3:case", "4:case")},
 	"DXP6800 Plus": {hintOutputs("2:cpu", "3:case", "4:case")},
-	// Not a probe model (header 4, no model file with fans): hint only. cpu on header 3, case on 2 and 4
-	// (ug_it86x-cpufan.c:236-243,271-275@c75c5ab).
+	// UGREEN's driver and the hardware report in #425 agree on CPU header 3 and case headers 2 and 4.
 	"DXP480T Plus": {hintOutputs("3:cpu", "2:case", "4:case")},
 }
 

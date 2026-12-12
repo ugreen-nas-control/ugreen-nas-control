@@ -21,9 +21,9 @@ test('every combination of LEDs, fans and case view gives one sentence per capab
             }
 });
 
-test('the DXP480T Plus: power LED only, no fans, case view full', () => {
+test('the DXP480T Plus: power LED only, fan probe, case view full', () => {
     const facts = modelFacts('DXP480T Plus') as ModelFacts;
-    expect(facts).toEqual({ leds: 'power', fans: 'none', view: 'full' });
+    expect(facts).toEqual({ leds: 'power', fans: 'probe', view: 'full' });
     expect(modelBox('DXP480T Plus', facts, t)).toContain(
         'only the power LED (steady white while LED control is on; colour, brightness and off are not supported)'
     );

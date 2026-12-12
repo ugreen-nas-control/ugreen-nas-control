@@ -270,7 +270,7 @@ func TestFanStartSkipsUnsupportedModels(t *testing.T) {
 			args := fakePublisher(t, f, "echo probe failed >&2; exit 1")
 			rc := f.c.fanStart()
 			_, err := os.Stat(args)
-			supported := model == "DXP6800 Pro" || model == "DXP4800 Plus"
+			supported := model == "DXP6800 Pro" || model == "DXP4800 Plus" || model == "DXP480T Plus"
 			if supported {
 				if rc != 1 || err != nil || !strings.Contains(f.errw.String(), "probe failed") {
 					t.Fatalf("supported model: rc %d, tool call %v, stderr %q", rc, err, f.errw)
