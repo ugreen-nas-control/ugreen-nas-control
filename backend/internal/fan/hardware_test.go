@@ -252,7 +252,7 @@ func TestLayoutFor(t *testing.T) {
 			t.Errorf("%q: %+v", model, l)
 		}
 	}
-	if l := layoutFor("DXP480T Plus"); l.bayPorts != nil || l.otherSlot != "m2" || len(l.slots) != 5 || l.slots["0000:00:06.0"] != "m2-1" || l.slots["0000:00:06.2"] != "m2-2" || l.slots["0000:00:1c.0"] != "m2-3" || l.slots["0000:00:1d.2"] != "m2-4" || l.slots["0000:00:1d.0"] != "system" {
+	if l := layoutFor("DXP480T Plus"); l.bayPorts != nil || l.otherSlot != "m2" || len(l.slots) != 1 || l.slots["0000:00:1d.0"] != "system" {
 		t.Errorf("DXP480T Plus: %+v", l)
 	}
 	for _, model := range []string{"iDX6011", "iDX6011 Pro", "iDX6012"} {
@@ -344,7 +344,7 @@ func TestReadHardwareDXP480TPlus(t *testing.T) {
 	if len(hw.Bays) != 0 {
 		t.Errorf("bays: %+v", hw.Bays)
 	}
-	want := map[string]string{"nvme3": "m2-1", "nvme0": "m2-2", "nvme2": "m2-3", "nvme5": "m2-4", "nvme4": "system"}
+	want := map[string]string{"nvme3": "m2", "nvme0": "m2", "nvme2": "m2", "nvme5": "m2", "nvme4": "system"}
 	if len(hw.NVMe) != len(want) {
 		t.Fatalf("NVMe: %+v", hw.NVMe)
 	}

@@ -7,7 +7,7 @@ import (
 )
 
 // The DXP480T Plus report of issue 271: no LED MCU at 0x3a, the power LED chip at 0x26, no fan control, five NVMe SSDs
-// (four user slots and the internal system SSD, told apart by their root ports).
+// without a root-port map.
 const scan480T = `{"/dev/i2c-0": {"answer": ["0x26", "0x44", "0x48", "0x4a"], "busy": ["0x50", "0x52"]},
 "/dev/i2c-1": {"name": "i915 gmbus dpa", "skipped": "display bus"}}`
 
@@ -15,7 +15,7 @@ func report480T() Report {
 	return Report{
 		Machine: Machine{Product: "DXP480T Plus"},
 		LED:     LEDReport{Supported: true, Probe: "failed", Bus: "/dev/i2c-0", Address: "0x3a"},
-		NVMe:    []string{"m2-1", "m2-2", "m2-3", "m2-4", "system"},
+		NVMe:    []string{"m2", "m2", "m2", "m2", "m2"},
 		Network: []NetReport{{Name: "eth0", MaxMbit: 10000}},
 	}
 }
@@ -89,25 +89,25 @@ func TestDXP480TSummariesAreConsistent(t *testing.T) {
 	}
 }
 
-func TestDXP480TSlotsAreMappedByRootPort(t *testing.T) {
+func TestDXP480TDiagnosticsAccommodateSystemSSD(t *testing.T) {
 	reg := reg480T(t)
-	ev := BuildEvidence(EvInputs{Reg: reg, Now: time.Unix(0, 0), Report: report480T()})
-	if c := check480T(ev, "case", "nvme_slots"); c.OK == nil || !*c.OK {
-		t.Errorf("mapped slots: %+v", c)
-	}
-	// An older plugin reported five plain "m2" drives: that fits the five slots and is no mismatch either.
 	rep := report480T()
-	rep.NVMe = []string{"m2", "m2", "m2", "m2", "m2"}
-	if c := check480T(BuildEvidence(EvInputs{Reg: reg, Now: time.Unix(0, 0), Report: rep}), "case", "nvme_slots"); c.OK == nil || !*c.OK {
-		t.Errorf("plain m2: %+v", c)
+	for _, slots := range [][]string{
+		{"m2", "m2", "m2", "m2", "system"},
+		rep.NVMe, // An older report labels all five drives m2.
+	} {
+		rep.NVMe = slots
+		ev := BuildEvidence(EvInputs{Reg: reg, Now: time.Unix(0, 0), Report: rep})
+		if c := check480T(ev, "case", "nvme_slots"); c.OK == nil || !*c.OK {
+			t.Errorf("slots %v: %+v", slots, c)
+		}
 	}
-	// A sixth SSD in a plain slot says nothing about the slot order.
+	// A sixth drive reported without a slot says nothing about the order.
 	rep.NVMe = []string{"m2", "m2", "m2", "m2", "m2", "m2"}
 	c := check480T(BuildEvidence(EvInputs{Reg: reg, Now: time.Unix(0, 0), Report: rep}), "case", "nvme_slots")
 	if c.OK != nil || !strings.Contains(c.Note, "slot order unknown") {
 		t.Errorf("six plain m2: %+v", c)
 	}
-	// a mapped slot that is wrong stays a mismatch
 	rep.NVMe = []string{"m2-1", "m2-1"}
 	if c := check480T(BuildEvidence(EvInputs{Reg: reg, Now: time.Unix(0, 0), Report: rep}), "case", "nvme_slots"); c.OK == nil || *c.OK {
 		t.Errorf("duplicate slot: %+v", c)
