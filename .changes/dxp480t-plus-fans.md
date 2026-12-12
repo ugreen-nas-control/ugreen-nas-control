@@ -2,4 +2,4 @@
 type: model
 ---
 
-DXP480T Plus: the fan pages work with the wiring built in (cpu fan on header 3, case fans on headers 2 and 4, as in UGREEN's driver), without a fan probe. Fan control is off until it is switched on in the settings.
+DXP480T Plus: use the existing fan probe to enable control after the wiring is confirmed on the device. Thanks to [mash2k3](https://github.com/mash2k3) for confirming the wiring and testing regulation and BIOS handback.

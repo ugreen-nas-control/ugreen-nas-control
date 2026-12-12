@@ -7,7 +7,6 @@ import (
 	"io"
 	"math"
 	"os"
-	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
@@ -44,7 +43,6 @@ type Config struct {
 	// Drives (Unraid names such as "cache" or "disk2", NVMe as "nvme1") that neither drive the case fans nor
 	// trigger the disk emergency rule, e.g. an external SSD that runs hot by itself.
 	IgnoreDrives map[string]bool
-	// FanControl is on unless fan_control="0"; a model in ControlOptIn is off until fan_control="1".
 	// FanControl false: this plugin leaves the fan chip alone (another plugin or the BIOS runs the fans).
 	FanControl bool
 	// Version is cfg_version: 1 when the file has none.
@@ -149,7 +147,7 @@ func parseConfig(v map[string]string) Config {
 	c.NVMeOffset = number("nvme_offset", c.NVMeOffset, 0, 40)
 	c.StallNotify = v["stall_notify"] != "0"
 	c.IgnoreDrives = parseDriveList(v["ignore_drives"])
-	c.FanControl = v["fan_control"] == "1" || (v["fan_control"] != "0" && !ControlOptIn(readString(filepath.Join(dmiDir, "product_name"))))
+	c.FanControl = v["fan_control"] != "0"
 	c.CaseFollowsCPU = v["case_follows_cpu"] == "1"
 
 	c.deriveGroups()

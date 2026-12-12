@@ -228,21 +228,16 @@ func detach(path string, stderrFile string, args ...string) (int, error) {
 var fanControlRe = regexp.MustCompile(`^fan_control="(.*)"$`)
 
 // fanOff: fan_control="0" in fan.cfg. This plugin must not touch the fan chip then (another plugin or the BIOS runs the fans).
-// A model with opt-in control (fan.ControlOptIn) counts as off until fan_control="1".
 func (c *Ctl) fanOff() bool {
-	optIn := fan.ControlOptIn(c.ledModel())
 	data, err := os.ReadFile(c.Env.FanCfg)
 	if err != nil {
-		return optIn
+		return false
 	}
 	last := ""
 	for _, line := range strings.Split(string(data), "\n") {
 		if m := fanControlRe.FindStringSubmatch(line); m != nil {
 			last = m[1]
 		}
-	}
-	if last == "" {
-		return optIn
 	}
 	return last == "0"
 }

@@ -213,7 +213,7 @@ func readTachs() (any, error) {
 // HasIT8613E says whether the model's fans sit on an IT8613E: the models whose fans sit on an IT8613E (the verified DXP6800 Pro and every probe model except the
 // DXP2800 GT).
 func HasIT8613E(model string) bool {
-	return model == "DXP6800 Pro" || builtinFanMap(model) != nil || (isProbeModel(model) && !isDXP2800GT(model))
+	return model == "DXP6800 Pro" || (isProbeModel(model) && !isDXP2800GT(model))
 }
 
 // iteCtrlRegs are the two candidates for header 4's control register: UGREEN's (iteCtrlHeader4) and the byte
