@@ -252,7 +252,7 @@ func TestLayoutFor(t *testing.T) {
 			t.Errorf("%q: %+v", model, l)
 		}
 	}
-	if l := layoutFor("DXP480T Plus"); l.bayPorts != nil || l.otherSlot != "m2" {
+	if l := layoutFor("DXP480T Plus"); l.bayPorts != nil || l.otherSlot != "m2" || len(l.slots) != 1 || l.slots["0000:00:1d.0"] != "system" {
 		t.Errorf("DXP480T Plus: %+v", l)
 	}
 	for _, model := range []string{"iDX6011", "iDX6011 Pro", "iDX6012"} {
@@ -317,6 +317,40 @@ func TestReadHardwareDXP4800Plus(t *testing.T) {
 	for _, d := range ReadHardware().NVMe {
 		if d.Slot != want[d.ID] {
 			t.Errorf("after enumeration change: %s in slot %q, want %q", d.ID, d.Slot, want[d.ID])
+		}
+	}
+}
+
+// The DXP480T Plus reports five NVMe on four user slots: the factory SSD behind 00:1d.0 is the system slot and takes
+// no user slot (issue 271 and a second owner's diag: 00:06.0, 00:06.2, 00:1c.0, 00:1d.0, 00:1d.2).
+func TestReadHardwareDXP480TPlus(t *testing.T) {
+	fakeSys(t)
+	os.WriteFile(filepath.Join(dmiDir, "product_name"), []byte("DXP480T Plus\n"), 0o644)
+	class := filepath.Join(sysDir, "class", "nvme")
+	// Drop the 6800 Pro's 00:1c.2 drive (nvme1) and add the 480's 00:1d.0 and 00:1d.2.
+	if err := os.Remove(filepath.Join(class, "nvme1")); err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range []struct{ id, root, dev string }{{"nvme4", "0000:00:1d.0", "0000:75:00.0"}, {"nvme5", "0000:00:1d.2", "0000:76:00.0"}} {
+		base := filepath.Join(sysDir, "devices", "pci0000:00", n.root, n.dev)
+		if err := os.MkdirAll(filepath.Join(base, "nvme", n.id), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		os.WriteFile(filepath.Join(base, "nvme", n.id, "model"), []byte("Test SSD\n"), 0o644)
+		os.Symlink(filepath.Join(base, "nvme", n.id), filepath.Join(class, n.id))
+		os.Symlink(base, filepath.Join(class, n.id, "device"))
+	}
+	hw := ReadHardware()
+	if len(hw.Bays) != 0 {
+		t.Errorf("bays: %+v", hw.Bays)
+	}
+	want := map[string]string{"nvme3": "m2", "nvme0": "m2", "nvme2": "m2", "nvme5": "m2", "nvme4": "system"}
+	if len(hw.NVMe) != len(want) {
+		t.Fatalf("NVMe: %+v", hw.NVMe)
+	}
+	for _, d := range hw.NVMe {
+		if d.Slot != want[d.ID] {
+			t.Errorf("%s in slot %q, want %q", d.ID, d.Slot, want[d.ID])
 		}
 	}
 }

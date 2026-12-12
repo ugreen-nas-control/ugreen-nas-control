@@ -390,11 +390,10 @@ export const caseModel = (hw: { model?: string }): CaseModel => (CASE_MODELS.fin
 // The M.2 slots that stand in for bays.
 const M2_BAYS = 4;
 
-// An all-flash model has no SATA bays: its M.2 slots become the bays 01..04 of the case pictures. The root ports of the
-// slots are not mapped, so the SSDs follow the order of their PCIe addresses.
+// The four user M.2 slots stand in for SATA bays. Their physical order is unknown, so sort by PCIe address.
 export function withM2Bays<T extends { model?: string; nvme: Nvme[] | null; bays: Bay[] | null }>(hw: T): T {
     if (!caseModel(hw).m2Bays) return hw;
-    const ssds = [...(hw.nvme || [])].sort((a, b) => (a.pci || '').localeCompare(b.pci || '') || a.id.localeCompare(b.id));
+    const ssds = (hw.nvme || []).filter(n => n.slot !== 'system').sort((a, b) => (a.pci || '').localeCompare(b.pci || '') || a.id.localeCompare(b.id));
     const bays: Bay[] = Array.from({ length: M2_BAYS }, (_, i) => {
         const n = ssds[i];
         if (!n) return { bay: i + 1, present: false, hdd: false, temp: null, standby: false };
