@@ -60,6 +60,10 @@ func (m *memChip) Exec(args []string, stdout, _ io.Writer) int {
 		if stdout != nil {
 			_, _ = fmt.Fprint(stdout, "{\n  \"bus\": \"/dev/i2c-4\",\n  \"address\": \"0x3a\"\n}\n")
 		}
+	case "dxp480t":
+		if len(args) == 2 && args[1] == "probe" && stdout != nil {
+			_, _ = fmt.Fprint(stdout, "{\n  \"address\": \"0x26\",\n  \"bus\": \"/dev/i2c-0\",\n  \"chip_id\": \"0xa5b5\"\n}\n")
+		}
 	case "get":
 		names := []string{args[1]}
 		if args[1] == "all" {

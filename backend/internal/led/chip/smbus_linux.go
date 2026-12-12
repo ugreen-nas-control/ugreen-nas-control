@@ -61,6 +61,9 @@ func ioctl(fd, request, arg uintptr) error {
 // nativeProbe is read-only and replaced in tests. Only an explicit --force permits an address owned by another driver.
 var nativeProbe = probeNativeMCU
 
+// nativePowerProbe reads the chip id of the DXP480T Plus power LED chip at 0x26 and is replaced in tests.
+var nativePowerProbe = probeNativePower
+
 // findBus validates all native candidates before considering a /dev/mem fallback.
 // DXP480T's separate power MCU uses findBusAt with its own address and no 0x3a probe.
 func findBus() (string, error) { return findBusAt(controllerAddr, false) }
@@ -74,6 +77,18 @@ func findBusAt(addr uintptr, force bool) (string, error) {
 	for _, path := range paths {
 		if _, err := os.Stat(path); err != nil {
 			failures = append(failures, fmt.Errorf("%s is missing; load the i2c-dev module (modprobe i2c-dev): %w", path, err))
+			continue
+		}
+		if addr == dxp480tAddr {
+			// Another device can answer at 0x26 on another adapter: only the one with the chip id counts.
+			err := nativePowerProbe(path, force)
+			if err == nil {
+				return path, nil
+			}
+			if errors.Is(err, hw.ErrLockTimeout) {
+				return "", err
+			}
+			failures = append(failures, fmt.Errorf("%s: %w", path, err))
 			continue
 		}
 		if addr != controllerAddr {
@@ -179,6 +194,20 @@ func probeNativeMCU(path string, force bool) error {
 	}
 	defer b.close()
 	return verifyNativeMCU(b)
+}
+
+func probeNativePower(path string, force bool) error {
+	lock, err := acquireLock()
+	if err != nil {
+		return err
+	}
+	b, err := openNativeBus(path, dxp480tAddr, force, lock)
+	if err != nil {
+		return err
+	}
+	defer b.close()
+	_, err = verifyPowerChip(b)
+	return err
 }
 
 type nativeIdentityReader interface {
