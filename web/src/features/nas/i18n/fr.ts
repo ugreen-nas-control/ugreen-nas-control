@@ -206,7 +206,7 @@ export const fr: Record<Key, string> = {
     'model.box': 'Sur le {model} : {leds} {fans} {case}',
     'model.leds.bays': 'Le contrôle des LED couvre les LED des baies et la LED d’alimentation.',
     'model.leds.power':
-        'Le contrôle des LED ne couvre que la LED d’alimentation (blanc ou orange, luminosité, clignotement et respiration ; il n’y a ni LED de baie ni LED réseau).',
+        'Le contrôle des LED ne couvre que la LED d’alimentation (blanc fixe tant que le contrôle des LED est activé ; couleur, luminosité et extinction ne sont pas pris en charge).',
     'model.leds.none': 'Il n’y a pas de contrôle des LED.',
     'model.fans.fixed': 'Le contrôle des ventilateurs est disponible.',
     'model.fans.probe': 'Le contrôle des ventilateurs démarre après un test que vous confirmez.',

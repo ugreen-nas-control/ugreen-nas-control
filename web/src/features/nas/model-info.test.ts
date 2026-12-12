@@ -25,7 +25,7 @@ test('the DXP480T Plus: power LED only, no fans, case view full', () => {
     const facts = modelFacts('DXP480T Plus') as ModelFacts;
     expect(facts).toEqual({ leds: 'power', fans: 'none', view: 'full' });
     expect(modelBox('DXP480T Plus', facts, t)).toContain(
-        'only the power LED (white or orange, brightness, blinking and breathing; there are no bay or network LEDs)'
+        'only the power LED (steady white while LED control is on; colour, brightness and off are not supported)'
     );
 });
 

@@ -5,7 +5,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -386,17 +385,13 @@ func ledBootCalls(t *testing.T, f *fixture, product string, enabled bool) string
 	return string(data)
 }
 
-// The power LED chip needs its steady-white init after a power-on; then the saved look is applied like on any model,
-// found through the chip's own probe at 0x26, never the 0x3a one.
-func TestLedBootDXP480TInitsThenAppliesTheSavedLook(t *testing.T) {
+func TestLedBootDXP480TSendsTheWhiteInitWithoutProbe(t *testing.T) {
 	f := newFixture(t)
 	got := ledBootCalls(t, f, "DXP480T Plus", true)
-	lines := strings.Split(strings.TrimSpace(got), "\n")
-	want := []string{"ugreen-led-ctl dxp480t", "ugreen-led-i2c dxp480t probe", "ugreen-led-ctl apply"}
-	if len(lines) < len(want) || !slices.Equal(lines[:len(want)], want) {
-		t.Errorf("calls %q, want it to start with %q", got, want)
+	if !strings.Contains(got, "ugreen-led-ctl dxp480t\n") {
+		t.Errorf("no steady-white init: %q", got)
 	}
-	if strings.Contains(got, "ugreen-led-i2c probe\n") || strings.Contains(f.out.String(), "does not answer") {
+	if strings.Contains(got, "probe") || strings.Contains(got, "apply") || strings.Contains(f.out.String(), "does not answer") {
 		t.Errorf("0x3a controller path ran on a model without it: %q / %q", got, f.out.String())
 	}
 }

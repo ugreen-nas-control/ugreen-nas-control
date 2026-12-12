@@ -581,12 +581,11 @@ func (c *Ctl) ledBoot() int {
 	ctl := c.Env.LEDCtl
 	if strings.HasPrefix(c.ledModel(), "DXP480T") {
 		// No controller at 0x3a: the power LED sits on its own chip, which stays in its flashing power-on state until
-		// it gets the steady-white init. The saved look is applied after it, like on every model.
+		// it gets the steady-white init.
 		if !run(ctl, c.Out, c.Err, "dxp480t") {
 			c.out("WARNING: The power LED did not accept the steady-white init.\n")
 		}
-	}
-	if _, ok, _ := c.ledProbe(); ok {
+	} else if _, ok, _ := c.ledProbe(); ok {
 		run(ctl, c.Out, c.Err, "apply")
 
 		cfg, _ := os.ReadFile(c.Env.LEDCfg)

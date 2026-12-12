@@ -523,8 +523,6 @@ function main(root: HTMLElement): void {
             qa<HTMLButtonElement>(`[data-effects="${group}"] [data-effect]`).forEach(button => {
                 button.classList.toggle('active', button.dataset.effect === active);
                 button.disabled = !leds.length;
-                // The DXP480T Plus has a white and an orange power LED, no RGB: no rainbow or temperature colours.
-                button.hidden = state.model.startsWith('DXP480T') && Boolean(EFFECTS.find(effect => effect.id === button.dataset.effect)?.software);
             });
         }
 

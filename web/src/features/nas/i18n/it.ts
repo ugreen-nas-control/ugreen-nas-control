@@ -205,7 +205,7 @@ export const it: Record<Key, string> = {
     'model.box': 'Su {model}: {leds} {fans} {case}',
     'model.leds.bays': 'Il controllo dei LED comprende i LED dei vani e il LED di alimentazione.',
     'model.leds.power':
-        'Il controllo dei LED comprende solo il LED di alimentazione (bianco o arancione, luminosità, lampeggio e respirazione; non ci sono LED dei vani né di rete).',
+        'Il controllo dei LED comprende solo il LED di alimentazione (bianco fisso finché il controllo dei LED è attivo; colore, luminosità e spegnimento non sono supportati).',
     'model.leds.none': 'Non c’è il controllo dei LED.',
     'model.fans.fixed': 'Il controllo delle ventole è disponibile.',
     'model.fans.probe': 'Il controllo delle ventole parte dopo un test che confermi.',

@@ -57,9 +57,6 @@ func allLeds() []string {
 	if getLayout() == layoutCS201x {
 		return ledNames[:argbChannels]
 	}
-	if getLayout() == layoutDXP480T {
-		return ledNames[:1]
-	}
 	if getLayout() != "idx-pro" {
 		return ledNames
 	}
@@ -122,9 +119,6 @@ func detectLayout(product string) string {
 	if isCS201xProduct(product) {
 		return layoutCS201x
 	}
-	if isDXP480TProduct(product) {
-		return layoutDXP480T
-	}
 	// Match the existing AMD memory transport and registry, including DMI revision suffixes.
 	if strings.HasPrefix(product, "DXP4800") && strings.Contains(product, "GT") {
 		return "gt"
@@ -153,7 +147,7 @@ func ledID(name string) (byte, error) {
 	}
 
 	i := slices.Index(ledNames, name)
-	if i < 0 || (getLayout() == layoutCS201x && i >= argbChannels) || (getLayout() == layoutDXP480T && i >= 1) {
+	if i < 0 || (getLayout() == layoutCS201x && i >= argbChannels) {
 		return 0, fmt.Errorf("unknown LED %q (power, netdev, disk1..disk8)", name)
 	}
 	if getLayout() == "idx-pro" && i >= 2 {

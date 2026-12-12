@@ -205,7 +205,7 @@ export const de: Record<Key, string> = {
     'model.box': 'Bei der {model}: {leds} {fans} {case}',
     'model.leds.bays': 'Die LED-Steuerung umfasst die Schacht-LEDs und die Power-LED.',
     'model.leds.power':
-        'Die LED-Steuerung umfasst nur die Power-LED (weiß oder orange, Helligkeit, Blinken und Atmen; Laufwerks- und Netzwerk-LEDs gibt es nicht).',
+        'Die LED-Steuerung umfasst nur die Power-LED (weiß leuchtend, solange die LED-Steuerung an ist; Farbe, Helligkeit und Ausschalten gibt es nicht).',
     'model.leds.none': 'Es gibt keine LED-Steuerung.',
     'model.fans.fixed': 'Die Lüftersteuerung ist verfügbar.',
     'model.fans.probe': 'Die Lüftersteuerung startet nach einem Test, den du bestätigst.',

@@ -200,8 +200,7 @@ export const zh: Record<Key, string> = {
     'leds.imported': '设置已导入',
     'model.box': '{model}：{leds}{fans}{case}',
     'model.leds.bays': 'LED 控制涵盖盘位 LED 和电源 LED。',
-    'model.leds.power':
-        'LED 控制仅涵盖电源 LED（白色或橙色、亮度、闪烁和呼吸；没有硬盘位或网络 LED）。',
+    'model.leds.power': 'LED 控制仅涵盖电源 LED（LED 控制开启时恒亮白色；不支持颜色、亮度和关闭）。',
     'model.leds.none': '没有 LED 控制。',
     'model.fans.fixed': '可使用风扇控制。',
     'model.fans.probe': '风扇控制在你确认检测结果后启动。',

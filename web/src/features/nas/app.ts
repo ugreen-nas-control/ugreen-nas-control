@@ -1730,11 +1730,12 @@ function main(root: HTMLElement): void {
         q('#unc-led-import').hidden = !led.import_available;
         // The LED pages come with the page itself: they are there once it has been loaded with the switch on.
         // Without them the LEDs group is the overview with the switch.
-        // A model without bay LEDs (DXP480T Plus: the power LED only) has no drive status page; the other LED pages stay.
+        // A power-only model (DXP480T Plus) has nothing to colour, dim or schedule: those pages and controls stay away, the switch and the note remain.
         const powerOnly = modelFacts(led.model || '')?.leds === 'power';
         qa('[data-led-only]').forEach(button => {
-            button.hidden = !(led.enabled && window.UNC_LED) || (powerOnly && button.dataset.nav === 'led:drives');
+            button.hidden = !(led.enabled && window.UNC_LED) || powerOnly;
         });
+        document.getElementById('ulc')?.toggleAttribute('hidden', powerOnly);
 
         q('#unc-led-limited').hidden = fanKnown();
         q('#unc-led-limited').innerHTML = fanKnown() ? '' : modelNote(modelBox(led.model || '?', modelFacts(led.model || ''), t));

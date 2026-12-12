@@ -202,8 +202,7 @@ export const en = {
     'leds.imported': 'Settings taken over',
     'model.box': 'On the {model}: {leds} {fans} {case}',
     'model.leds.bays': 'LED control covers the bay LEDs and the power LED.',
-    'model.leds.power':
-        'LED control covers only the power LED (white or orange, brightness, blinking and breathing; there are no bay or network LEDs).',
+    'model.leds.power': 'LED control covers only the power LED (steady white while LED control is on; colour, brightness and off are not supported).',
     'model.leds.none': 'There is no LED control.',
     'model.fans.fixed': 'Fan control is available.',
     'model.fans.probe': 'Fan control starts after a probe that you confirm.',

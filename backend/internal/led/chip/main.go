@@ -100,9 +100,6 @@ var openLedBus = func(path string, force bool) (ledBus, error) {
 	if getLayout() == layoutCS201x {
 		return openCS201xBus(path, force)
 	}
-	if getLayout() == layoutDXP480T {
-		return openDXP480TBus(path, force)
-	}
 	b, err := openBus(path, force)
 	if err != nil {
 		return nil, err
@@ -149,24 +146,15 @@ func (c *cli) run(args []string) int {
 	}
 
 	if args[0] == "dxp480t" {
-		if len(args) != 2 {
+		if len(args) != 2 || (args[1] != "white" && args[1] != "probe") {
 			return c.usageError()
 		}
-		switch args[1] {
-		case "white":
-			return c.runDXP480T(*busPath, *force)
-		case "probe":
-			return c.probeDXP480T(*busPath, *force)
-		}
-		return c.usageError()
+		return c.runDXP480T(args[1], *busPath, *force)
 	}
 
 	if args[0] == "effect" {
 		if getLayout() == layoutCS201x {
 			return c.fail(errors.New("effects are not supported on the DXP2800 GT"))
-		}
-		if getLayout() == layoutDXP480T {
-			return c.fail(errors.New("effects are not supported on the DXP480T Plus: one white and orange power LED"))
 		}
 		if len(args) != 3 {
 			return c.usageError()
@@ -250,7 +238,7 @@ func (c *cli) run(args []string) int {
 					_, _ = fmt.Fprintln(c.out, plainLine(s))
 				}
 			}
-		} else if args[1] != "all" && len(leds) == 1 { // `get all` stays keyed by LED name even when the model has one LED
+		} else if len(leds) == 1 {
 			c.printJSON(statuses[leds[0]])
 		} else {
 			c.printJSON(statuses)
@@ -351,34 +339,28 @@ func (c *cli) runScan(busPath string, args []string) int {
 	return 0
 }
 
-// The DXP480T Plus has a single power LED, on a simpler controller at 0x26. These are
-// the register writes of ich777's ugreenleds-driver (tested there on a DXP480T Plus).
-func (c *cli) runDXP480T(busPath string, force bool) int {
+// The DXP480T Plus has a single power LED controller at 0x26. The steady-white
+// register sequence comes from ich777's ugreenleds-driver.
+func (c *cli) runDXP480T(action, busPath string, force bool) int {
 	b, err := openBusAt(busPath, dxp480tAddr, force)
 	if err != nil {
 		return c.fail(err)
 	}
 	defer b.close()
-
-	if err := powerWhiteInit(b); err != nil {
-		return c.fail(err)
-	}
-	return 0
-}
-
-// probeDXP480T asks the power LED chip at 0x26 for its chip id, read only, and requires 0xa5b5.
-func (c *cli) probeDXP480T(busPath string, force bool) int {
-	b, err := openBusAt(busPath, dxp480tAddr, force)
-	if err != nil {
-		return c.fail(err)
-	}
-	defer b.close()
-
 	id, err := verifyPowerChip(b)
 	if err != nil {
 		return c.fail(err)
 	}
-	c.printJSON(map[string]any{"bus": b.busPath(), "address": "0x26", "chip_id": fmt.Sprintf("0x%04x", id), "leds": []string{"power"}})
+	if action == "probe" {
+		c.printJSON(map[string]any{"bus": b.busPath(), "address": "0x26", "chip_id": fmt.Sprintf("0x%04x", id), "leds": []string{"power"}})
+		return 0
+	}
+
+	for _, w := range dxp480tWhite {
+		if err := b.writeByteData(w[0], w[1]); err != nil {
+			return c.fail(fmt.Errorf("0x26 register 0x%02x: %w", w[0], err))
+		}
+	}
 	return 0
 }
 

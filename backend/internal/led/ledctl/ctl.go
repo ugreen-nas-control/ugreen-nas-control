@@ -204,9 +204,6 @@ func New(env Env, chip Chip, run Runner, out, errw io.Writer) *Ctl {
 	for i := 1; i <= c.bays; i++ {
 		c.leds = append(c.leds, "disk"+strconv.Itoa(i))
 	}
-	if strings.HasPrefix(env.Product, "DXP480T") {
-		c.leds = []string{"power"} // one power LED: no network LED, no bays
-	}
 	return c
 }
 
