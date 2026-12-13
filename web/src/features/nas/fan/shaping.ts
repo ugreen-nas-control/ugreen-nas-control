@@ -96,6 +96,8 @@ function create(): FanModule {
                 const shape = draft[group];
                 const measured = measuredStart(status, group);
                 const own = Object.keys(cfg.channels).sort();
+                const floor = status.fan_caps?.min_pct_floor ?? 0;
+                const stopHint = floor > 0 ? ctx.t('curves.min_floor', { pct: floor }) : ctx.t('shaping.allow_off_hint');
                 const useMeasured =
                     measured === null
                         ? ''
@@ -108,8 +110,8 @@ function create(): FanModule {
                     ${rowHtml(group, 'min_run', shape)}
                     ${rowHtml(group, 'up_step', shape)}
                     ${rowHtml(group, 'down_step', shape)}
-                    ${ctx.ui.switchRow({ id: `unc-fs-${group}-allow_off`, title: ctx.t('shaping.allow_off'), hint: ctx.t('shaping.allow_off_hint') })}
-                    ${shape.allow_off ? ctx.ui.note(escapeHtml(ctx.t('shaping.allow_off_warn')), { tone: 'warn', box: true, ico: 'alert', tag: 'div' }) : ''}
+                    ${ctx.ui.switchRow({ id: `unc-fs-${group}-allow_off`, title: ctx.t('shaping.allow_off'), hint: stopHint })}
+                    ${shape.allow_off && floor === 0 ? ctx.ui.note(escapeHtml(ctx.t('shaping.allow_off_warn')), { tone: 'warn', box: true, ico: 'alert', tag: 'div' }) : ''}
                     ${own.length && group === 'case' ? ctx.ui.note(escapeHtml(ctx.t('shaping.overrides', { fans: own.join(', ') })), { tone: 'info' }) : ''}
                 </section>`;
             };
