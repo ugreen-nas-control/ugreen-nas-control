@@ -137,6 +137,9 @@ type Ctl struct {
 	// doubles up to RejectBackoffMax. Zero: 30 s and 10 min.
 	RejectBackoff, RejectBackoffMax time.Duration
 
+	// neighbours lists the kernel neighbour states of an address on an interface; New sets the rtnetlink reader.
+	neighbours func(dev, gateway string) ([]string, error)
+
 	rejected atomic.Bool // the chip tool exited with chip.ExitRejected since the daemon last looked
 
 	product string
@@ -146,7 +149,11 @@ type Ctl struct {
 	cfg       map[string]string
 	cfgRaw    string
 	cfgLoaded bool
-	warned    map[string]bool // rejected settings already logged
+	cfgStamp  stamped   // the settings file as parsed
+	cfgAt     time.Time // read again after a minute whatever the stamp says
+
+	smartCache map[string]smartEntry // slot -> parsed SMART file
+	warned     map[string]bool       // rejected settings already logged
 
 	disks     map[string]string // sdX -> "<slot> <status> <spundown> <temp> <errors> <rotational> <warning> <critical> <id>"
 	standby   map[string]bool   // non-array devices from devs.ini
@@ -156,6 +163,7 @@ type Ctl struct {
 	devSig    string
 	devAt     time.Time
 	devLoaded bool
+	devDir    stamped // /sys/block as listed
 
 	dyn       map[string]string
 	dynNotify string
@@ -185,6 +193,9 @@ func New(env Env, chip Chip, run Runner, out, errw io.Writer) *Ctl {
 		devPath: map[string]string{},
 		dyn:     map[string]string{},
 	}
+	if !env.NoNetlink {
+		c.neighbours = netlinkNeighbours
+	}
 	c.bays = bayCount(env.Product)
 	c.leds = []string{"power", "netdev"}
 	if env.Product == "iDX6011 Pro" {
@@ -194,6 +205,18 @@ func New(env Env, chip Chip, run Runner, out, errw io.Writer) *Ctl {
 		c.leds = append(c.leds, "disk"+strconv.Itoa(i))
 	}
 	return c
+}
+
+// stamped is a fileStamp that may be used to skip a re-read.
+type stamped struct {
+	fileStamp
+	valid bool
+}
+
+// same reports whether path is still the file that was stamped.
+func (s stamped) same(path string) bool {
+	st, _, ok := stampOf(path)
+	return s.valid && ok && st == s.fileStamp
 }
 
 func (c *Ctl) out(format string, a ...any)  { _, _ = fmt.Fprintf(c.Out, format, a...) }

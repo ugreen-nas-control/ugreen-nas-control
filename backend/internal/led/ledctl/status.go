@@ -283,12 +283,17 @@ func (c *Ctl) dxp480tApply() int {
 func (c *Ctl) status() int {
 	bus, found := "", "failed"
 	rejected := false
+	// The DXP480T Plus has no controller at 0x3a: its power LED chip sits at 0x26 and has its own probe.
+	probeArgs, address := []string{"probe"}, "0x3a"
+	if globMatch("DXP480T*", c.product) {
+		probeArgs, address = []string{"dxp480t", "probe"}, "0x26"
+	}
 
 	// One failed probe (the controller did not answer while the daemon or an effect was
 	// writing) is not "no controller": ask up to three times, then fall back to the bus
 	// that answered within the last 10 minutes.
 	for range 3 {
-		probe, rc := c.toolOut(false, "probe")
+		probe, rc := c.toolOut(false, probeArgs...)
 		if rc == 0 {
 			if m := busI2CRe.FindStringSubmatch(probe); m != nil {
 				bus = m[1]
@@ -405,7 +410,7 @@ func (c *Ctl) status() int {
 		if bus == `"/dev/port"` {
 			p("  \"i2c_address\": \"cs201x\",\n")
 		} else {
-			p("  \"i2c_address\": \"0x3a\",\n")
+			p("  \"i2c_address\": \"%s\",\n", address)
 		}
 		p("  \"i2c_probe\": \"%s\",\n", found)
 	} else {

@@ -59,15 +59,15 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
         with:
           source-tag: v3.24.1
-      - name: Update flake.lock and open a PR
+      - run: nix flake update
+      - name: Push flake.lock and enable auto-merge
         env:
-          # PRs from GITHUB_TOKEN do not start CI; RELEASE_PR_TOKEN (optional) does. See release.yml.
-          GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN || github.token }}
-          HAVE_TOKEN: ${{ secrets.RELEASE_PR_TOKEN != '' }}
-          PUSH_TOKEN: ${{ github.token }}
+          # Use the same credential for pushes and PRs. GITHUB_TOKEN can leave
+          # PR runs waiting for approval on both creation and later updates.
+          GH_TOKEN: ${{ secrets.FLAKE_UPDATE_TOKEN || secrets.RELEASE_PR_TOKEN || github.token }}
+          HAVE_TOKEN: ${{ secrets.FLAKE_UPDATE_TOKEN != '' || secrets.RELEASE_PR_TOKEN != '' }}
         run: |
           set -euo pipefail
-          nix flake update
           if git diff --quiet flake.lock; then echo "flake.lock is current."; exit 0; fi
           branch="chore/flake-update"
           git config user.name "github-actions[bot]"
@@ -75,13 +75,14 @@ jobs:
           git checkout -B "$branch"
           git add flake.lock
           git commit -q -m "chore: update flake.lock"
-          git push --force "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          gh auth setup-git --hostname github.com
+          git push --force origin "$branch"
           if [ -z "$(gh pr list --head "$branch" --base next --state open --json number --jq '.[].number')" ]; then
             gh pr create --base next --head "$branch" --title "chore: update flake.lock" --body "Weekly \`nix flake update\`."
           fi
           # A merge by GITHUB_TOKEN starts no push workflows on next, so the website /next/ deploy waits for the next push.
           gh pr merge "$branch" --auto --squash
           if [ "$HAVE_TOKEN" != true ]; then
-            # workflow_dispatch is the one GITHUB_TOKEN event that starts CI; ci-ok has no bypass on next.
-            GH_TOKEN="$PUSH_TOKEN" gh workflow run checks.yml --ref "$branch"
+            # Run CI on the exact branch even when GitHub holds the PR runs for approval.
+            gh workflow run checks.yml --ref "$branch"
           fi

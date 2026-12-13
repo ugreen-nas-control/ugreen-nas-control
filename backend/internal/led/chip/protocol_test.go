@@ -2,7 +2,9 @@ package chip
 
 import (
 	"bytes"
+	"errors"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -275,5 +277,27 @@ func TestResetCommand(t *testing.T) {
 	want := []byte{0xa0, 0x01, 0x00, 0x00, 0x04, 0, 0, 0, 0, 0x00, 0xa5}
 	if got := idxCommandPacket(command, params); !bytes.Equal(got, want) {
 		t.Errorf("got % x", got)
+	}
+}
+
+type fakeID map[byte]byte
+
+func (f fakeID) readByte(r byte) (byte, error) {
+	if v, ok := f[r]; ok {
+		return v, nil
+	}
+	return 0, errors.New("no ack")
+}
+
+// The documented id 0xa5b5 (registers 0x5a, 0x5b) is required before anything is written to 0x26.
+func TestVerifyPowerChipRequiresTheDocumentedID(t *testing.T) {
+	if id, err := verifyPowerChip(fakeID{0x5a: 0xa5, 0x5b: 0xb5}); err != nil || id != 0xa5b5 {
+		t.Errorf("the power chip: 0x%04x, %v", id, err)
+	}
+	if _, err := verifyPowerChip(fakeID{0x5a: 0x11, 0x5b: 0xa5}); err == nil || !strings.Contains(err.Error(), "0x11a5") {
+		t.Errorf("another chip accepted: %v", err)
+	}
+	if _, err := verifyPowerChip(fakeID{}); err == nil || !strings.Contains(err.Error(), "does not answer") {
+		t.Errorf("silence accepted: %v", err)
 	}
 }

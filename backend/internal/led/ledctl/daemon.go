@@ -153,6 +153,16 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 	blinking := make([]bool, bays+1)
 	counters := make([]string, bays+1)
 	devices := make([]string, bays+1)
+	diskActivity := make([]activityReader, bays+1)
+	var netRX, netTX activityReader
+	var counterBuf [512]byte
+	defer func() {
+		for i := range diskActivity {
+			diskActivity[i].close()
+		}
+		netRX.close()
+		netTX.close()
+	}()
 	netWanted, netCounter := "", ""
 	netBlinking := false
 	netStatus := "activity"
@@ -290,6 +300,14 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 			standbyMode = c.get("standby_mode", "dim")
 			netStatus = c.netdevStatus()
 			speedOn = c.cfg["netdev_speed_enabled"] == "1"
+			if netDev != "" && netStatus == "activity" {
+				stats := c.Env.SysNet + "/" + netDev + "/statistics/"
+				netRX.refresh(stats + "rx_bytes")
+				netTX.refresh(stats + "tx_bytes")
+			} else {
+				netRX.refresh("")
+				netTX.refresh("")
+			}
 
 			// Every 30 s the LEDs are compared with what the controller says and only the ones that
 			// differ are written again (a manual Test, an effect, a controller reset). Writing
@@ -318,6 +336,11 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 				b := strconv.Itoa(bay)
 				dev := c.bayDevice(bay)
 				devices[bay] = dev
+				stat := ""
+				if dev != "" && activityOn != "0" {
+					stat = c.Env.SysBlock + "/" + dev + "/stat"
+				}
+				diskActivity[bay].refresh(stat)
 
 				// Being identified: hands off; once it ends, the next round writes it again.
 				if exists(c.Env.IdentifyPrefix + "disk" + b) {
@@ -429,7 +452,7 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 				continue
 			}
 
-			line, ok := readLine(c.Env.SysBlock + "/" + dev + "/stat")
+			line, ok := diskActivity[bay].line(counterBuf[:])
 			if !ok {
 				continue
 			}
@@ -449,8 +472,8 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 		}
 
 		if netDev != "" && netStatus == "activity" && netWanted != "off" && netWanted != "manual" {
-			rx, ok1 := readLine(c.Env.SysNet + "/" + netDev + "/statistics/rx_bytes")
-			tx, ok2 := readLine(c.Env.SysNet + "/" + netDev + "/statistics/tx_bytes")
+			rx, ok1 := netRX.line(counterBuf[:])
+			tx, ok2 := netTX.line(counterBuf[:])
 			if ok1 && ok2 {
 				counter := rx + " " + tx
 				if netCounter != "" && netCounter != counter {

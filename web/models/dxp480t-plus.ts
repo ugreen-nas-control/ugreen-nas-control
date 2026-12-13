@@ -10,7 +10,7 @@ export default {
     ram: { type: 'DDR5', mt: 4800 },
     bays: 0,
     m2Slots: 4,
-    m2: { slots: ['m2-1', 'm2-2', 'm2-3', 'm2-4'], pcieSlot: false },
+    m2: { slots: ['m2-1', 'm2-2', 'm2-3', 'm2-4', 'system'], pcieSlot: false },
     lan: { maxMbit: [10000] },
     led: 'power',
     caseView: 'full',

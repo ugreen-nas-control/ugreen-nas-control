@@ -120,8 +120,30 @@ func TestDiscoveryMissingNodeHasActionableError(t *testing.T) {
 func TestPowerOnlyMCUDoesNotProbeAt3a(t *testing.T) {
 	newAutoBox(t, "", "ack", sysOpts{noMCU: true})
 	nativeProbe = func(string, bool) error { t.Fatal("probed 0x3a for the power-only MCU"); return syscall.ENXIO }
+	nativePowerProbe = func(string, bool) error { return nil }
 	if path, err := findBusAt(dxp480tAddr, false); err != nil || path != filepath.Join(i2cDevDir, "i2c-0") {
 		t.Fatalf("findBusAt = %q, %v", path, err)
+	}
+}
+
+// Another device can answer at 0x26 on the first adapter: the adapter whose chip id is 0xa5b5 is the one.
+func TestPowerChipAdapterIsPickedByItsChipID(t *testing.T) {
+	newAutoBox(t, "", "ack", sysOpts{noMCU: true})
+	two := addNativeAdapter(t, "2", "SMBus I801 adapter at f000")
+	var asked []string
+	nativePowerProbe = func(path string, _ bool) error {
+		asked = append(asked, filepath.Base(path))
+		if path == two {
+			return nil
+		}
+		return errors.New("0x26 answers with chip id 0x1234")
+	}
+	if path, err := findBusAt(dxp480tAddr, false); err != nil || path != two {
+		t.Fatalf("findBusAt = %q, %v (asked %v)", path, err, asked)
+	}
+	nativePowerProbe = func(string, bool) error { return errors.New("0x26 answers with chip id 0x1234") }
+	if _, err := findBusAt(dxp480tAddr, false); err == nil || !strings.Contains(err.Error(), "chip id") {
+		t.Fatalf("no adapter has the chip, got %v", err)
 	}
 }
 

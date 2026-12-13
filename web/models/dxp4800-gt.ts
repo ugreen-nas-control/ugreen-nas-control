@@ -27,7 +27,7 @@ export default {
             ref: 'https://github.com/ugreen-nas-control/ugreen-nas-control/issues/152',
             version: '5.7.0',
             date: '2026-11-30',
-            note: 'Through /dev/mem on the AMD DesignWare I2C controller. Identify per bay and power LED colours seen on the box.'
+            note: 'AMD DesignWare via /dev/mem. Bay Identify and power colours verified. On Tower (6.0.0-next.000415), Identify, RGB and restoration matched controller readback on all four bay channels. VSeidel-Lab confirmed SMBus block writes with the upstream CLI on two TrueNAS/HexOS units and left-to-right SATA bay order on one.'
         },
         fans: {
             status: 'verified',
@@ -35,7 +35,7 @@ export default {
             ref: 'https://github.com/ugreen-nas-control/ugreen-nas-control/issues/152',
             version: '5.7.0',
             date: '2026-11-30',
-            note: 'CPU fan and case fan measured; the roles are not swapped.'
+            note: 'CPU and case fan roles verified. On Tower (6.0.0-next.000415), both fans followed a 65% custom curve and full mode, reported RPM and returned to BIOS automatic control.'
         },
         case: {
             status: 'verified',
@@ -43,7 +43,7 @@ export default {
             ref: 'https://github.com/ugreen-nas-control/ugreen-nas-control/issues/152',
             version: '5.7.0',
             date: '2026-11-30',
-            note: 'Inside view drawn from the service panel. LAN 1 is eth0 (checked by unplugging it). RAM/M.2 slot numbering assumed, open an issue if your box differs.'
+            note: 'Inside view drawn from the service panel. LAN 1 is eth0 (checked by unplugging it). Tower (6.0.0-next.000415) reported all four bays, both M.2 slots and both LAN interfaces. Physical RAM and M.2 numbering remains provisional.'
         },
         sensors: {
             status: 'verified',
@@ -51,11 +51,14 @@ export default {
             ref: 'https://github.com/ugreen-nas-control/ugreen-nas-control/issues/152',
             version: '5.7.0',
             date: '2026-11-30',
-            note: 'CPU temperature (k10temp), board temperature from the IT5571, NVMe and disk temperatures.'
+            note: 'CPU temperature (k10temp), board temperature from the IT5571, NVMe and disk temperatures. On Tower (6.0.0-next.000415), CPU, board and both NVMe temperatures were reported. The three HDDs stayed in standby.'
         },
         panel: { status: 'expected', note: "Buttons from UGREEN's driver source; the vendor driver has no beeper for this model." }
     },
-    sources: ['https://ai.ugreen.com/products/ugreen-nasync-dxp4800-gt-4-bay-nas-storage', 'https://github.com/miskcoo/ugreen_leds_controller/issues/100'],
+    sources: [
+        'https://ai.ugreen.com/products/ugreen-nasync-dxp4800-gt-4-bay-nas-storage',
+        'https://github.com/miskcoo/ugreen_leds_controller/pull/100#issuecomment-7604778697'
+    ],
     note: 'Four bays (SATA or U.2), two M.2 slots, two 10G LAN ports. Fan control through the IT5571 embedded controller; LEDs through /dev/mem.',
     shots: true
 } satisfies Model;

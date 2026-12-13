@@ -170,7 +170,7 @@
       "cpu": "Intel Core i5-1235U",
       "bays": 0,
       "m2Slots": 4,
-      "m2": { "slots": ["m2-1", "m2-2", "m2-3", "m2-4"], "pcieSlot": false },
+      "m2": { "slots": ["m2-1", "m2-2", "m2-3", "m2-4", "system"], "pcieSlot": false },
       "lan": { "maxMbit": [10000] },
       "led": "power",
       "caseView": "full",
@@ -427,7 +427,7 @@
           "ref": "https://github.com/ugreen-nas-control/ugreen-nas-control/issues/152",
           "version": "5.7.0",
           "date": "2026-11-30",
-          "note": "Through /dev/mem on the AMD DesignWare I2C controller. Identify per bay and power LED colours seen on the box."
+          "note": "AMD DesignWare via /dev/mem. Bay Identify and power colours verified. On Tower (6.0.0-next.000415), Identify, RGB and restoration matched controller readback on all four bay channels. VSeidel-Lab confirmed SMBus block writes with the upstream CLI on two TrueNAS/HexOS units and left-to-right SATA bay order on one."
         },
         "fans": {
           "status": "verified",
@@ -435,7 +435,7 @@
           "ref": "https://github.com/ugreen-nas-control/ugreen-nas-control/issues/152",
           "version": "5.7.0",
           "date": "2026-11-30",
-          "note": "CPU fan and case fan measured; the roles are not swapped."
+          "note": "CPU and case fan roles verified. On Tower (6.0.0-next.000415), both fans followed a 65% custom curve and full mode, reported RPM and returned to BIOS automatic control."
         },
         "case": {
           "status": "verified",
@@ -443,7 +443,7 @@
           "ref": "https://github.com/ugreen-nas-control/ugreen-nas-control/issues/152",
           "version": "5.7.0",
           "date": "2026-11-30",
-          "note": "Inside view drawn from the service panel. LAN 1 is eth0 (checked by unplugging it). RAM/M.2 slot numbering assumed, open an issue if your box differs."
+          "note": "Inside view drawn from the service panel. LAN 1 is eth0 (checked by unplugging it). Tower (6.0.0-next.000415) reported all four bays, both M.2 slots and both LAN interfaces. Physical RAM and M.2 numbering remains provisional."
         },
         "sensors": {
           "status": "verified",
@@ -451,7 +451,7 @@
           "ref": "https://github.com/ugreen-nas-control/ugreen-nas-control/issues/152",
           "version": "5.7.0",
           "date": "2026-11-30",
-          "note": "CPU temperature (k10temp), board temperature from the IT5571, NVMe and disk temperatures."
+          "note": "CPU temperature (k10temp), board temperature from the IT5571, NVMe and disk temperatures. On Tower (6.0.0-next.000415), CPU, board and both NVMe temperatures were reported. The three HDDs stayed in standby."
         },
         "panel": { "status": "expected", "note": "Buttons from UGREEN's driver source; the vendor driver has no beeper for this model." }
       },
@@ -627,8 +627,12 @@
         "chip": "ITE IT8613E",
         "fans": { "fan2": "cpu", "fan3": "case", "fan4": "case" },
         "watchdog": {
-          "status": "expected",
-          "note": "Expected, from the vendor driver and the kernel it87_wdt: the plugin only feeds a timer it sees counting, never arms it, and yields to it87_wdt. Not confirmed on this hardware."
+          "status": "community",
+          "by": "kenchiichi (issue 405)",
+          "version": "6.0.0-next.000390",
+          "date": "2026-12-10",
+          "ref": "https://github.com/ugreen-nas-control/ugreen-nas-control/issues/405",
+          "note": "With the BIOS watchdog on (0x71=00 0x72=80, 180 s) the box reset about once a minute; on 6.0.0-next.000390 the status reads armed with regular feeds and the resets stopped. With it off the registers read 0x71=01 0x72=20 and a stale 56, which is never written."
         }
       },
       "overall": "community",
@@ -665,10 +669,12 @@
           "date": "2026-11-12"
         },
         "panel": {
-          "status": "expected",
-          "by": "manilx (issue 302)",
-          "ref": "https://github.com/ugreen-nas-control/ugreen-nas-control/issues/302",
-          "note": "Front panel reported working on 5.6.0; held power-button detection has not been confirmed."
+          "status": "partial",
+          "by": "kenchiichi (issue 405)",
+          "version": "5.9.1",
+          "date": "2026-12-10",
+          "ref": "https://github.com/ugreen-nas-control/ugreen-nas-control/issues/405",
+          "note": "Front panel reported working on 5.6.0 (manilx, #302). Reset button: panel buttons --watch saw a normal press (down and up, held 0.15 s). Power button: a press shut the box down through Unraid’s own power-button handling and never showed in the watch, so held power-button detection is not confirmed. Beeper not tested."
         }
       },
       "note": "Six bays, two M.2 slots plus the internal system slot, a PCIe slot, two 10G LAN ports. Fan control through the IT8613E; the reference model of the plugin."
@@ -849,8 +855,12 @@
         },
         "fans": { "status": "unsupported" },
         "case": {
-          "status": "expected",
-          "note": "Front and rear after UGREEN's product renders. The inside layout follows an owner's photo of the board and the manual (RAM 1 beside the M.2 slots; M.2-1 below the RAM, M.2-2 beside it)."
+          "status": "community",
+          "by": "pullingj (issue 376)",
+          "version": "5.9.1",
+          "date": "2026-12-09",
+          "ref": "https://github.com/ugreen-nas-control/ugreen-nas-control/issues/376",
+          "note": "Front, rear and inside confirmed by an owner on 5.9.1, including the upright power inlet, DIMM positions and M.2 slot orientation. The inside layout follows an owner's photo of the board and the manual (RAM 1 beside the M.2 slots; M.2-1 below the RAM, M.2-2 beside it)."
         },
         "sensors": { "status": "expected" },
         "panel": { "status": "unsupported", "note": "Newer than UGREEN's driver source, which names no button or beeper path for it." }

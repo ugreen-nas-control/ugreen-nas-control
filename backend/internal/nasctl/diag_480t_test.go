@@ -89,19 +89,25 @@ func TestDXP480TSummariesAreConsistent(t *testing.T) {
 	}
 }
 
-func TestDXP480TSlotOrderIsUnknownNotAMismatch(t *testing.T) {
+func TestDXP480TDiagnosticsAccommodateSystemSSD(t *testing.T) {
 	reg := reg480T(t)
-	ev := BuildEvidence(EvInputs{Reg: reg, Now: time.Unix(0, 0), Report: report480T()})
-	c := check480T(ev, "case", "nvme_slots")
-	if c.OK != nil || !strings.Contains(c.Note, "slot order unknown") {
-		t.Errorf("nvme_slots: %+v", c)
-	}
-	sec, checks := modelSection(reg, ev)
-	if strings.Contains(strings.Join(checks, "\n"), "MISMATCH: nvme_slots") || !strings.Contains(sec.Body, "[n/a] (slot order unknown") {
-		t.Errorf("checks %v\n%s", checks, sec.Body)
-	}
-	// a mapped slot that is wrong stays a mismatch
 	rep := report480T()
+	for _, slots := range [][]string{
+		{"m2", "m2", "m2", "m2", "system"},
+		rep.NVMe, // An older report labels all five drives m2.
+	} {
+		rep.NVMe = slots
+		ev := BuildEvidence(EvInputs{Reg: reg, Now: time.Unix(0, 0), Report: rep})
+		if c := check480T(ev, "case", "nvme_slots"); c.OK == nil || !*c.OK {
+			t.Errorf("slots %v: %+v", slots, c)
+		}
+	}
+	// A sixth drive reported without a slot says nothing about the order.
+	rep.NVMe = []string{"m2", "m2", "m2", "m2", "m2", "m2"}
+	c := check480T(BuildEvidence(EvInputs{Reg: reg, Now: time.Unix(0, 0), Report: rep}), "case", "nvme_slots")
+	if c.OK != nil || !strings.Contains(c.Note, "slot order unknown") {
+		t.Errorf("six plain m2: %+v", c)
+	}
 	rep.NVMe = []string{"m2-1", "m2-1"}
 	if c := check480T(BuildEvidence(EvInputs{Reg: reg, Now: time.Unix(0, 0), Report: rep}), "case", "nvme_slots"); c.OK == nil || *c.OK {
 		t.Errorf("duplicate slot: %+v", c)

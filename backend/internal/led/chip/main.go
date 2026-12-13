@@ -18,7 +18,7 @@ const usage = `Usage:
   ugreen-led-i2c [--bus /dev/i2c-N] [--force] [--plain] get <led[,led...]|all>
   ugreen-led-i2c [--bus /dev/i2c-N] [--force] set <led[,led...]|all> <command>
   ugreen-led-i2c [--bus /dev/i2c-N] scan [all [--include-display]]
-  ugreen-led-i2c [--bus /dev/i2c-N] [--force] dxp480t white
+  ugreen-led-i2c [--bus /dev/i2c-N] [--force] dxp480t white|probe
   ugreen-led-i2c cs201x [restore]
   ugreen-led-i2c lpss-probe [--write]
   ugreen-led-i2c [--speed 0-4] [--reverse] [--idle-only] effect <rainbow|temperature> <led[,led...]|all>
@@ -31,7 +31,8 @@ Commands: color <R> <G> <B> | brightness <0-255> | on | off
 scan      lists the I2C addresses that answer (read only), on one bus or with
           "all" on every /dev/i2c-N except graphics (display) buses, which --include-display adds,
           for models whose controller isn't at 0x3a
-dxp480t   DXP480T Plus: the power LED (controller at 0x26) to static white
+dxp480t   DXP480T Plus: the power LED (controller at 0x26): white = static white, probe = read the chip id
+          (0xa5b5); both refuse another chip at 0x26
 cs201x    DXP2800 GT: dump the ARGB registers of the four LEDs (read only); "restore" writes
           back the state saved before the first write. The LED backend of this model is off
           until cs201x_leds="1" is set in leds.cfg
@@ -145,10 +146,10 @@ func (c *cli) run(args []string) int {
 	}
 
 	if args[0] == "dxp480t" {
-		if len(args) != 2 || args[1] != "white" {
+		if len(args) != 2 || (args[1] != "white" && args[1] != "probe") {
 			return c.usageError()
 		}
-		return c.runDXP480T(*busPath, *force)
+		return c.runDXP480T(args[1], *busPath, *force)
 	}
 
 	if args[0] == "effect" {
@@ -338,14 +339,22 @@ func (c *cli) runScan(busPath string, args []string) int {
 	return 0
 }
 
-// The DXP480T Plus has a single power LED, on a simpler controller at 0x26. These are
-// the register writes of ich777's ugreenleds-driver (tested there on a DXP480T Plus).
-func (c *cli) runDXP480T(busPath string, force bool) int {
+// The DXP480T Plus has a single power LED controller at 0x26. The steady-white
+// register sequence comes from ich777's ugreenleds-driver.
+func (c *cli) runDXP480T(action, busPath string, force bool) int {
 	b, err := openBusAt(busPath, dxp480tAddr, force)
 	if err != nil {
 		return c.fail(err)
 	}
 	defer b.close()
+	id, err := verifyPowerChip(b)
+	if err != nil {
+		return c.fail(err)
+	}
+	if action == "probe" {
+		c.printJSON(map[string]any{"bus": b.busPath(), "address": "0x26", "chip_id": fmt.Sprintf("0x%04x", id), "leds": []string{"power"}})
+		return 0
+	}
 
 	for _, w := range dxp480tWhite {
 		if err := b.writeByteData(w[0], w[1]); err != nil {

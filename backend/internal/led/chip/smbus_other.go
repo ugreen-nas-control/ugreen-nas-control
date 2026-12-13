@@ -22,6 +22,10 @@ func (b *bus) writeByteData(byte, byte) error {
 	return errNotLinux
 }
 
+func (b *bus) readByte(byte) (byte, error) {
+	return 0, errNotLinux
+}
+
 func scanBuses(string, bool) ([]string, error) {
 	return nil, errNotLinux
 }

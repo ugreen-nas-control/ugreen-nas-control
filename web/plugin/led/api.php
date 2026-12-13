@@ -26,17 +26,20 @@ function run_backend(array $args): array
 {
     global $backend;
 
-    $escaped = array_map('escapeshellarg', $args);
+    $process = @proc_open([$backend, ...$args], [1 => ['pipe', 'w'], 2 => ['redirect', 1]], $pipes);
 
-    $command = escapeshellarg($backend) . ' ' . implode(' ', $escaped);
+    if (!is_resource($process)) {
+        return ['code' => 127, 'output' => 'Cannot start LED backend'];
+    }
 
     $output = [];
-    $returnCode = 0;
-
-    exec($command . ' 2>&1', $output, $returnCode);
+    while (($line = fgets($pipes[1])) !== false) {
+        $output[] = rtrim($line, " \t\n\r\v\f");
+    }
+    fclose($pipes[1]);
 
     return [
-        'code' => $returnCode,
+        'code' => proc_close($process),
         'output' => implode("\n", $output),
     ];
 }

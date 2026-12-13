@@ -1,5 +1,5 @@
 import { beforeAll, expect, test } from 'bun:test';
-import type { Bay, Hardware } from '../../../core/contract';
+import type { Bay, Hardware, Nvme } from '../../../core/contract';
 
 let frontHtml: typeof import('./front').frontHtml;
 
@@ -38,4 +38,20 @@ test('without the LED option the front is the Overview one', () => {
     expect(html).not.toContain('data-bay-info');
     expect(html).not.toContain('data-link-speed');
     expect(html).toContain('class="role"');
+});
+
+test('an all-flash model keeps the internal system SSD out of the four M.2 bays', async () => {
+    const { withM2Bays } = await import('./front');
+    const nvme = (id: string, pci: string, slot: string): Nvme => ({ id, model: id, size_bytes: 1, slot, pci, temp: null, boot: false });
+    const all = [
+        nvme('nvme0', '0000:01:00.0', 'm2'),
+        nvme('nvme3', '0000:02:00.0', 'm2'),
+        nvme('nvme1', '0000:73:00.0', 'm2'),
+        nvme('nvme2', '0000:75:00.0', 'system'),
+        nvme('nvme4', '0000:76:00.0', 'm2')
+    ];
+    const ids = (nv: Nvme[]) => withM2Bays({ model: 'DXP480T Plus', nvme: nv, bays: [] as Bay[] }).bays?.map(b => b.id);
+    expect(ids(all)).toEqual(['nvme0', 'nvme3', 'nvme1', 'nvme4']);
+    // A missing user SSD leaves one bay empty.
+    expect(ids([nvme('x', '0000:02:00.0', 'm2'), nvme('y', '0000:01:00.0', 'm2')])).toEqual(['y', 'x', undefined, undefined]);
 });

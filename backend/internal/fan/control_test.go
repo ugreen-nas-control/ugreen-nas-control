@@ -4,9 +4,11 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 func intp(n int) *int { return &n }
@@ -70,6 +72,39 @@ func TestLoadConfig(t *testing.T) {
 	if c = LoadConfig(path); c.Mode != "standard" {
 		t.Fatalf("unknown mode = %s", c.Mode)
 	}
+}
+
+func TestDaemonConfigCacheFollowsEditsAndRemoval(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "fan.cfg")
+	cache := daemonConfigCache{model: "iDX6011 Pro"}
+	check := func() {
+		t.Helper()
+		if got, want := cache.get(path), ApplyModelLimits(LoadConfig(path), cache.model); !reflect.DeepEqual(got, want) {
+			t.Fatalf("cached config = %+v, want %+v", got, want)
+		}
+	}
+	check()
+
+	at := time.Unix(1_800_000_000, 0)
+	for _, cfg := range []string{
+		"cpu_crit=\"80\"\n",
+		"cpu_crit=\"82\"\n",
+		strings.Repeat("# padding\n", 600) + "cpu_crit=\"86\"\n",
+	} {
+		if err := os.WriteFile(path, []byte(cfg), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(path, at, at); err != nil {
+			t.Fatal(err)
+		}
+		check()
+		check()
+	}
+
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	check()
 }
 
 func TestDecide(t *testing.T) {

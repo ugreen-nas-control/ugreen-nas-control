@@ -2568,7 +2568,7 @@
     { "id": "led.list.tool-fails", "api": "led", "query": { "action": "list" }, "led": [{ "args": ["list"], "code": 1, "out": "no leds\n" }] },
     { "id": "led.list.garbage-ok-true", "api": "led", "query": { "action": "list" }, "led": [{ "args": ["list"], "out": "x" }] },
     { "id": "led.all.ok", "api": "led", "query": { "action": "all" } },
-    { "id": "led.all.tool-fails-500", "api": "led", "query": { "action": "all" }, "led": [{ "args": ["all"], "code": 1, "out": "i2c error\n" }] },
+    { "id": "led.all.tool-fails-500", "api": "led", "query": { "action": "all" }, "led": [{ "args": ["all"], "code": 1, "err": "i2c error \n" }] },
     { "id": "led.all.garbage-500", "api": "led", "query": { "action": "all" }, "led": [{ "args": ["all"], "out": "garbage" }] },
     { "id": "led.bays.ok", "api": "led", "query": { "action": "bays" } },
     { "id": "led.bays.tool-fails-500", "api": "led", "query": { "action": "bays" }, "led": [{ "args": ["bays"], "code": 1, "out": "no bays\n" }] },

@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 const (
@@ -42,6 +43,11 @@ var cfgLine = regexp.MustCompile(`^([A-Za-z0-9_]+)="(?s:(.*))"$`)
 // cfgLoad parses the settings file (key="value" lines, the last one of a key wins,
 // nothing is sourced) and again only when its content changed.
 func (c *Ctl) cfgLoad() {
+	if c.cfgLoaded && c.Now().Sub(c.cfgAt) < time.Minute && c.cfgStamp.same(c.Env.Config) {
+		return
+	}
+	c.cfgAt = c.Now()
+	st, trusted, statOK := stampOf(c.Env.Config)
 	raw := ""
 	if isReadable(c.Env.Config) {
 		if data, err := os.ReadFile(c.Env.Config); err == nil {
@@ -49,6 +55,7 @@ func (c *Ctl) cfgLoad() {
 			raw = strings.TrimRight(string(data), "\n")
 		}
 	}
+	c.cfgStamp = stamped{st, trusted && statOK}
 	if c.cfgLoaded && raw == c.cfgRaw {
 		return
 	}

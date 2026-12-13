@@ -9,6 +9,7 @@ How `ugreen-nas-fan` reads and drives the fan chips. Unraid's kernel has no driv
 - Super-I/O config ports `0x2e`/`0x2f` give the chip id (`0x8613`) and the base address of the environment controller (`0x0a30`).
 - Fan speed comes from the tachometer counters: rpm = 1 350 000 / (2 x count).
 - The BIOS leaves the PWM outputs in manual mode with a fixed duty cycle. The daemon changes it every 2 seconds following the curves.
+- The daemon looks for the hwmon sensor files (coretemp, k10temp, NVMe, NIC, GPU, ACPI) every 30 s, or at once when one of them cannot be read; the temperatures are read on every tick.
 - CPU fan on header 2, case fans on headers 3 and 4.
 
 ### DXP4800 GT, ITE IT5571 embedded controller

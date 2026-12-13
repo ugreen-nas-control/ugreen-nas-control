@@ -371,3 +371,20 @@ func TestStandbyKeepsDarkBayDark(t *testing.T) {
 	}
 	stop()
 }
+
+// The DXP480T Plus has no controller at 0x3a: status asks the power LED chip at 0x26 through its own probe and says so.
+func TestStatusProbesThePowerChipOnTheDXP480TPlus(t *testing.T) {
+	r := newRig(t, "DXP480T Plus")
+	if rc := r.ctl("status"); rc != 0 {
+		t.Fatalf("rc = %d", rc)
+	}
+	out := r.out.String()
+	for _, want := range []string{`"i2c_probe": "ok"`, `"i2c_address": "0x26"`, `"i2c_bus": 0`} {
+		if !strings.Contains(out, want) {
+			t.Errorf("status lacks %s:\n%s", want, out)
+		}
+	}
+	if calls := r.chip.callList(); countCalls(calls, "dxp480t probe") != 1 || countCalls(calls, "probe") != 0 {
+		t.Errorf("calls %v", calls)
+	}
+}

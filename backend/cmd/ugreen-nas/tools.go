@@ -37,6 +37,9 @@ func runFan(args []string) int {
 		}
 		return 0
 	}
+	if len(args) > 0 && args[0] == "daemon" {
+		oneProcessor()
+	}
 	os.Args = append([]string{"ugreen-nas-fan"}, args...)
 	fan.Main()
 	return 0
@@ -46,6 +49,9 @@ func runLEDI2C(args []string) int {
 	return chip.Run(args, os.Stdout, os.Stderr)
 }
 
+// ledRivalProcs keeps the kernel threads out of the LED daemon's 30-second /proc scan.
+var ledRivalProcs = &conflict.ProcCache{}
+
 func runLEDCtl(name string, args []string) int {
 	// Only the daemon ends cleanly on SIGTERM/SIGINT; every other command dies on them (default signal action).
 	ctx := context.Background()
@@ -53,6 +59,7 @@ func runLEDCtl(name string, args []string) int {
 		var stop context.CancelFunc
 		ctx, stop = signal.NotifyContext(ctx, syscall.SIGTERM, syscall.SIGINT)
 		defer stop()
+		oneProcessor()
 	}
 
 	self := selfPath()
@@ -76,7 +83,11 @@ func runLEDCtl(name string, args []string) int {
 	}
 	c := ledctl.New(env, chp, ledctl.ExecRunner{}, os.Stdout, os.Stderr)
 	c.Name = name
-	c.Detect = func() []conflict.Conflict { return conflict.Default().Detect() }
+	c.Detect = func() []conflict.Conflict {
+		r := conflict.Default()
+		r.Cache = ledRivalProcs
+		return r.Detect()
+	}
 	return c.Main(ctx, args)
 }
 

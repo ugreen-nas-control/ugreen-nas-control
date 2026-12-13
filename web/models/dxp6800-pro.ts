@@ -22,8 +22,12 @@ export default {
         chip: 'ITE IT8613E',
         fans: { fan2: 'cpu', fan3: 'case', fan4: 'case' },
         watchdog: {
-            status: 'expected',
-            note: 'Expected, from the vendor driver and the kernel it87_wdt: the plugin only feeds a timer it sees counting, never arms it, and yields to it87_wdt. Not confirmed on this hardware.'
+            status: 'community',
+            by: 'kenchiichi (issue 405)',
+            version: '6.0.0-next.000390',
+            date: '2026-12-10',
+            ref: 'https://github.com/ugreen-nas-control/ugreen-nas-control/issues/405',
+            note: 'With the BIOS watchdog on (0x71=00 0x72=80, 180 s) the box reset about once a minute; on 6.0.0-next.000390 the status reads armed with regular feeds and the resets stopped. With it off the registers read 0x71=01 0x72=20 and a stale 56, which is never written.'
         }
     },
     verified: {
@@ -53,10 +57,12 @@ export default {
         },
         sensors: { status: 'community', by: BY, ref: REF, version: '5.6.0', date: '2026-11-12' },
         panel: {
-            status: 'expected',
-            by: BY,
-            ref: REF,
-            note: 'Front panel reported working on 5.6.0; held power-button detection has not been confirmed.'
+            status: 'partial',
+            by: 'kenchiichi (issue 405)',
+            version: '5.9.1',
+            date: '2026-12-10',
+            ref: 'https://github.com/ugreen-nas-control/ugreen-nas-control/issues/405',
+            note: 'Front panel reported working on 5.6.0 (manilx, #302). Reset button: panel buttons --watch saw a normal press (down and up, held 0.15 s). Power button: a press shut the box down through Unraid’s own power-button handling and never showed in the watch, so held power-button detection is not confirmed. Beeper not tested.'
         }
     },
     sources: ['https://wundertech.net/best-ugreen-nas/'],
