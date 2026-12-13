@@ -2,4 +2,4 @@
 type: fix
 ---
 
-Docs and site: keep the BIOS watchdog off on the IT8613E models (DXP2800, DXP4800 family, DXP6800 Pro, DXP8800 Plus) until the plugin feeds it there; it resets the box otherwise (#392, #405). Reported by [PauloJSPereira](https://github.com/PauloJSPereira).
+The docs and website advise switching off the BIOS watchdog if an IT8613E NAS still reboots with it on. Thanks to [PauloJSPereira](https://github.com/PauloJSPereira) for reporting the reset loop (#392).

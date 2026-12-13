@@ -37,18 +37,18 @@ rivals: -
 ```
 registry: dxp4800-gt (DXP4800 GT), overall verified
 note: Four bays (SATA or U.2), two M.2 slots, two 10G LAN ports. Fan control through the IT5571 embedded controller; LEDs through /dev/mem.
-leds: verified on 5.7.0 2026-11-30 - AMD DesignWare via /dev/mem. Bay Identify and power colours verified. VSeidel-Lab confirmed SMBus block writes with the upstream CLI on two TrueNAS/HexOS units and left-to-right SATA bay order on one.
+leds: verified on 5.7.0 2026-11-30 - AMD DesignWare via /dev/mem. Bay Identify and power colours verified. On Tower (6.0.0-next.000415), Identify, RGB and restoration matched controller readback on all four bay channels. VSeidel-Lab confirmed SMBus block wr...
   led_support: expected bays, detected supported true, blocker - [n/a]
   led_controller: expected ok, detected ok [ok]
-fans: verified on 5.7.0 2026-11-30 - CPU fan and case fan measured; the roles are not swapped.
+fans: verified on 5.7.0 2026-11-30 - CPU and case fan roles verified. On Tower (6.0.0-next.000415), both fans followed a 65% custom curve and full mode, reported RPM and returned to BIOS automatic control.
   fan_chip: expected it5571, detected it5571 [ok]
   fan_headers: expected ["fan1:cpu","fan3:case"], detected ["fan1:cpu","fan3:case"] [ok]
   fans_spin: expected all fans above 0 rpm, detected false [MISMATCH]
-case: verified on 5.7.0 2026-11-30 - Inside view drawn from the service panel. LAN 1 is eth0 (checked by unplugging it). RAM/M.2 slot numbering assumed, open an issue if your box differs.
+case: verified on 5.7.0 2026-11-30 - Inside view drawn from the service panel. LAN 1 is eth0 (checked by unplugging it). Tower (6.0.0-next.000415) reported all four bays, both M.2 slots and both LAN interfaces. Physical RAM and M.2 numbering remains provisi...
   bays: expected 4, detected 2 [MISMATCH]
   nvme_slots: expected ["m2-1","m2-2"], detected ["m2-1","m2-2"] [ok]
   lan_ports: expected 2, detected 2 [ok]
-sensors: verified on 5.7.0 2026-11-30 - CPU temperature (k10temp), board temperature from the IT5571, NVMe and disk temperatures.
+sensors: verified on 5.7.0 2026-11-30 - CPU temperature (k10temp), board temperature from the IT5571, NVMe and disk temperatures. On Tower (6.0.0-next.000415), CPU, board and both NVMe temperatures were reported. The three HDDs stayed in standby.
   cpu_temperature: expected true, detected true [ok]
 panel: expected - Buttons from UGREEN's driver source; the vendor driver has no beeper for this model.
   panel_tables: expected true, detected true [ok]
