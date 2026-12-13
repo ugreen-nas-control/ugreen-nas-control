@@ -2,6 +2,25 @@
 
 User-visible changes per release, newest first. Written by `bun plugin/tools/changes.ts release` from the files in .changes/; the plugin's change list is generated from this file.
 
+## 6.0.0
+
+- Fans and LEDs: the background services run Go on one CPU core, which cuts idle overhead.
+- LEDs: the LED service checks the network without starting `ip` and re-reads disk and config files only when they change.
+- Fans and LEDs: the check for other fan and LED tools uses less CPU.
+- Fans: reading the temperature sensors uses less CPU.
+- Fans: the fan service uses less CPU on each 2-second tick: it no longer re-reads every kernel thread's command line and finds the sensor files only every 30 seconds. Thanks to [Bollex43](https://github.com/Bollex43) for the spike log.
+- DXP480T Plus: detect the power LED controller by its chip ID and verify it before setting steady white. Thanks to [mash2k3](https://github.com/mash2k3) for the fix and hardware test and [datarepos76](https://github.com/datarepos76) for the diagnostic report.
+- DXP480T Plus: identify the internal system SSD by its PCIe root port so all four user SSDs fit in the case view. Thanks to [mash2k3](https://github.com/mash2k3) for the fix and hardware test and [datarepos76](https://github.com/datarepos76) for the diagnostic report.
+- Fans: continuous fan-write failures are logged once, with a follow-up when writes recover.
+- The plugin recognizes the BIOS-armed watchdog on the DXP6800 Pro using the control and configuration registers. Thanks to [kenchiichi](https://github.com/kenchiichi) for the readings and confirmation on hardware (#405).
+- The plugin feeds a BIOS-armed IT8613E watchdog even when its counter appears static. [PauloJSPereira](https://github.com/PauloJSPereira) confirmed that his DXP2800 stopped resetting (#392). Thanks to [kenchiichi](https://github.com/kenchiichi) for the DXP6800 Pro report (#405).
+- LEDs: the web API runs the LED tool directly, saving a shell launch on every call.
+- Fan and LED services use fewer resources between updates, and the dashboard pauses refreshes when the NAS tile is offscreen.
+- The docs and website advise switching off the BIOS watchdog if an IT8613E NAS still reboots with it on. Thanks to [PauloJSPereira](https://github.com/PauloJSPereira) for reporting the reset loop (#392).
+- DXP6800 Pro: the watchdog feed is confirmed (the resets with the BIOS watchdog on stopped) and the reset button is confirmed, thanks to [kenchiichi](https://github.com/kenchiichi).
+- DXP8800 Ultra: the case view (front, rear and inside) is confirmed on real hardware, thanks to [pullingj](https://github.com/pullingj).
+- Documented upstream LED CLI tests on the DXP4800 GT and DXP2800. Thanks to [VSeidel-Lab](https://github.com/VSeidel-Lab) for testing four units and checking the GT bay order.
+
 ## 5.9.1
 
 - Fans: an emergency no longer logs "fan inputs readable again" and then "unreadable" again (with an Unraid notification) for an input that stayed unreadable; thanks to [Bollex43](https://github.com/Bollex43) (#364).
