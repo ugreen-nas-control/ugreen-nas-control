@@ -142,6 +142,9 @@ func Smooth(current, target int) int {
 }
 
 func saveBIOS(chip Fans) (Snapshot, error) {
+	if c, ok := chip.(*Chip); ok && c.probeModel {
+		return c.saveMappedBIOS()
+	}
 	if b, err := os.ReadFile(biosPath); err == nil {
 		var s Snapshot
 		if json.Unmarshal(b, &s) == nil && len(s) > 0 {

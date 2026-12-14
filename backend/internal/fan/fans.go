@@ -38,7 +38,7 @@ type Channel struct {
 }
 
 // Saved state of all outputs, written back when the plugin lets go.
-type Snapshot map[string][2]byte // channel id -> {ctrl, duty}
+type Snapshot map[string][2]byte // saved output -> {ctrl, duty}
 
 func productName() string {
 	return hw.ProductName(dmiDir)
@@ -69,10 +69,12 @@ func detectFans(p Ports, model string) (Fans, error) {
 			return nil, err
 		}
 		c.floor = percentToDuty(probeFloorPct, 255)
+		c.probeModel = true
 		if m, err := loadFanMap(model); err == nil {
 			c.Channels = m.channels()
 		} else {
 			c.Channels = iteCandidates()
+			c.noFanMap = true
 		}
 		return c, nil
 	}

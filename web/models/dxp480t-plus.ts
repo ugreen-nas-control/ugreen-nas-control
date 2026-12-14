@@ -15,7 +15,12 @@ export default {
     led: 'power',
     caseView: 'full',
     caseVariant: 'rear480',
-    fan: null,
+    fan: {
+        chip: 'ITE IT8613E',
+        fans: { fan1: 'cpu', fan3: 'case', fan4: 'case' },
+        kind: 'probe',
+        minPctFloor: 25
+    },
     verified: {
         leds: {
             status: 'partial',
@@ -24,8 +29,8 @@ export default {
             note: 'Only the power LED works; the model has no drive bays. A 5.5.0 owner (#271) reports the LEDs do not work there: LED probe failed, 0 LEDs; the power LED blinks white at power-on.'
         },
         fans: {
-            status: 'unsupported',
-            note: "UGREEN's fan driver expects cpu on header 3 and case fans on headers 2 and 4; header 4 is unconfirmed, so there is no fan control."
+            status: 'expected',
+            note: 'Run and confirm the fan probe before enabling control. One unit reported CPU on header 3 and case fans on headers 2 and 4. Regulation and BIOS handback worked on that unit. Watchdog recovery remains untested.'
         },
         case: {
             status: 'partial',
