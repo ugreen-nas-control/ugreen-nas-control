@@ -156,7 +156,7 @@ export const de: Record<Key, string> = {
     'curves.warn_top': 'Diese Kurve erreicht nie 100 %; die Notfall-Grenze ist die einzige Absicherung.',
     'curves.raised': 'angehoben auf min. {pct} %',
     'curves.min_hint': 'Kein Lüfter läuft langsamer, auch wenn eine Kurve weniger vorgibt.',
-    'curves.min_floor': 'Die Lüfter dieses Modells laufen mindestens mit {pct} %, auch wenn weniger eingestellt ist.',
+    'curves.min_floor': 'Das Plugin erzwingt bei diesem Modell aus Sicherheitsgründen mindestens {pct} %, auch wenn „Stillstand erlauben“ aktiv ist.',
     'calib.lead': 'Für eigene Kurven ist die Messung der erste Schritt. Sie dauert etwa {min} Minuten.',
     'calib.gain_rpm': 'Echte Drehzahl neben jedem Kurvenpunkt und an der Achse im Diagramm',
     'calib.gain_floor': 'Die niedrigste Stufe, bei der jeder Lüfter noch dreht, als Anhaltspunkt für die niedrigste Lüfterdrehzahl',

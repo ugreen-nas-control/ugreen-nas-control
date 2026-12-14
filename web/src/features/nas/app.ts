@@ -918,7 +918,7 @@ function main(root: HTMLElement): void {
 
     // The daemon never runs a fan below this speed (Safety page), whatever the curve says.
     // An unsaved value from the field on the curves page counts for the preview.
-    // The hardware floor of the model (fan_caps.min_pct_floor): the daemon raises a lower minimum to it.
+    // The plugin raises lower settings to the safety floor for the model (fan_caps.min_pct_floor).
     const minFloor = (): number => state.data?.fan_caps?.min_pct_floor ?? 10;
     const minPct = (): number => Math.min(60, Math.max(minFloor(), Number(state.minEdit ?? state.data?.settings?.min_pct ?? 25) || 25));
 

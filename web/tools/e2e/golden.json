@@ -50,7 +50,7 @@
           "nas GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Fan map saved [success]"],
-        "text": "7af7a902e608"
+        "text": "b8de6fafb82e"
       },
       "forget map": {
         "requests": ["nas POST {\"action\":\"fan_probe_forget\"}", "nas GET {\"action\":\"fan_probe_status\"}", "nas GET {\"action\":\"status\"}"],
