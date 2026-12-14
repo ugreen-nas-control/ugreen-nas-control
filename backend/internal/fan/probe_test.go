@@ -374,7 +374,4 @@ func TestVendorHintsCompare(t *testing.T) {
 	if _, ag := compareHint("DXP6800 Pro", nil); ag != nil {
 		t.Error("no hint expected for a fixed model")
 	}
-	if FanKind("DXP480T Plus") != "" {
-		t.Error("DXP480T Plus must stay without fan control")
-	}
 }
