@@ -59,6 +59,7 @@ The daemons run with GC at 25 % and a 24 MiB soft memory limit (`backend/cmd/ugr
 ## Safety logic
 
 - The first start after boot saves the BIOS values to `/var/run/ugreen-nas-control.bios`. Stopping the daemon (also on update or removal) and `restore` write them back; SIGTERM, SIGINT, SIGHUP, SIGQUIT and a panic in the loop all end that way. A failing output never keeps the others from their speed (an emergency 100 % reaches every fan it can).
+- On IT8613E models with a fan map, the snapshot follows the physical PWM outputs. The daemon saves newly mapped outputs before driving them and keeps the original values for outputs it already controlled.
 - All fans go to 100 % when the CPU or a disk reaches its limit, when the CPU temperature cannot be read, and when the hottest non-ignored NVMe minus the NVMe offset reaches the disk limit.
 - With fan control switched off in Settings the tool makes no read or write on the fan chip.
 - On any model not in `web/models/` with a `fan` entry, the plugin does not touch the fan controller.
