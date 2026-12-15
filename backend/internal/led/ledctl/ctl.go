@@ -157,6 +157,7 @@ type Ctl struct {
 
 	disks     map[string]string // sdX -> "<slot> <status> <spundown> <temp> <errors> <rotational> <warning> <critical> <id>"
 	standby   map[string]bool   // non-array devices from devs.ini
+	unTemp    map[string]string // their temperatures in °C, only while awake
 	devList   []string
 	devPath   map[string]string
 	serials   map[string]string

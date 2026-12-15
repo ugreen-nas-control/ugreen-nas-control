@@ -22,6 +22,8 @@ export interface FanInputDisk {
     temp: number | null;
     standby: boolean;
     nvme: boolean;
+    /** Not in the array or a pool (Unassigned Devices, named dev1, dev2 ...): an input reads it only when it names it. */
+    unassigned?: boolean;
 }
 
 /** The input a group is set to and what it reads now (`detail`: why not, or "scripts run only in the daemon"). */

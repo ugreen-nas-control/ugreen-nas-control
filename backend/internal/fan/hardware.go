@@ -431,6 +431,9 @@ func readBays(s Sensors, l layout) []Bay {
 	for _, d := range s.Disks {
 		byDevice[d.Device] = d
 	}
+	for _, d := range s.Unassigned { // an unassigned drive shows its temperature and standby in its bay
+		byDevice[d.Device] = d
+	}
 
 	bays := make([]Bay, len(l.bayPorts))
 	for i := range bays {

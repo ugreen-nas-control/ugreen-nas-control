@@ -203,7 +203,7 @@ func spunDown(spec InputSpec, s Sensors, ignore map[string]bool) bool {
 	switch spec.Kind {
 	case "disk_max", "disk_avg":
 		n := 0
-		for _, d := range s.Disks {
+		for _, d := range s.DisksFor(spec.Disks) {
 			if ignore[d.Name] || len(spec.Disks) > 0 && !hasName(spec.Disks, d.Name) {
 				continue
 			}
@@ -213,7 +213,7 @@ func spunDown(spec InputSpec, s Sensors, ignore map[string]bool) bool {
 			n++
 		}
 		for _, name := range spec.Disks { // a listed name that is no disk (absent, NVMe) is not asleep
-			if !ignore[name] && !slices.ContainsFunc(s.Disks, func(d Disk) bool { return d.Name == name }) {
+			if !ignore[name] && !slices.ContainsFunc(s.DisksFor(spec.Disks), func(d Disk) bool { return d.Name == name }) {
 				return false
 			}
 		}

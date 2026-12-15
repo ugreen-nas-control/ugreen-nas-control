@@ -89,3 +89,43 @@ func TestUnassignedStandbyLEDAndBays(t *testing.T) {
 		})
 	}
 }
+
+// A drive in a bay without an array or pool slot gets its temperature from devs.ini, like its standby state.
+func TestUnassignedTemperatureInBays(t *testing.T) {
+	r := newRig(t, "DXP2800")
+	writeSystem(r)
+	r.write("disks.ini", "")
+	r.write("devs.ini", "[dev1]\ndevice=\"sda\"\nspundown=\"0\"\ntemp=\"33\"\n[dev2]\ndevice=\"sdb\"\nspundown=\"1\"\ntemp=\"*\"\n")
+	read := func() []struct {
+		Device  string `json:"device"`
+		Standby bool   `json:"standby"`
+		Temp    *int   `json:"temp"`
+	} {
+		r.out.Reset()
+		r.c.baysJSON()
+		var bays []struct {
+			Device  string `json:"device"`
+			Standby bool   `json:"standby"`
+			Temp    *int   `json:"temp"`
+		}
+		if err := json.Unmarshal(r.out.Bytes(), &bays); err != nil {
+			t.Fatal(err)
+		}
+		return bays
+	}
+	bays := read()
+	if len(bays) != 2 || bays[0].Temp == nil || *bays[0].Temp != 33 || bays[0].Standby {
+		t.Fatalf("awake unassigned drive: %+v", bays)
+	}
+	if bays[1].Temp != nil || !bays[1].Standby {
+		t.Fatalf("a spun-down drive has no temperature: %+v", bays[1])
+	}
+	r.write("devs.ini", "[dev1]\ndevice=\"sda\"\nspundown=\"0\"\ntemp=\"999\"\n")
+	if bays = read(); bays[0].Temp != nil {
+		t.Errorf("an implausible number is not a temperature: %+v", bays[0])
+	}
+	r.write("devs.ini", "[dev1]\ndevice=\"sda\"\nspundown=\"0\"\n")
+	if bays = read(); bays[0].Temp != nil {
+		t.Errorf("no temp field: %+v", bays[0])
+	}
+}

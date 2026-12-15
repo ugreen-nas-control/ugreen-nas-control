@@ -663,7 +663,7 @@ func (r sensorSource) Read(ctx context.Context, spec InputSpec) (float64, bool) 
 		}
 	case "disk_max", "disk_avg":
 		sum, n, hottest := 0, 0, 0
-		for _, d := range r.s.Disks {
+		for _, d := range r.s.DisksFor(spec.Disks) {
 			if d.Temp == nil || r.c.IgnoreDrives[d.Name] || len(spec.Disks) > 0 && !hasName(spec.Disks, d.Name) {
 				continue
 			}
