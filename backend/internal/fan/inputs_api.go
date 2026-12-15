@@ -31,6 +31,8 @@ type InputDisk struct {
 	Temp    *int   `json:"temp"`
 	Standby bool   `json:"standby"`
 	NVMe    bool   `json:"nvme"`
+	// Unassigned: not in the array or a pool (Unassigned Devices); an input reads it only when it names it (disk_max:dev1).
+	Unassigned bool `json:"unassigned,omitempty"`
 }
 
 type InputGroupState struct {
@@ -127,6 +129,9 @@ func ListInputs(ctx context.Context, r *Registry, c Config, s Sensors) InputsRep
 
 	for _, d := range s.Disks {
 		rep.Disks = append(rep.Disks, InputDisk{Name: d.Name, Device: d.Device, Temp: d.Temp, Standby: d.Standby})
+	}
+	for _, d := range s.Unassigned {
+		rep.Disks = append(rep.Disks, InputDisk{Name: d.Name, Device: d.Device, Temp: d.Temp, Standby: d.Standby, Unassigned: true})
 	}
 	for _, n := range s.NVMe {
 		rep.Disks = append(rep.Disks, InputDisk{Name: n.Name, Device: n.Name, Temp: n.Temp, NVMe: true})

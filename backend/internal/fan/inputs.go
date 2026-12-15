@@ -187,7 +187,7 @@ func diskTemps(s Sensors, names []string, ignore map[string]bool) []float64 {
 		want[n] = true
 	}
 	var out []float64
-	for _, d := range s.Disks {
+	for _, d := range s.DisksFor(names) {
 		if d.Temp != nil && !d.Standby && !ignore[d.Name] && (len(want) == 0 || want[d.Name]) {
 			out = append(out, float64(*d.Temp))
 		}

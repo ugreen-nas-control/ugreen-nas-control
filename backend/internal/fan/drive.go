@@ -48,7 +48,7 @@ func tempOf(t *int) *float64 {
 // hottestDisk names the hottest drive with a reading among those allowed (empty list = all) that are not ignored.
 func hottestDisk(s Sensors, ignore map[string]bool, only []string) string {
 	name, best := "", 0
-	for _, d := range s.Disks {
+	for _, d := range s.DisksFor(only) {
 		if d.Temp == nil || ignore[d.Name] || len(only) > 0 && !hasName(only, d.Name) {
 			continue
 		}
