@@ -1,12 +1,52 @@
 package ledctl
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
 )
+
+func TestIdxProLAN2NightSchedule(t *testing.T) {
+	for _, tt := range []struct {
+		name, action, settings, dayBrightness string
+	}{
+		{"dim", "dim", "netdev2_brightness=\"204\"\n", "204"},
+		{"off", "off", "netdev2_brightness=\"204\"\n", "204"},
+		{"default-day-brightness", "off", "", "255"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			r := newRig(t, "iDX6011 Pro")
+			r.config(fmt.Sprintf("mode=\"status\"\nnight_enabled=\"1\"\nnight_action=\"%s\"\nnight_brightness=\"20\"\n%s", tt.action, tt.settings))
+			r.c.Env.Now = "2300"
+
+			// A status daemon starts or restarts both at nightfall and when the plugin starts at night.
+			ctx, cancel := context.WithCancel(t.Context())
+			cancel()
+			if rc := r.c.Main(ctx, []string{"daemon", "run"}); rc != 0 {
+				t.Fatalf("daemon: %d", rc)
+			}
+			wantMode, wantBrightness := "on", "20"
+			if tt.action == "off" {
+				wantMode, wantBrightness = "off", "255"
+			}
+			if got := r.chip.get("netdev2"); got[0] != wantMode || got[1] != wantBrightness {
+				t.Fatalf("LAN 2 at night: %v", got)
+			}
+
+			r.write("run/schedule", "night\n")
+			r.c.Env.Now = "0800"
+			if rc := r.c.scheduleTick(""); rc != 0 {
+				t.Fatalf("schedule: %d", rc)
+			}
+			if got := r.chip.get("netdev2"); got[0] != "on" || got[1] != tt.dayBrightness {
+				t.Errorf("LAN 2 at dawn: %v", got)
+			}
+		})
+	}
+}
 
 // idxSATA lays out the SATA ports of an iDX601x: ASMedia (0x1b21) and Intel (0x8086) controllers.
 func idxSATA(t *testing.T, r *rig, asm, intel []int) {
