@@ -76,7 +76,8 @@ func (c *Ctl) scheduleTick(force string) int {
 	if c.isNight() {
 		wanted = "night"
 	}
-	if force != "--force" && catState(c.Env.ScheduleState) == wanted {
+	previous := catState(c.Env.ScheduleState)
+	if force != "--force" && previous == wanted {
 		return 1
 	}
 	writeState(c.Env.ScheduleState, wanted)
@@ -97,6 +98,9 @@ func (c *Ctl) scheduleTick(force string) int {
 
 	if wanted == "night" {
 		c.applyNight(leds...)
+	} else if previous == "night" && c.validLED("netdev2") && c.cfg["netdev2_brightness"] == "" {
+		// Applying the saved settings skips a port whose brightness has never been saved.
+		c.quiet(func() { c.setBrightness("netdev2", itoa(c.savedBrightness("netdev2"))) })
 	}
 	c.log("night mode: " + wanted)
 	return 0

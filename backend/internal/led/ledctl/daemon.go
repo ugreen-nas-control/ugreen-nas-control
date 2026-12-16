@@ -181,6 +181,9 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 	}
 	c.log("status daemon started (bays: " + strconv.Itoa(bays) + ", network: " + name + ")")
 	c.powerBoot()
+	if c.validLED("netdev2") && c.isNight() {
+		c.applyNight("netdev2")
+	}
 
 	// Every 30 s: link and gateway. The probe runs beside the LED loop.
 	ctx, cancel := context.WithCancel(ctx)
