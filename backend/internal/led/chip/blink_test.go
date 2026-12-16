@@ -109,15 +109,35 @@ func TestGTBlinkStopsOnReadOrRestoreFailure(t *testing.T) {
 	}
 }
 
-func TestOtherLayoutsDoNotUseGTBlinkWorkaround(t *testing.T) {
+func TestIdxProLANBlinkPreservesBrightness(t *testing.T) {
+	oldBus, oldLayout := openLedBus, getLayout()
+	t.Cleanup(func() { openLedBus = oldBus; SetLayout(oldLayout) })
+	SetLayout("idx-pro")
+	lan1, _ := ledID("netdev")
+	lan2, _ := ledID(lan2Name)
+	b := &blinkResetBus{brightness: map[byte]int{lan1: 20, lan2: 90}}
+	openLedBus = func(string, bool) (ledBus, error) { return b, nil }
+	var out, errw bytes.Buffer
+	if rc := Run([]string{"set", "netdev,netdev2", "blink", "100", "100"}, &out, &errw); rc != 0 {
+		t.Fatalf("rc %d: %s", rc, errw.String())
+	}
+	if b.brightness[lan1] != 20 || b.brightness[lan2] != 90 || b.mode[lan1] != "blink" || b.mode[lan2] != "blink" {
+		t.Fatalf("brightness %v, mode %v", b.brightness, b.mode)
+	}
+}
+
+func TestIdxProBlinkWorkaroundSkipsDisksAndReset(t *testing.T) {
 	oldBus, oldLayout := openLedBus, getLayout()
 	t.Cleanup(func() { openLedBus = oldBus; SetLayout(oldLayout) })
 	SetLayout("idx-pro")
 	b := &blinkResetBus{brightness: map[byte]int{3: 32}}
 	openLedBus = func(string, bool) (ledBus, error) { return b, nil }
 	var out, errw bytes.Buffer
-	if rc := Run([]string{"set", "disk1", "blink", "100", "100"}, &out, &errw); rc != 0 || b.reads != 0 || len(b.writes) != 1 {
-		t.Fatalf("rc %d reads %d writes %v: %s", rc, b.reads, b.writes, errw.String())
+	for _, args := range [][]string{{"set", "disk1", "blink", "100", "100"}, {"set", "netdev", "reset"}} {
+		b.writes = nil
+		if rc := Run(args, &out, &errw); rc != 0 || b.reads != 0 || len(b.writes) != 1 {
+			t.Fatalf("%v: rc %d reads %d writes %v: %s", args, rc, b.reads, b.writes, errw.String())
+		}
 	}
 }
 
