@@ -41,6 +41,7 @@ export const TESTERS: { login: string; did: string }[] = [
     { login: 'PauloJSPereira', did: 'DXP2800: model report and the watchdog reset report (#390, #392)' },
     { login: 'kenchiichi', did: 'DXP6800 Pro: model report with the raw watchdog registers, the watchdog fix test and the reset-button test (#405)' },
     { login: 'Adnouf', did: 'DXP4800 GT: model report on a second box with a newer BIOS and kernel (#406)' },
+    { login: 'Morpho-54', did: 'DXP2800 SUB2: model report and armed watchdog readback (#433)' },
     { login: 'alextprice', did: 'DXP6800 Pro: unassigned-drive temperature request with a sensors.d workaround (#434)' },
     { login: 'VSeidel-Lab', did: 'Upstream LED CLI tests on two DXP4800 GTs and two DXP2800s, plus GT SATA bay-order confirmation (miskcoo PR 100)' }
 ];
