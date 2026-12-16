@@ -16,12 +16,13 @@ import (
 
 // memChip is an in-memory LED controller: the registers of the fake chip script.
 type memChip struct {
-	mu    sync.Mutex
-	state map[string][7]string // mode brightness R G B on off
-	calls []string
-	fail  bool
-	failN int // the next failN commands exit 1, then the chip answers
-	rc    int // when set, every command exits with it (4 = the controller rejects everything)
+	probeBus string
+	mu       sync.Mutex
+	state    map[string][7]string // mode brightness R G B on off
+	calls    []string
+	fail     bool
+	failN    int // the next failN commands exit 1, then the chip answers
+	rc       int // when set, every command exits with it (4 = the controller rejects everything)
 }
 
 var allLEDs = []string{"power", "netdev", "disk1", "disk2", "disk3", "disk4", "disk5", "disk6"}
@@ -58,7 +59,11 @@ func (m *memChip) Exec(args []string, stdout, _ io.Writer) int {
 	switch args[0] {
 	case "probe":
 		if stdout != nil {
-			_, _ = fmt.Fprint(stdout, "{\n  \"bus\": \"/dev/i2c-4\",\n  \"address\": \"0x3a\"\n}\n")
+			bus := m.probeBus
+			if bus == "" {
+				bus = "/dev/i2c-4"
+			}
+			_, _ = fmt.Fprintf(stdout, "{\n  \"bus\": %q,\n  \"address\": \"0x3a\"\n}\n", bus)
 		}
 	case "dxp480t":
 		if len(args) == 2 && args[1] == "probe" && stdout != nil {

@@ -158,6 +158,23 @@ func TestDaemonBacksOffWhenControllerRejects(t *testing.T) {
 	}
 }
 
+func TestStatusReportsLPSSController(t *testing.T) {
+	r := newRig(t, "DXP2800")
+	r.chip.probeBus = "/dev/mem#lpss"
+
+	if rc := r.ctl("status"); rc != 0 {
+		t.Fatalf("rc = %d", rc)
+	}
+	for _, field := range []string{`"i2c_probe": "ok"`, `"i2c_bus": "/dev/mem#lpss"`} {
+		if !strings.Contains(r.out.String(), field) {
+			t.Errorf("status lacks %s:\n%s", field, r.out.String())
+		}
+	}
+	if bus := catState(r.env.BusCache); bus != `"/dev/mem#lpss"` {
+		t.Errorf("cached bus = %q", bus)
+	}
+}
+
 // ugreen-led-ctl status names the state in one field next to i2c_probe, and asks the chip tool only once.
 func TestStatusReportsRejectedController(t *testing.T) {
 	r := newRig(t, "DXP2800")
