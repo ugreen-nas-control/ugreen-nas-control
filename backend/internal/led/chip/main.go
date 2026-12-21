@@ -245,10 +245,13 @@ func (c *cli) run(args []string) int {
 		}
 
 	case "set":
+		layout := getLayout()
 		for _, name := range leds {
 			id, _ := ledID(name)
 			var brightness byte
-			preserveBrightness := getLayout() == "gt" && command == cmdBlink
+			// A zero-timing blink command resets the effect. Leave that reset alone on the iDX6011 Pro.
+			idxLANBlink := layout == "idx-pro" && (name == "netdev" || name == lan2Name) && params != [4]byte{}
+			preserveBrightness := command == cmdBlink && (layout == "gt" || idxLANBlink)
 			if preserveBrightness {
 				before, err := b.status(name)
 				if err != nil {
@@ -259,7 +262,7 @@ func (c *cli) run(args []string) int {
 			if err := changeVerified(b, name, id, command, params); err != nil {
 				return c.failErr(fmt.Errorf("%s: %w", name, err))
 			}
-			// The DXP4800 GT MCU resets brightness to 180 when blink starts. The open bus holds the hardware lock.
+			// The open bus holds the hardware lock across the read, blink, and brightness restore.
 			if preserveBrightness {
 				if err := changeVerified(b, name, id, cmdBrightness, [4]byte{brightness}); err != nil {
 					return c.failErr(fmt.Errorf("%s: restore blink brightness: %w", name, err))
