@@ -43,6 +43,8 @@ export const TESTERS: { login: string; did: string }[] = [
     { login: 'Adnouf', did: 'DXP4800 GT: model report on a second box with a newer BIOS and kernel (#406)' },
     { login: 'Morpho-54', did: 'DXP2800 SUB2: model report and armed watchdog readback (#433)' },
     { login: 'alextprice', did: 'DXP6800 Pro: unassigned-drive temperature request with a sensors.d workaround (#434)' },
+    { login: 'titandrive', did: 'DXP4800 Plus model report and out-of-sync standby LED pulses (#441, #442)' },
+    { login: 'coen-vs', did: 'DXP4800 Plus fan probe, case and sensor confirmation, and BIOS power-loss recovery test (#440)' },
     { login: 'VSeidel-Lab', did: 'Upstream LED CLI tests on two DXP4800 GTs and two DXP2800s, plus GT SATA bay-order confirmation (miskcoo PR 100)' }
 ];
 
