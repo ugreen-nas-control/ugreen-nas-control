@@ -44,7 +44,7 @@ func (c *Ctl) showLED(led, wanted string) {
 		case "breath":
 			c.tool("set", led, "breath", "1500", "1500")
 		case "pulse":
-			c.tool("set", led, "breath", "3000", "3000")
+			// Start standby pulses together after all the bays have been updated.
 		default:
 			c.tool("set", led, "on")
 		}
@@ -181,6 +181,9 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 	}
 	c.log("status daemon started (bays: " + strconv.Itoa(bays) + ", network: " + name + ")")
 	c.powerBoot()
+	if c.validLED("netdev2") && c.isNight() {
+		c.applyNight("netdev2")
+	}
 
 	// Every 30 s: link and gateway. The probe runs beside the LED loop.
 	ctx, cancel := context.WithCancel(ctx)
@@ -332,6 +335,7 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 				}
 			}
 
+			restartStandbyPulse := false
 			for bay := 1; bay <= bays; bay++ {
 				b := strconv.Itoa(bay)
 				dev := c.bayDevice(bay)
@@ -384,7 +388,18 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 					c.showLED("disk"+b, wanted)
 					applied[bay] = wanted
 					blinking[bay] = false
+					restartStandbyPulse = restartStandbyPulse || strings.HasPrefix(wanted, "pulse|")
 				}
+			}
+
+			if restartStandbyPulse {
+				c.quiet(func() {
+					for bay := 1; bay <= bays; bay++ {
+						if strings.HasPrefix(applied[bay], "pulse|") {
+							c.tool("set", "disk"+strconv.Itoa(bay), "breath", "3000", "3000")
+						}
+					}
+				})
 			}
 
 			if netStatus == "manual" {

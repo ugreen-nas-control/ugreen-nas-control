@@ -374,19 +374,20 @@ type fanStatus struct {
 		} `json:"not_connected"`
 	} `json:"sensors"`
 	Daemon *struct {
-		Mode       string         `json:"mode"`
-		Failsafe   string         `json:"failsafe"`
-		CPUTemp    *int           `json:"cpu_temp"`
-		CaseTemp   *int           `json:"case_temp"`
-		CaseFrom   string         `json:"case_from"`
-		CaseDriver string         `json:"case_driver"`
-		Targets    map[string]int `json:"targets"`
-		Stalled    []string       `json:"stalled"`
-		Conflict   []string       `json:"conflict"`
-		Unapplied  string         `json:"unapplied"`
-		Missing    []string       `json:"inputs_missing"`
-		Quiet      bool           `json:"quiet_active"`
-		Job        string         `json:"job"`
+		Mode                 string         `json:"mode"`
+		Failsafe             string         `json:"failsafe"`
+		CPUTemp              *int           `json:"cpu_temp"`
+		CaseTemp             *int           `json:"case_temp"`
+		CaseFrom             string         `json:"case_from"`
+		CaseDriver           string         `json:"case_driver"`
+		Targets              map[string]int `json:"targets"`
+		AutoModeReassertions map[string]int `json:"auto_mode_reassertions"`
+		Stalled              []string       `json:"stalled"`
+		Conflict             []string       `json:"conflict"`
+		Unapplied            string         `json:"unapplied"`
+		Missing              []string       `json:"inputs_missing"`
+		Quiet                bool           `json:"quiet_active"`
+		Job                  string         `json:"job"`
 	} `json:"daemon"`
 	Watchdog *struct {
 		Armed    bool   `json:"armed"`
@@ -470,6 +471,18 @@ func fanSection(d FanDiag) Section {
 			t = append(t, fmt.Sprintf("%s %d%%", k, dm.Targets[k]))
 		}
 		l = append(l, "targets: "+orDash(strings.Join(t, ", ")))
+		if len(dm.AutoModeReassertions) > 0 {
+			keys = keys[:0]
+			for k := range dm.AutoModeReassertions {
+				keys = append(keys, k)
+			}
+			sort.Strings(keys)
+			t = t[:0]
+			for _, k := range keys {
+				t = append(t, fmt.Sprintf("%s %d", k, dm.AutoModeReassertions[k]))
+			}
+			l = append(l, "automatic mode reassertions: "+strings.Join(t, ", "))
+		}
 		l = append(l, fmt.Sprintf("stalled: %s  inputs missing: %s  yielding to: %s  unapplied: %s",
 			orDash(strings.Join(dm.Stalled, ",")), orDash(strings.Join(dm.Missing, ",")), orDash(strings.Join(dm.Conflict, ",")), orDash(dm.Unapplied)))
 	} else {

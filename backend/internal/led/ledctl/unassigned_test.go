@@ -58,12 +58,17 @@ func TestUnassignedStandbyLEDAndBays(t *testing.T) {
 			case "pulse":
 				look = "breath"
 			}
-			waitFor(t, r, "unassigned standby", func() bool { s := r.chip.get("disk1"); return s[0] == look && (mode == "off" || s[1] == brightness) })
+			waitFor(t, r, "unassigned standby", func() bool {
+				s := r.chip.get("disk1")
+				// The fake controller starts at "on" and 255, the same state as normal standby.
+				return countCalls(r.chip.callList(), "set disk1 "+look) > 0 &&
+					s[0] == look && (mode == "off" || s[1] == brightness)
+			})
 			settle(t, r, clock)
-			before := countCalls(r.chip.callList(), "set ")
+			before := countCalls(r.chip.callList(), "set disk1 ")
 			settle(t, r, clock)
-			if after := countCalls(r.chip.callList(), "set "); after != before {
-				t.Error("unchanged standby rewrote LEDs")
+			if after := countCalls(r.chip.callList(), "set disk1 "); after != before {
+				t.Error("unchanged standby rewrote the bay LED")
 			}
 			r.write("devs.ini", "[dev1]\ndevice=\"sda\"\nspundown=\"0\"\n")
 			waitFor(t, r, "unassigned awake", func() bool { s := r.chip.get("disk1"); return s[0] == "on" && s[1] == "255" })

@@ -957,6 +957,14 @@ func TestAsyncSectionsOverlap(t *testing.T) {
 	}
 }
 
+func TestDiagShowsAutomaticFanModeReassertions(t *testing.T) {
+	status := `{"daemon": {"auto_mode_reassertions": {"fan4": 2, "fan2": 1}}}`
+	body := fanSection(FanDiag{Status: []byte(status)}).Body
+	if !strings.Contains(body, "automatic mode reassertions: fan2 1, fan4 2") {
+		t.Fatalf("section = %s", body)
+	}
+}
+
 func TestDiagMarksACPIZoneUnreliable(t *testing.T) {
 	status := `{"fan_control": true, "sensors": {"cpu": 38, "board": null, "acpi_zone": 28, "not_connected": []}}`
 	body := fanSection(FanDiag{Status: []byte(status)}).Body

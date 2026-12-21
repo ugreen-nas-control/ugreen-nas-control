@@ -2150,7 +2150,12 @@ function main(root: HTMLElement): void {
                 <div class="r-pcie"><b>PCIE</b><i></i></div>
                 <div class="r-vent"></div>
                 <div class="r-abs r-ac" style="left:94.5%;top:63.5%">${SOCKET.ac}<b>POWER</b></div>
-                ${k.port(16.2, 88, 'usba', 'USB3.2')}${k.port(20.6, 88, 'usba', '', 'usba2')}${k.port(24.8, 88, 'usba', 'USB3.2', 'usba3')}
+                ${
+                    pro
+                        ? `<div class="r-abs r-usb-vertical" style="left:17.8%;top:88%"><span>${SOCKET.usba}</span><b>USB 3.2</b></div>
+                       <div class="r-abs r-usb-vertical" style="left:22.9%;top:88%"><span>${SOCKET.usb2}${SOCKET.usb2}</span><b>USB 2.0</b></div>`
+                        : `${k.port(16.2, 88, 'usba', 'USB3.2')}${k.port(20.6, 88, 'usba', '', 'usba2')}${k.port(24.8, 88, 'usba', 'USB3.2', 'usba3')}`
+                }
                 ${k.lan(0, 29, 87, 'LAN 10G')}${k.lan(1, 36, 87, 'LAN 10G')}
                 ${k.port(43.6, 88, 'hdmi', 'HDMI')}
                 ${pro ? k.port(51.2, 88, 'usbc', 'OCuLink') : ''}

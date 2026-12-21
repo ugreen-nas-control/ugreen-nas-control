@@ -58,6 +58,8 @@ type State struct {
 	Targets    map[string]int `json:"targets"`
 	Stalled    []string       `json:"stalled"`
 	ChipTemps  []*int         `json:"chip_temps"`
+	// AutoModeReassertions counts returns to automatic mode while IT8613E channels were already controlled.
+	AutoModeReassertions map[string]int `json:"auto_mode_reassertions,omitempty"`
 	// Conflict: another fan controller is running, so this daemon only reads (see yield). Unapplied is the
 	// emergency it would have answered with 100 %, left to the rival.
 	Conflict  []string `json:"conflict,omitempty"`
@@ -269,6 +271,8 @@ func runDaemon(chip Fans) (runErr error) {
 	}()
 
 	current := map[string]int{}
+	ite, _ := chip.(*Chip)
+	var autoMode autoModeEvents
 	zero := map[string]int{}
 	notified := map[string]bool{}
 	var calibCache tableCache
@@ -431,7 +435,19 @@ func runDaemon(chip Fans) (runErr error) {
 			for _, ch := range chip.Outputs() {
 				attemptedWrite = true
 				next := plan.Out[ch.ID]
-				if err := chip.SetPWM(ch, percentToDuty(next, chip.MaxDuty())); err != nil {
+				duty := percentToDuty(next, chip.MaxDuty())
+				var err error
+				if ite != nil {
+					var wasAuto bool
+					wasAuto, err = ite.setPWM(ch, duty)
+					if err == nil {
+						_, controlled := current[ch.ID]
+						autoMode.observe(ch.ID, controlled, wasAuto, logf)
+					}
+				} else {
+					err = chip.SetPWM(ch, duty)
+				}
+				if err != nil {
 					werrs = append(werrs, fmt.Errorf("%s: %w", ch.ID, err))
 					delete(current, ch.ID)
 					continue
@@ -479,6 +495,7 @@ func runDaemon(chip Fans) (runErr error) {
 		}
 
 		hist.Record(sample)
+		st.AutoModeReassertions = autoMode.counts
 		if b, err := json.Marshal(st); err == nil {
 			_ = fsx.WriteFile(statePath, b, 0o644)
 		}
@@ -490,6 +507,28 @@ func runDaemon(chip Fans) (runErr error) {
 		case <-ticker.C:
 		}
 	}
+}
+
+type autoModeEvents struct {
+	active map[string]bool
+	counts map[string]int
+}
+
+func (e *autoModeEvents) observe(id string, controlled, wasAuto bool, logf func(string, ...any)) {
+	if !controlled || !wasAuto {
+		delete(e.active, id)
+		return
+	}
+	if e.active[id] {
+		return
+	}
+	if e.active == nil {
+		e.active = map[string]bool{}
+		e.counts = map[string]int{}
+	}
+	e.active[id] = true
+	e.counts[id]++
+	logf("%s returned to automatic mode; restored manual control", id)
 }
 
 type fanWriteLog struct {

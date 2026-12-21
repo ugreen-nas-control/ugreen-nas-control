@@ -158,6 +158,23 @@ func TestDaemonBacksOffWhenControllerRejects(t *testing.T) {
 	}
 }
 
+func TestStatusReportsLPSSController(t *testing.T) {
+	r := newRig(t, "DXP2800")
+	r.chip.probeBus = "/dev/mem#lpss"
+
+	if rc := r.ctl("status"); rc != 0 {
+		t.Fatalf("rc = %d", rc)
+	}
+	for _, field := range []string{`"i2c_probe": "ok"`, `"i2c_bus": "/dev/mem#lpss"`} {
+		if !strings.Contains(r.out.String(), field) {
+			t.Errorf("status lacks %s:\n%s", field, r.out.String())
+		}
+	}
+	if bus := catState(r.env.BusCache); bus != `"/dev/mem#lpss"` {
+		t.Errorf("cached bus = %q", bus)
+	}
+}
+
 // ugreen-led-ctl status names the state in one field next to i2c_probe, and asks the chip tool only once.
 func TestStatusReportsRejectedController(t *testing.T) {
 	r := newRig(t, "DXP2800")
@@ -203,6 +220,42 @@ func TestListRetriesMissedAnswer(t *testing.T) {
 
 func diskINI(spundown, temp string) string {
 	return fmt.Sprintf("[disk1]\nname=\"disk1\"\ndevice=\"sda\"\nstatus=\"DISK_OK\"\nspundown=%q\ntemp=%q\nid=\"X_1\"\n[disk2]\nname=\"disk2\"\ndevice=\"sdb\"\nstatus=\"DISK_DSBL\"\n", spundown, temp)
+}
+
+func TestStandbyPulsesRestartTogetherOnJoin(t *testing.T) {
+	r := newRig(t, "DXP4800 Plus")
+	writeSystem(r)
+	r.config("standby_mode=\"pulse\"\n")
+	writeDisks := func(secondStandby string) {
+		r.write("disks.ini", fmt.Sprintf("[disk1]\nname=\"disk1\"\ndevice=\"sda\"\nstatus=\"DISK_OK\"\nspundown=\"1\"\n"+
+			"[disk2]\nname=\"disk2\"\ndevice=\"sdb\"\nstatus=\"DISK_OK\"\nspundown=%q\n", secondStandby))
+	}
+	writeDisks("0")
+	stop, clock := startDaemon(t, r)
+	pulses := func(led string) int {
+		return countCalls(r.chip.callList(), "set "+led+" breath 3000 3000")
+	}
+	waitFor(t, r, "first bay in standby", func() bool {
+		return pulses("disk1") == 1 && countCalls(r.chip.callList(), "set disk2 on") == 1
+	})
+
+	writeDisks("1")
+	waitFor(t, r, "both bays restart together", func() bool {
+		return pulses("disk1") >= 2 && pulses("disk2") >= 1
+	})
+	settle(t, r, clock)
+	if first, second := pulses("disk1"), pulses("disk2"); first != 2 || second != 1 {
+		t.Errorf("unchanged standby: got %d and %d pulse starts, want 2 and 1", first, second)
+	}
+
+	writeDisks("0")
+	waitFor(t, r, "second bay leaves standby", func() bool { return r.chip.get("disk2")[0] == "on" })
+	if rc := stop(); rc != 0 {
+		t.Fatalf("stop: %d", rc)
+	}
+	if got := pulses("disk1"); got != 2 {
+		t.Errorf("leaving standby restarted the first bay, got %d pulse starts", got)
+	}
 }
 
 // A disk that goes to standby, is read by SMART while down, wakes and sleeps again: the bay is dimmed while down,

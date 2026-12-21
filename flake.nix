@@ -12,30 +12,31 @@
       ];
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
 
-      # nixpkgs ships bun 1.4.2; the frontend scripts need `bun fmt` and `bun check` (1.4.4). Drop this override
-      # once nixpkgs has 1.4.4 or newer.
+      # Use the same Bun release for local development and CI until the pinned nixpkgs provides it.
       bunRelease = {
         aarch64-darwin = {
           asset = "bun-darwin-aarch64";
-          hash = "sha256-wkDX8My5DCY6hJ/NsJt+5iYw2SE0jtaq/ahrnVd7xRA=";
+          hash = "sha256-8ZTCyXwYzzseVbW+hrzG8x2PthThltomaYbfRAJ+bmc=";
         };
         x86_64-linux = {
           asset = "bun-linux-x64";
-          hash = "sha256-v4zL+ysLgBWeD5ptFcVTF63YB3U028YTCj7bUvzLOVw=";
+          hash = "sha256-qIJw1DASw90L9B8Zd691OFHDg7F5yImuHbqCLENTO44=";
         };
       };
-      bun144 =
+      pinnedBun =
         pkgs:
         let
           release = bunRelease.${pkgs.stdenv.hostPlatform.system};
         in
-        pkgs.bun.overrideAttrs (_: {
-          version = "1.4.4";
-          src = pkgs.fetchurl {
-            url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/${release.asset}.zip";
-            inherit (release) hash;
-          };
-        });
+        pkgs.bun.overrideAttrs (
+          finalAttrs: _: {
+            version = "1.5.0";
+            src = pkgs.fetchurl {
+              url = "https://github.com/oven-sh/bun/releases/download/bun-v${finalAttrs.version}/${release.asset}.zip";
+              inherit (release) hash;
+            };
+          }
+        );
     in
     {
       devShells = forAllSystems (
@@ -44,7 +45,7 @@
           isLinux = pkgs.stdenv.hostPlatform.isLinux;
           tools = {
             just = pkgs.just;
-            bun = bun144 pkgs;
+            bun = pinnedBun pkgs;
             php = pkgs.php84;
             go = pkgs.go_1_27; # matches `go 1.27.x` in backend/go.mod
             golangci-lint = pkgs.golangci-lint;
