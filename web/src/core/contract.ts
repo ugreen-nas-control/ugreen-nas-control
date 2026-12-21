@@ -214,6 +214,8 @@ export interface DaemonState {
     case_from: string;
     case_driver: string;
     targets: Record<string, number> | null;
+    /** Returns to automatic mode corrected during continuous IT8613E fan control. */
+    auto_mode_reassertions?: Record<string, number>;
     stalled: string[] | null;
     chip_temps: (number | null)[] | null;
     /** Names of the rival fan controllers while the daemon only reads (fan/conflict). */
