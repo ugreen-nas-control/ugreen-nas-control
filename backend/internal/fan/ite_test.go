@@ -207,6 +207,46 @@ func TestRestoreContinuesAfterAFailedChannel(t *testing.T) {
 	}
 }
 
+func TestIT8613AutomaticModeReassertions(t *testing.T) {
+	f := newFakeITE()
+	chip, err := Detect(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ch, ok := chip.Channel("fan2")
+	if !ok {
+		t.Fatal("fan2 not found")
+	}
+	var events autoModeEvents
+	var logged int
+	log := func(string, ...any) { logged++ }
+	for _, step := range []struct {
+		controlled, auto bool
+		count            int
+	}{
+		{false, true, 0}, // initial takeover
+		{true, true, 1},
+		{true, true, 1}, // same episode
+		{true, false, 1},
+		{true, true, 2},
+		{false, true, 2}, // reacquiring after a period in BIOS mode
+		{true, true, 3},
+	} {
+		f.hwm[ch.Ctrl] = 0x20
+		if step.auto {
+			f.hwm[ch.Ctrl] |= ctrlAuto
+		}
+		wasAuto, err := chip.setPWM(ch, 100)
+		if err != nil || wasAuto != step.auto || f.hwm[ch.Ctrl] != 0x20 || f.hwm[ch.Duty] != 100 {
+			t.Fatalf("auto=%t, control=%#x, duty=%d, error=%v", wasAuto, f.hwm[ch.Ctrl], f.hwm[ch.Duty], err)
+		}
+		events.observe(ch.ID, step.controlled, wasAuto, log)
+		if got := events.counts[ch.ID]; got != step.count || logged != step.count {
+			t.Fatalf("observations=%d, log entries=%d, want %d", got, logged, step.count)
+		}
+	}
+}
+
 // Header 4 is driven through 0x1e like UGREEN's driver (ug_it86x-cpufan.c:82-83,199-209@c75c5ab): bit 7 clear is
 // manual mode, and 0x7f is never touched.
 func TestHeader4UsesRegister1e(t *testing.T) {

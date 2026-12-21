@@ -155,19 +155,25 @@ func (c *Chip) PWM(ch Channel) (duty byte, auto bool, err error) {
 }
 
 func (c *Chip) SetPWM(ch Channel, duty byte) error {
+	_, err := c.setPWM(ch, duty)
+	return err
+}
+
+func (c *Chip) setPWM(ch Channel, duty byte) (bool, error) {
 	if c.floor > 0 && duty < c.floor {
 		duty = c.floor
 	}
 	ctrl, err := c.Read(ch.Ctrl)
 	if err != nil {
-		return err
+		return false, err
 	}
-	if ctrl&ctrlAuto != 0 {
+	wasAuto := ctrl&ctrlAuto != 0
+	if wasAuto {
 		if err := c.Write(ch.Ctrl, ctrl&^ctrlAuto); err != nil {
-			return err
+			return false, err
 		}
 	}
-	return c.Write(ch.Duty, duty)
+	return wasAuto, c.Write(ch.Duty, duty)
 }
 
 func (c *Chip) Temps() []*int {
