@@ -45,7 +45,7 @@ type Env struct {
 	DMIProduct   string
 	OSRelease    string
 	ProcNetRoute string // /proc/net/route, the IPv4 routes
-	NoNetlink    bool   // UGREEN_NO_NETLINK=1: neighbours from `ip` only (the parity runs script the answers)
+	NoNetlink    bool   // UGREEN_NO_NETLINK=1: disable native route and neighbour queries (parity tests)
 	ProcIomem    string
 	ProcModules  string
 	SysI2C       string

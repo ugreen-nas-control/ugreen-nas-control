@@ -215,6 +215,7 @@ func newRig(t *testing.T, product string) *rig {
 	r.c = New(env, r.chip, r.run, r.out, r.err)
 	r.c.Sleep = func(time.Duration) {}
 	r.c.neighbours = func(string, string) ([]string, error) { return nil, errors.New("no netlink in tests") }
+	r.c.ipv6Route = nil
 	r.c.Name = "ctl"
 	return r
 }
