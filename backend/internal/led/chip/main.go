@@ -10,6 +10,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"time"
 )
 
 const usage = `Usage:
@@ -342,8 +343,7 @@ func (c *cli) runScan(busPath string, args []string) int {
 	return 0
 }
 
-// The DXP480T Plus has a single power LED controller at 0x26. The steady-white
-// register sequence comes from ich777's ugreenleds-driver.
+// The DXP480T Plus has a single power LED controller at 0x26.
 func (c *cli) runDXP480T(action, busPath string, force bool) int {
 	b, err := openBusAt(busPath, dxp480tAddr, force)
 	if err != nil {
@@ -360,9 +360,10 @@ func (c *cli) runDXP480T(action, busPath string, force bool) int {
 	}
 
 	for _, w := range dxp480tWhite {
-		if err := b.writeByteData(w[0], w[1]); err != nil {
-			return c.fail(fmt.Errorf("0x26 register 0x%02x: %w", w[0], err))
+		if err := b.writeByteData(w.register, w.value); err != nil {
+			return c.fail(fmt.Errorf("0x26 register 0x%02x: %w", w.register, err))
 		}
+		time.Sleep(w.settle)
 	}
 	return 0
 }
