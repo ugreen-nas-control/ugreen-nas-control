@@ -184,7 +184,7 @@ var inputTestDir = envOr("UGREEN_INPUT_TEST_DIR", "/var/run")
 
 // rateLimitTest refuses a script test that follows another within inputTestGap; otherwise it stamps the script.
 func rateLimitTest(now time.Time, name string) error {
-	if !scriptRe.MatchString(name) {
+	if !scriptRe().MatchString(name) {
 		return fmt.Errorf("%q is not a valid script name", name)
 	}
 	stamp := filepath.Join(inputTestDir, "ugreen-nas-control.input-test."+name)

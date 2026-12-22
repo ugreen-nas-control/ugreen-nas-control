@@ -408,88 +408,79 @@ func tempNumber(path string) int {
 	return n
 }
 
-// readDisks parses Unraid's disks.ini: [section] lines and key="value" lines.
-// NVMe devices are skipped; their own sensors are read above.
+// readDisks reads the array and pool drives from disks.ini. NVMe drives have their own sensors.
 func readDisks(path string) []Disk {
+	return readDiskINI(path, nil)
+}
+
+// readUnassigned takes the drive name from the section in devs.ini (dev1, dev2, ...).
+// Skip drives already in disks.ini and ignore the last temperature of a sleeping drive.
+func readUnassigned(path string, assigned []Disk) []Disk {
+	known := make(map[string]bool, len(assigned))
+	for _, d := range assigned {
+		known[d.Device] = true
+	}
+	return readDiskINI(path, known)
+}
+
+// A non-nil known set selects devs.ini. Keep only the fields we use, even on a large array.
+func readDiskINI(path string, known map[string]bool) []Disk {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return nil
 	}
-
+	unassigned := known != nil
 	var disks []Disk
-	var cur map[string]string
-
+	var d Disk
+	var temp string
+	inSection := false
 	flush := func() {
-		if cur == nil || cur["device"] == "" || strings.HasPrefix(cur["device"], "nvme") {
+		if d.Device == "" || strings.HasPrefix(d.Device, "nvme") || known[d.Device] || unassigned && d.Name == "" {
 			return
 		}
-		d := Disk{
-			Name:    cur["name"],
-			Device:  cur["device"],
-			ID:      cur["id"],
-			Standby: cur["spundown"] == "1",
-			HDD:     cur["rotational"] != "0",
-		}
-		if n, err := strconv.Atoi(cur["temp"]); err == nil && plausibleTemp(n) {
+		if n, err := strconv.Atoi(temp); err == nil && plausibleTemp(n) && (!unassigned || !d.Standby) {
 			d.Temp = &n
 		}
 		disks = append(disks, d)
 	}
 
-	for _, line := range strings.Split(string(b), "\n") {
+	for line := range strings.SplitSeq(string(b), "\n") {
 		line = strings.TrimSpace(line)
 		if strings.HasPrefix(line, "[") {
 			flush()
-			cur = map[string]string{}
+			d, temp, inSection = Disk{HDD: true}, "", true
+			if unassigned {
+				d.Name = strings.Trim(line, "[]\"")
+			}
 			continue
 		}
-		if key, value, ok := strings.Cut(line, "="); ok && cur != nil {
-			cur[key] = strings.Trim(value, `"`)
+		key, value, ok := strings.Cut(line, "=")
+		if !inSection || !ok {
+			continue
+		}
+		if unassigned {
+			key, value = strings.TrimSpace(key), strings.TrimSpace(value)
+		}
+		value = strings.Trim(value, `"`)
+		switch key {
+		case "name":
+			if !unassigned {
+				d.Name = value
+			}
+		case "device":
+			d.Device = value
+		case "id":
+			d.ID = value
+		case "temp":
+			temp = value
+		case "spundown":
+			d.Standby = value == "1"
+		case "rotational":
+			d.HDD = value != "0"
 		}
 	}
 	flush()
-
 	return disks
-}
-
-// readUnassigned parses Unraid's devs.ini like readDisks parses disks.ini, with the section name (dev1) as the drive's name. Drives
-// that disks.ini lists already and NVMe devices are skipped. A drive Unraid reports as spun down keeps no temperature, so it is never read.
-func readUnassigned(path string, assigned []Disk) []Disk {
-	b, err := os.ReadFile(path)
-	if err != nil {
-		return nil
-	}
-	known := map[string]bool{}
-	for _, d := range assigned {
-		known[d.Device] = true
-	}
-
-	var out []Disk
-	var cur map[string]string
-	var section string
-	flush := func() {
-		if cur == nil || section == "" || cur["device"] == "" || strings.HasPrefix(cur["device"], "nvme") || known[cur["device"]] {
-			return
-		}
-		d := Disk{Name: section, Device: cur["device"], ID: cur["id"], Standby: cur["spundown"] == "1", HDD: cur["rotational"] != "0"}
-		if n, err := strconv.Atoi(cur["temp"]); err == nil && plausibleTemp(n) && !d.Standby {
-			d.Temp = &n
-		}
-		out = append(out, d)
-	}
-	for _, line := range strings.Split(string(b), "\n") {
-		line = strings.TrimSpace(line)
-		if strings.HasPrefix(line, "[") {
-			flush()
-			section, cur = strings.Trim(line, "[]\""), map[string]string{}
-			continue
-		}
-		if key, value, ok := strings.Cut(line, "="); ok && cur != nil {
-			cur[strings.TrimSpace(key)] = strings.Trim(strings.TrimSpace(value), `"`)
-		}
-	}
-	flush()
-	return out
 }
 
 // DisksFor are the drives an input looks at: the array and cache drives, and with names also the unassigned ones among them.

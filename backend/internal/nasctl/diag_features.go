@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/fan"
+	"github.com/ugreen-nas-control/ugreen-nas-control/internal/lazy"
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/mqtt"
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/panel"
 )
@@ -344,13 +344,13 @@ func fanMode(in FeatureInputs) string {
 	return fmt.Sprintf("%s (config version %d), case fans follow the CPU curve too: %t, warnings: %s", in.FanCfg.Mode, in.FanCfg.Version, in.FanCfg.CaseFollowsCPU, orDash(strings.Join(cfgWarnings(in.FanCfg), "; ")))
 }
 
-var warnKeyRe = regexp.MustCompile(`^setting ([^=]+)=`)
+var warnKeyRe = lazy.Regexp(`^setting ([^=]+)=`)
 
 // cfgWarnings keeps the key of each warning; the rejected value may be a user-chosen name.
 func cfgWarnings(c fan.Config) []string {
 	var out []string
 	for _, w := range c.Warnings {
-		if m := warnKeyRe.FindStringSubmatch(w); m != nil {
+		if m := warnKeyRe().FindStringSubmatch(w); m != nil {
 			w = "setting " + m[1] + " is not valid, default used"
 		}
 		out = append(out, w)

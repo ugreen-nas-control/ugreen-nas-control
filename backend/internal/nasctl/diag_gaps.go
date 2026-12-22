@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/fan"
+	"github.com/ugreen-nas-control/ugreen-nas-control/internal/lazy"
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/panel"
 )
 
@@ -32,10 +33,10 @@ type NetDiag struct {
 	Ifaces                   []NetIface
 }
 
-var netNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:@-]*$`)
+var netNameRe = lazy.Regexp(`^[A-Za-z0-9][A-Za-z0-9._:@-]*$`)
 
 // skipNet: virtual ports of containers and VMs are not part of the uplink.
-var skipNet = regexp.MustCompile(`^(veth|vnet|tap|docker|virbr|shim-)`)
+var skipNet = lazy.Regexp(`^(veth|vnet|tap|docker|virbr|shim-)`)
 
 // defaultRouteDev is the device of the first default route in /proc/net/route ("" if there is none); the gateway
 // address is never read out.
@@ -43,7 +44,7 @@ func (c *Ctl) defaultRouteDev() string {
 	data, _ := os.ReadFile(filepath.Join(c.Env.Proc, "net", "route"))
 	for _, line := range strings.Split(string(data), "\n") {
 		f := strings.Fields(line)
-		if len(f) >= 8 && f[1] == "00000000" && f[7] == "00000000" && !skipNet.MatchString(f[0]) {
+		if len(f) >= 8 && f[1] == "00000000" && f[7] == "00000000" && !skipNet().MatchString(f[0]) {
 			return f[0]
 		}
 	}
@@ -95,7 +96,7 @@ func (c *Ctl) netDiag(ledStatus string) NetDiag {
 	seen := map[string]bool{}
 	var names []string
 	add := func(n string) {
-		if netNameRe.MatchString(n) && !skipNet.MatchString(n) && !seen[n] && len(names) < 16 {
+		if netNameRe().MatchString(n) && !skipNet().MatchString(n) && !seen[n] && len(names) < 16 {
 			seen[n] = true
 			names = append(names, n)
 		}
@@ -182,7 +183,7 @@ func padsSection(d PadsDiag) Section {
 
 // ---- plugin version and cron ----
 
-var versionDirRe = regexp.MustCompile(`^[0-9]+\.[0-9]+(\.[0-9]+)?(-next\.[0-9]+)?$`)
+var versionDirRe = lazy.Regexp(`^[0-9]+\.[0-9]+(\.[0-9]+)?(-next\.[0-9]+)?$`)
 
 // installStaleAfter: the install follows the download of the .plg within minutes.
 const installStaleAfter = 15 * time.Minute
@@ -227,7 +228,7 @@ func stamp(t time.Time) string {
 func (c *Ctl) fillState(st *StateDiag) {
 	boot := filepath.Join(c.Env.PluginsBoot, "ugreen-nas-control")
 	for _, n := range dirNames(boot) {
-		if v := strings.TrimSuffix(n, "/"); strings.HasSuffix(n, "/") && versionDirRe.MatchString(v) {
+		if v := strings.TrimSuffix(n, "/"); strings.HasSuffix(n, "/") && versionDirRe().MatchString(v) {
 			st.Cached = append(st.Cached, v)
 		}
 	}
@@ -310,7 +311,7 @@ func recentLines(text string, re *regexp.Regexp, now time.Time, age time.Duratio
 
 // ---- NVMe ----
 
-var pciBDFRe = regexp.MustCompile(`^[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]$`)
+var pciBDFRe = lazy.Regexp(`^[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]$`)
 
 // NVMeDev is where one NVMe controller sits on the PCI tree; no model, no serial.
 type NVMeDev struct {
@@ -327,7 +328,7 @@ func (c *Ctl) nvmeDiag(h fan.Hardware) []NVMeDev {
 		d := NVMeDev{ID: filepath.Base(p)}
 		if target, err := filepath.EvalSymlinks(filepath.Join(p, "device")); err == nil {
 			for _, part := range strings.Split(target, "/") {
-				if pciBDFRe.MatchString(part) {
+				if pciBDFRe().MatchString(part) {
 					d.Chain = append(d.Chain, part)
 				}
 			}
@@ -376,7 +377,7 @@ func (a Anon) lines(in []string) []string {
 // pluginLines are the plugin install, start and stop lines of the last 24 hours, at most 40, through the log filter.
 func pluginLines(a Anon, syslog string, now time.Time) []string {
 	var out []string
-	for _, l := range recentLines(syslog, pluginLineRe, now, 24*time.Hour, 40) {
+	for _, l := range recentLines(syslog, pluginLineRe(), now, 24*time.Hour, 40) {
 		out = append(out, cut(a.Line(l), 300))
 	}
 	return out

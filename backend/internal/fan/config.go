@@ -7,10 +7,11 @@ import (
 	"io"
 	"math"
 	"os"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/ugreen-nas-control/ugreen-nas-control/internal/lazy"
 )
 
 type Point struct {
@@ -194,14 +195,14 @@ func truncate(s string, n int) string {
 	return s
 }
 
-var driveNameRe = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,40}$`)
+var driveNameRe = lazy.Regexp(`^[A-Za-z0-9_.-]{1,40}$`)
 
 // parseDriveList reads "disk2,cache,nvme1": names only, at most 32 of them; anything else is dropped.
 func parseDriveList(s string) map[string]bool {
 	list := map[string]bool{}
 	for _, name := range strings.Split(s, ",") {
 		name = strings.TrimSpace(name)
-		if driveNameRe.MatchString(name) && len(list) < 32 {
+		if driveNameRe().MatchString(name) && len(list) < 32 {
 			list[name] = true
 		}
 	}

@@ -2,24 +2,25 @@ package profile
 
 import (
 	"fmt"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/ugreen-nas-control/ugreen-nas-control/internal/lazy"
 )
 
 // FanCtrl Plus (fanctrlplus) and FanCtrl Plus 2 (fanctrlplus2): one cfg file per fan block, key="value" lines. FC2
 // files are FC1 files with more keys, so one importer handles both.
 
 var (
-	fcNameRe   = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
-	cpuHintRe  = regexp.MustCompile(`(?i)cpu`)
-	cpuChipRe  = regexp.MustCompile(`coretemp|k10temp|zenpower|x86_pkg`)
-	auxGPURe   = regexp.MustCompile(`^nvidia:gpu[0-9]{1,2}$`)
-	auxHBARe   = regexp.MustCompile(`^storcli:c[0-9]{1,3}:roc$`)
-	auxCustom  = regexp.MustCompile(`^custom:([a-z0-9_-]{1,32})$`)
-	fcFileRe   = regexp.MustCompile(`^fanctrlplus2?_[A-Za-z0-9_-]+\.cfg$`)
-	groupKeyRe = regexp.MustCompile(`^disk_group_([0-9]{1,3})_(name|disks|low|high)$`)
+	fcNameRe   = lazy.Regexp(`^[A-Za-z0-9_-]{1,64}$`)
+	cpuHintRe  = lazy.Regexp(`(?i)cpu`)
+	cpuChipRe  = lazy.Regexp(`coretemp|k10temp|zenpower|x86_pkg`)
+	auxGPURe   = lazy.Regexp(`^nvidia:gpu[0-9]{1,2}$`)
+	auxHBARe   = lazy.Regexp(`^storcli:c[0-9]{1,3}:roc$`)
+	auxCustom  = lazy.Regexp(`^custom:([a-z0-9_-]{1,32})$`)
+	fcFileRe   = lazy.Regexp(`^fanctrlplus2?_[A-Za-z0-9_-]+\.cfg$`)
+	groupKeyRe = lazy.Regexp(`^disk_group_([0-9]{1,3})_(name|disks|low|high)$`)
 )
 
 // Why a key of a FanCtrl Plus block is not imported (the keys that are mapped are not listed here).
@@ -67,7 +68,7 @@ func ParseFanCtrlPlus(files map[string][]byte, version int, env Env, rules Rules
 		if err := CheckText(b); err != nil {
 			return nil, fmt.Errorf("%s: %v", name, err)
 		}
-		if !fcFileRe.MatchString(name) {
+		if !fcFileRe().MatchString(name) {
 			continue // order.cfg, pwm_labels.cfg and the like: display state only
 		}
 		kv := parseKV(b)
@@ -77,7 +78,7 @@ func ParseFanCtrlPlus(files map[string][]byte, version int, env Env, rules Rules
 			continue
 		}
 		blk := &fcBlock{file: name, name: custom, kv: kv, enable: kv["service"] != "0"}
-		if !fcNameRe.MatchString(custom) {
+		if !fcNameRe().MatchString(custom) {
 			blk.name = strings.TrimSuffix(strings.TrimPrefix(strings.TrimPrefix(name, "fanctrlplus2_"), "fanctrlplus_"), ".cfg")
 		}
 		var ok bool
@@ -200,7 +201,7 @@ func (b *fcBlock) candidates(r *Result, env Env) []*fcCand {
 		} else {
 			out = append(out, &fcCand{block: b, group: "cpu", from: "cpu_min_temp, cpu_max_temp, pwm, max",
 				curve: r.curveText(b.file+" CPU curve", []point{{lo, floor}, {hi, top}})})
-			if s := kv["cpu_sensor"]; s != "" && !cpuChipRe.MatchString(s) {
+			if s := kv["cpu_sensor"]; s != "" && !cpuChipRe().MatchString(s) {
 				r.warnf("%s: cpu_sensor is not a CPU sensor, the CPU temperature is used", b.file)
 			}
 		}
@@ -252,7 +253,7 @@ func (b *fcBlock) candidates(r *Result, env Env) []*fcCand {
 	if len(pts) > 0 {
 		c := &fcCand{block: b, group: "case", from: curveFrom, inputFrom: strings.TrimPrefix(inputFrom, ", ")}
 		// A block that only has an auxiliary sensor and is named like a CPU fan drives the CPU fans.
-		if drives == nil && len(out) == 0 && cpuHintRe.MatchString(b.name) {
+		if drives == nil && len(out) == 0 && cpuHintRe().MatchString(b.name) {
 			c.group = "cpu"
 		}
 		c.curve = r.curveText(b.file+" "+c.group+" curve", pts)
@@ -325,13 +326,13 @@ func (b *fcBlock) auxParts(r *Result) []string {
 	var parts []string
 	for _, tok := range splitCSV(b.kv["aux_sensor"]) {
 		switch {
-		case auxGPURe.MatchString(tok):
+		case auxGPURe().MatchString(tok):
 			parts = append(parts, "gpu")
-		case auxHBARe.MatchString(tok):
+		case auxHBARe().MatchString(tok):
 			parts = append(parts, "hba")
-		case auxCustom.MatchString(tok):
-			parts = append(parts, "script:"+auxCustom.FindStringSubmatch(tok)[1])
-			r.warnf("%s: the script %s is not copied; put it into the sensors folder of this plugin", b.file, auxCustom.FindStringSubmatch(tok)[1])
+		case auxCustom().MatchString(tok):
+			parts = append(parts, "script:"+auxCustom().FindStringSubmatch(tok)[1])
+			r.warnf("%s: the script %s is not copied; put it into the sensors folder of this plugin", b.file, auxCustom().FindStringSubmatch(tok)[1])
 		default:
 			r.skip(b.file, "aux_sensor", fmt.Sprintf("%q has no input here", clipN(tok, 80)))
 		}
@@ -359,7 +360,7 @@ func (b *fcBlock) skipUnmapped(r *Result, tool string) {
 		case "pwm", "max", "low", "high", "disks", "cpu_enable", "cpu_sensor", "cpu_min_temp", "cpu_max_temp",
 			"disk_group_count", "aux_enable", "aux_sensor", "aux_min_temp", "aux_max_temp":
 		default:
-			if groupKeyRe.MatchString(k) {
+			if groupKeyRe().MatchString(k) {
 				continue
 			}
 			r.skip(b.file, k, "not a "+tool+" setting this plugin knows")

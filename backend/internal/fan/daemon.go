@@ -287,7 +287,7 @@ func runDaemon(chip Fans) (runErr error) {
 	defer func() {
 		if r := recover(); r != nil {
 			logf("fan control crashed: %v", r)
-			endFanControl(chip, bios, pet, conflict.Blocking(detectConflicts(), conflict.Fan), logf)
+			endFanControl(chip, bios, pet, conflict.Blocking(detectFanOwners(), conflict.Fan), logf)
 			runErr = fmt.Errorf("fan control crashed: %v", r)
 		}
 	}()
@@ -322,7 +322,7 @@ func runDaemon(chip Fans) (runErr error) {
 			lastMode = c.Mode
 		}
 
-		found := detectConflicts()
+		found := detectFanOwners()
 		rivals := conflict.Blocking(found, conflict.Fan)
 		pet.Yield = conflict.Present(found, conflict.Watchdog)
 		drives := map[string]Drive{} // what drove each fan this tick, for the history
@@ -613,11 +613,13 @@ func warmInputs(ctx context.Context, in InputSource, c Config, ids []string) {
 	}
 }
 
-// detectConflicts is a variable so that tests can stand in for the system.
-var detectConflicts = func() []conflict.Conflict {
+// Tests substitute the system checks independently of the status page.
+var detectConflicts = func() []conflict.Conflict { return conflict.Default().Detect() }
+var watchdogOwned = func() bool { return conflict.Default().WatchdogOwned() }
+var detectFanOwners = func() []conflict.Conflict {
 	r := conflict.Default()
 	r.Cache = rivalProcs
-	return r.Detect()
+	return r.FanOwners()
 }
 
 // rivalProcs keeps the kernel threads out of the per-tick /proc scan.
@@ -808,7 +810,7 @@ func runWatchdogOnly(chip Fans) error {
 	ticker := time.NewTicker(tick)
 	defer ticker.Stop()
 	for {
-		pet.Yield = conflict.Present(detectConflicts(), conflict.Watchdog)
+		pet.Yield = watchdogOwned()
 		_ = withLock(func() error { petWatchdog(pet, chip, now(), logf); return nil })
 		select {
 		case <-stop:

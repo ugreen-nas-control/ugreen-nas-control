@@ -3,9 +3,11 @@ package ledctl
 import (
 	"context"
 	"fmt"
+	"os"
 	"strings"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/led/chip"
@@ -406,6 +408,54 @@ func TestDaemonStopKeepsManualNetdev(t *testing.T) {
 	if s := r.chip.get("netdev"); s[0] != "breath" || s[2] != "9" {
 		t.Errorf("manual netdev = %v, want the saved breath", s)
 	}
+}
+
+func TestDaemonResumesActivityAfterIdle(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		r := newRig(t, "DXP2800")
+		writeSystem(r)
+		r.config("activity_enabled=\"0\"\nnetdev_status=\"link\"\n")
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+		done := make(chan int, 1)
+		go func() { done <- r.c.daemonRun(ctx) }()
+		advance := func(d time.Duration) {
+			time.Sleep(d)
+			synctest.Wait()
+		}
+
+		synctest.Wait()
+		advance(30 * time.Second)
+		if n := countCalls(r.chip.callList(), "--plain get all"); n != 1 {
+			t.Fatalf("idle controller checks at 30 s = %d, want 1", n)
+		}
+		for _, led := range []string{"disk1", "netdev"} {
+			if countCalls(r.chip.callList(), "set "+led+" blink") != 0 {
+				t.Fatalf("%s blinked while activity was disabled", led)
+			}
+		}
+		r.write("leds.cfg", "activity_enabled=\"1\"\nnetdev_status=\"activity\"\n")
+		advance(5 * time.Second) // settings and baseline
+		r.write("run/identify-disk1", "active\n")
+		r.write("sys/block/sda/stat", "1 0 0 0 2\n")
+		r.write("sys/net/eth0/statistics/tx_bytes", "2\n")
+		advance(r.c.Tick)
+		if r.chip.get("netdev")[0] != "blink" || hasCall(r.chip.callList(), "set disk1 blink 100 100") {
+			t.Fatal("only the network LED should blink during Identify")
+		}
+		if err := os.Remove(r.env.IdentifyPrefix + "disk1"); err != nil {
+			t.Fatal(err)
+		}
+		r.write("sys/block/sda/stat", "1 0 0 0 3\n")
+		advance(r.c.Tick)
+		if r.chip.get("disk1")[0] != "blink" || r.chip.get("netdev")[0] != "on" {
+			t.Fatal("disk and network activity did not update on the next tick")
+		}
+		cancel()
+		if rc := <-done; rc != 0 {
+			t.Fatal(rc)
+		}
+	})
 }
 
 // A bay whose brightness is 0 (night mode "off", or disk1_brightness="0") stays dark when its disk is in standby:
