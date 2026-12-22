@@ -2,6 +2,23 @@
 
 User-visible changes per release, newest first. Written by `bun plugin/tools/changes.ts release` from the files in .changes/; the plugin's change list is generated from this file.
 
+## 6.1.0
+
+- Fans: Log when an IT8613E fan returns to automatic mode during plugin control and show the per-fan counts in status and diagnostics.
+- Fans: a drive in a bay without an array or pool slot (Unassigned Devices) shows its temperature and standby state in the case view and the bay data from `devs.ini`, and `disk_max:dev1` / `disk_avg:dev1` now read it; inputs without names and the automatic input still read the array and cache drives only. Thanks to [alextprice](https://github.com/alextprice) for the request and the workaround.
+- The fan and LED services use less CPU and temporary memory. The LED service wakes less often when no activity lights need updates.
+- DXP6800 Plus: Identify the built-in SATA ports for bay LEDs and the Case view when an add-in card changes ATA numbering. Thanks to [LiboGuo](https://github.com/LiboGuo) for the diagnostic and reproduction.
+- Fans: explain the plugin's safety minimum next to the fan curves and the Allow stopping setting. Thanks to [Raident](https://forums.unraid.net/topic/201044-plugin-ugreen-nas-control-led-fan-and-system-control-for-ugreen-dxdxp-nas/page/2/#comment-1643664) for the report.
+- iDX6011 Pro: Restore the network LED's brightness when a blink starts so traffic can respect the night dim level. Thanks to [Killerkomando](https://github.com/Killerkomando) for the report.
+- iDX6011 Pro: Apply the night schedule to LAN 2 and show one USB 3.2 and two USB 2.0 ports on the rear panel. Thanks to [Killerkomando](https://github.com/Killerkomando) for the report and hardware reference.
+- LAN LED: Use the IPv6 default gateway for link status on networks without an IPv4 default route.
+- Fans: save BIOS settings by physical PWM output on IT8613E models so a remap in the same boot can restore every controlled fan. Thanks to [mash2k3](https://github.com/mash2k3) for reproducing the missed restore and verifying the fix on the DXP480T Plus.
+- The LED service uses less CPU by checking only the LEDs it manages and sending each status update through one helper.
+- LED diagnostics: Show a successful probe when the controller responds over the LPSS bus, as reported by [Morpho-54](https://github.com/Morpho-54) on the DXP2800 SUB2.
+- LEDs: Restart standby breathing together when a drive joins the sleeping bays. The DXP4800 Plus reports from [titandrive](https://github.com/titandrive) and [coen-vs](https://github.com/coen-vs) also record fan, LED and sensor evidence and document the BIOS override for power recovery.
+- DXP480T Plus: use the existing fan probe to enable control after the wiring is confirmed on the device. Thanks to [mash2k3](https://github.com/mash2k3) for confirming the wiring and testing regulation and BIOS handback.
+- DXP2800 SUB2: record working LEDs, fan control, case view and sensors, plus the active watchdog readback. Thanks to [Morpho-54](https://github.com/Morpho-54) for the diagnostic report.
+
 ## 6.0.0
 
 - Fans and LEDs: the background services run Go on one CPU core, which cuts idle overhead.
