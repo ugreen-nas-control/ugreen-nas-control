@@ -49,6 +49,46 @@ func TestDefaultRouteFromProcWithoutGateway(t *testing.T) {
 	}
 }
 
+func TestIPv6OnlyGatewayUsesExistingProbe(t *testing.T) {
+	r := neighRig(t, "")
+	r.write("proc/net/route", procRouteHdr)
+	r.write("sys/net/br0/brif/eth0/x", "")
+	r.c.ipv6Route = func() (string, string) { return "br0", "fe80::1" }
+	if dev := r.c.networkDevice(); dev != "eth0" {
+		t.Fatalf("activity uses %q, want eth0", dev)
+	}
+
+	state := "FAILED"
+	r.neighbours(func(dev, gateway string) ([]string, error) {
+		if dev != "br0" || gateway != "fe80::1" {
+			t.Errorf("neighbour lookup for %s/%s, want br0/fe80::1", dev, gateway)
+		}
+		return []string{state}, nil
+	})
+	fails := 0
+	for i := 1; i <= gatewayFailLimit; i++ {
+		if ok, why := r.c.networkCheck("eth0", &fails); ok != (i < gatewayFailLimit) || fails != i {
+			t.Errorf("probe %d: ok=%v reason=%q misses=%d", i, ok, why, fails)
+		}
+	}
+	state = "STALE"
+	if ok, why := r.c.networkCheck("eth0", &fails); !ok || why != "ok (gateway neighbour STALE)" || fails != 0 {
+		t.Errorf("recovery: ok=%v reason=%q misses=%d", ok, why, fails)
+	}
+	if len(r.run.calls) != 0 {
+		t.Errorf("commands started: %v", r.run.calls)
+	}
+
+	r.write("proc/net/route", procRouteHdr+"eth0\t00000000\t0100000A\t0003\t0\t0\t100\t00000000\t0\t0\t0\n")
+	r.c.ipv6Route = func() (string, string) {
+		t.Fatal("looked up IPv6 despite an IPv4 default route")
+		return "", ""
+	}
+	if dev, gateway := r.c.uplinkRoute(); dev != "eth0" || gateway != "10.0.0.1" {
+		t.Errorf("dual-stack route = %s/%s, want eth0/10.0.0.1", dev, gateway)
+	}
+}
+
 func TestRouteFallsBackToIPWithoutProcFile(t *testing.T) {
 	r := neighRig(t, "default via 10.0.0.1 dev eth0\n")
 	if dev, gw := r.c.uplinkRoute(); dev != "eth0" || gw != "10.0.0.1" || !r.run.called("ip route show default") {

@@ -53,6 +53,9 @@ func (c *Ctl) uplinkRoute() (dev, gateway string) {
 			}
 		}
 	}
+	if dev == "" && c.ipv6Route != nil {
+		return c.ipv6Route()
+	}
 	return dev, gateway
 }
 

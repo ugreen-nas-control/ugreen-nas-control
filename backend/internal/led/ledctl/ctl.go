@@ -139,6 +139,7 @@ type Ctl struct {
 
 	// neighbours lists the kernel neighbour states of an address on an interface; New sets the rtnetlink reader.
 	neighbours func(dev, gateway string) ([]string, error)
+	ipv6Route  func() (dev, gateway string)
 
 	rejected atomic.Bool // the chip tool exited with chip.ExitRejected since the daemon last looked
 
@@ -196,6 +197,7 @@ func New(env Env, chip Chip, run Runner, out, errw io.Writer) *Ctl {
 	}
 	if !env.NoNetlink {
 		c.neighbours = netlinkNeighbours
+		c.ipv6Route = netlinkIPv6Route
 	}
 	c.bays = bayCount(env.Product)
 	c.leds = []string{"power", "netdev"}
