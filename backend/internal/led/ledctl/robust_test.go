@@ -410,6 +410,38 @@ func TestDaemonStopKeepsManualNetdev(t *testing.T) {
 	}
 }
 
+func TestDaemonBundledHelper(t *testing.T) {
+	r := newRig(t, "DXP4800 GT")
+	r.c.Env.ToolFromEnv = false
+	r.c.showLED("disk1", "breath|0 120 255|204")
+	r.c.showLED("disk2", "pulse|255 160 0|204")
+	r.c.showLED("disk3", "off")
+	r.c.showLED("netdev", "steady|0 200 83|32")
+	if !strings.HasSuffix(catState(r.env.PhasePrefix+"disk1"), " 1500 1500") || exists(r.env.PhasePrefix+"disk2") {
+		t.Fatal("only the breathing LED should have a phase before standby pulses start")
+	}
+	applied := []string{"", "breath|0 120 255|204", "identify", "off", ""}
+	for _, net := range []string{"manual", "steady|0 200 83|32"} {
+		state, ok := r.c.ledsRead(applied, net)
+		if !ok || state["disk1"] == "" || state["disk3"] == "" || (state["netdev"] == "") != (net == "manual") {
+			t.Fatalf("managed LED state = %v, ok = %v", state, ok)
+		}
+	}
+	if _, ok := r.c.ledsRead([]string{"", "identify"}, "manual"); !ok {
+		t.Fatal("no managed LEDs should require no read")
+	}
+	want := "apply disk1 0 120 255 204 breath 1500 1500|apply disk2 255 160 0 204|set disk3 off|apply netdev 0 200 83 32 on|" +
+		"--plain --partial get disk1,disk3|--plain --partial get netdev,disk1,disk3"
+	if got := strings.Join(r.chip.callList(), "|"); got != want {
+		t.Fatalf("helper calls = %q, want %q", got, want)
+	}
+	r.chip.setRC(chip.ExitRejected)
+	r.c.showLED("disk4", "breath|0 120 255|204")
+	if !r.c.rejected.Load() || exists(r.env.PhasePrefix+"disk4") {
+		t.Fatal("a rejected group must back off without stamping a phase")
+	}
+}
+
 func TestDaemonResumesActivityAfterIdle(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		r := newRig(t, "DXP2800")

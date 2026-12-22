@@ -6,6 +6,9 @@ First-time enabling with absent or empty settings initializes status mode and a 
 
 ## LED controller
 
+The status daemon checks the LEDs it manages every 30 seconds. It includes bays that should stay dark and skips
+LEDs under Identify and a network LED set to manual. Diagnostics still query all channels with `get all`.
+
 All DX, DXP and iDX models share the same LED controller protocol, after [miskcoo/ugreen_leds_controller](https://github.com/miskcoo/ugreen_leds_controller) (credits: [third-party.md](third-party.md)). Bays map to LEDs by SATA port.
 
 - The LED part is offered when the DMI product name starts with `DX`, `DXP` or `iDX`, and not while the plugin _ugreenleds-driver_ or the kernel module `led_ugreen` holds the controller.

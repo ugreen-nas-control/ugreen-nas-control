@@ -70,7 +70,7 @@ func (m *memChip) Exec(args []string, stdout, _ io.Writer) int {
 			_, _ = fmt.Fprint(stdout, "{\n  \"address\": \"0x26\",\n  \"bus\": \"/dev/i2c-0\",\n  \"chip_id\": \"0xa5b5\"\n}\n")
 		}
 	case "get":
-		names := []string{args[1]}
+		names := strings.Split(args[1], ",")
 		if args[1] == "all" {
 			names = allLEDs
 		}

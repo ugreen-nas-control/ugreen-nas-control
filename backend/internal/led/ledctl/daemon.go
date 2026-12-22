@@ -38,29 +38,62 @@ func (c *Ctl) showLED(led, wanted string) {
 			return
 		}
 		kind, color, brightness := parseWanted(wanted)
-		c.tool(append([]string{"set", led, "color"}, strings.Fields(color)...)...)
-		c.tool("set", led, "brightness", brightness)
+		mode := []string{"set", led, "on"}
 		switch kind {
 		case "breath":
-			c.tool("set", led, "breath", "1500", "1500")
+			mode = []string{"set", led, "breath", "1500", "1500"}
 		case "pulse":
 			// Start standby pulses together after all the bays have been updated.
-		default:
-			c.tool("set", led, "on")
+			mode = nil
+		}
+		rgb := strings.Fields(color)
+		if c.Env.ToolFromEnv {
+			// External tools only implement the individual set commands.
+			c.tool(append([]string{"set", led, "color"}, rgb...)...)
+			c.tool("set", led, "brightness", brightness)
+			if mode != nil {
+				c.tool(mode...)
+			}
+			return
+		}
+		args := make([]string, 0, 9)
+		args = append(args, "apply", led)
+		args = append(args, rgb...)
+		args = append(args, brightness)
+		if mode != nil {
+			args = append(args, mode[2:]...)
+		}
+		if c.tool(args...) == 0 {
+			c.stampPhase(mode)
 		}
 	})
 }
 
-// ledState is what the controller reports per LED ("<mode> <brightness> <R> <G> <B> <on_ms> <off_ms>"),
-// from one `get all`. ok is false when the controller does not answer.
-func (c *Ctl) ledsRead() (state map[string]string, ok bool) {
-	out, rc := c.toolOut(false, "--plain", "get", "all")
+// ledsRead checks only LEDs the daemon will compare. An absent line means that
+// LED needs repair, even when the other LEDs answered.
+func (c *Ctl) ledsRead(applied []string, netWanted string) (state map[string]string, ok bool) {
+	names := make([]string, 0, len(applied))
+	if netWanted != "" && netWanted != "manual" {
+		names = append(names, "netdev")
+	}
+	for bay := 1; bay < len(applied); bay++ {
+		if applied[bay] != "" && applied[bay] != "identify" {
+			names = append(names, "disk"+strconv.Itoa(bay))
+		}
+	}
+	if len(names) == 0 {
+		return nil, true
+	}
+	args := []string{"--plain", "get", "all"}
+	if !c.Env.ToolFromEnv {
+		args = []string{"--plain", "--partial", "get", strings.Join(names, ",")}
+	}
+	out, rc := c.toolOut(false, args...)
 	if rc != 0 {
 		return nil, false
 	}
-	state = map[string]string{}
-	lines, _ := splitTerminated(strings.TrimRight(out, "\n") + "\n")
-	for _, line := range lines {
+	state = make(map[string]string, len(names))
+	for line := range strings.SplitSeq(strings.TrimRight(out, "\n"), "\n") {
 		f := splitRead(line, 2)
 		if f[0] != "" {
 			state[f[0]] = f[1]
@@ -325,7 +358,7 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 			// everything would restart the breathing of every standby bay each time.
 			// A manual network LED is written once and then left alone (its effect may run).
 			if tick%150 == 0 && tick > 0 {
-				if state, ok := c.ledsRead(); ok {
+				if state, ok := c.ledsRead(applied, netWanted); ok {
 					for bay := 1; bay <= bays; bay++ {
 						if applied[bay] != "" && applied[bay] != "identify" &&
 							!ledMatches(state, "disk"+strconv.Itoa(bay), applied[bay], blinking[bay]) {
