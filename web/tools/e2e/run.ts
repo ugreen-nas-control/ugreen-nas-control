@@ -11,7 +11,7 @@
 // golden.json from this run (from the old front end when --old is given). --jobs: parallel tabs, default one per CPU core, at most 8.
 // Exit code 1 on any regression.
 //
-// Browser: Bun.WebView; macOS uses WebKit, Linux Chromium (BUN_CHROME_PATH from the flake devShell; else chromium on PATH or nixpkgs#chromium).
+// Browser: Chromium via Bun.WebView on both platforms. BUN_CHROME_PATH can select the binary.
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -69,9 +69,8 @@ async function chromePath(): Promise<string> {
 }
 
 async function browser(): Promise<() => Bun.WebView> {
-    const chrome = process.platform !== 'darwin' || process.env.E2E_BACKEND === 'chrome';
-    if (!chrome) return () => new Bun.WebView(VIEWPORT);
     const path = await chromePath();
+    if (!(await Bun.file(path).exists())) throw new Error(`Chrome not found at ${path}. Set BUN_CHROME_PATH to its executable.`);
     const argv = ['--no-sandbox', '--disable-dev-shm-usage', '--hide-scrollbars', '--disable-gpu'];
     return () => new Bun.WebView({ ...VIEWPORT, backend: { type: 'chrome', path, argv, stderr: 'inherit' } });
 }
@@ -368,10 +367,12 @@ for (const scenario of SCENARIOS) {
     }
 }
 
-if (update) {
+const recording = results.filter(r => r.job.variant === (oldRef ? 'old' : 'new'));
+const recordable = recording.length > 0 && recording.every(r => !r.crash && errorsOf(r).length === 0);
+if (update && recordable) {
     const next: Golden = onlyScenarios || modelIds.join() !== DEFAULT_MODELS.join() ? golden : {};
-    for (const r of results.filter(x => x.job.variant === (oldRef ? 'old' : 'new'))) {
-        (next[r.job.ctx.id] ??= {})[r.job.scenario] = Object.fromEntries(r.steps.filter(s => s.name !== 'CRASH').map(s => [s.name, goldenStep(s)]));
+    for (const r of recording) {
+        (next[r.job.ctx.id] ??= {})[r.job.scenario] = Object.fromEntries(r.steps.map(s => [s.name, goldenStep(s)]));
     }
     const ordered = (o: object): object => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)));
     for (const k of Object.keys(next)) next[k] = ordered(next[k] ?? {}) as Golden[string];
@@ -403,7 +404,7 @@ const cell = (p?: Pair) => {
         : `req ${p.requestsEqual ? 'ok' : 'DIFF'}  err ${p.errors.new}${bad}`;
 };
 console.log(
-    `\nbackend ${process.platform === 'darwin' && process.env.E2E_BACKEND !== 'chrome' ? 'webkit' : 'chrome'}, ${oldRef ? `new vs ${oldRef}` : 'new vs golden.json'}   [${oldRef ? 'req old=new, err old/new, dom diff lines' : 'req vs golden, err new'}]`
+    `\nbackend chrome, ${oldRef ? `new vs ${oldRef}` : 'new vs golden.json'}   [${oldRef ? 'req old=new, err old/new, dom diff lines' : 'req vs golden, err new'}]`
 );
 const colw = Math.max(...pairs.map(p => cell(p).length), 20) + 2;
 console.log('scenario'.padEnd(16) + ctxs.map(c => c.id.padEnd(colw)).join(''));
@@ -416,6 +417,10 @@ const findings = pairs.flatMap(p => p.findings);
 const steps = results.filter(r => r.job.variant === 'new').reduce((a, r) => a + r.steps.length, 0);
 if (verbose) for (const p of pairs) for (const i of p.info) console.log(`info  ${i}`);
 console.log(`\n${pairs.length} scenario runs, ${steps} steps, ${((Date.now() - started) / 1000).toFixed(1)} s; details in ${out}`);
+if (update && !recordable) {
+    console.error('golden.json was not updated. Recording requires at least one scenario and no browser errors or crashes.');
+    process.exitCode = 1;
+}
 if (findings.length) {
     console.log(`\n${findings.length} regression${findings.length === 1 ? '' : 's'}:`);
     const groups = new Map<string, string[]>();
@@ -428,5 +433,5 @@ if (findings.length) {
     if (groups.size > 40) console.log(`  ... ${groups.size - 40} more kinds (see ${out})`);
     process.exit(1);
 }
-console.log('no regressions');
-process.exit(0);
+if (!process.exitCode) console.log('no regressions');
+process.exit();

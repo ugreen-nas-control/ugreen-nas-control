@@ -151,7 +151,7 @@
       "de nav case": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "cf5185ba9180"
+        "text": "4e030960c7db"
       },
       "de nav sensors": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
@@ -166,7 +166,7 @@
       "de nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "9f0ac6bce959"
+        "text": "48d7ce0a1036"
       },
       "de nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -191,7 +191,7 @@
       "de nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "72fb9678b47f"
+        "text": "7225608939f4"
       },
       "de nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -201,7 +201,7 @@
       "de nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "a4fec6a73152"
+        "text": "3a6edaafdffe"
       },
       "language es": {
         "requests": [
@@ -225,7 +225,7 @@
       "es nav case": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "0155062a6ed3"
+        "text": "660c55c85f54"
       },
       "es nav sensors": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
@@ -240,7 +240,7 @@
       "es nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "cdd026ddb80e"
+        "text": "eef67bbd24e3"
       },
       "es nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -265,7 +265,7 @@
       "es nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "2ae2ee55be4a"
+        "text": "f8635adfc5dc"
       },
       "es nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -275,7 +275,7 @@
       "es nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "43e5909d1831"
+        "text": "d413d8319484"
       },
       "language fr": {
         "requests": [
@@ -299,7 +299,7 @@
       "fr nav case": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "19e3256e0ac7"
+        "text": "add81126099b"
       },
       "fr nav sensors": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
@@ -314,7 +314,7 @@
       "fr nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "7f28f284e399"
+        "text": "702f823afc05"
       },
       "fr nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -339,7 +339,7 @@
       "fr nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "2426ec135490"
+        "text": "3d87954bd56c"
       },
       "fr nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -349,7 +349,7 @@
       "fr nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "04ddbeb0630b"
+        "text": "fd115ef5dcd7"
       },
       "language it": {
         "requests": [
@@ -373,7 +373,7 @@
       "it nav case": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "cfb765d228b5"
+        "text": "b16ef28e6231"
       },
       "it nav sensors": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
@@ -388,7 +388,7 @@
       "it nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "7fcd1d7cbd7f"
+        "text": "b96994ebb45d"
       },
       "it nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -413,7 +413,7 @@
       "it nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "27d51c694735"
+        "text": "695a612100e6"
       },
       "it nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -423,7 +423,7 @@
       "it nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "7018fd6001c0"
+        "text": "1d4cf854706b"
       },
       "language nl": {
         "requests": [
@@ -447,7 +447,7 @@
       "nl nav case": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "65420e522bea"
+        "text": "e66994d0f3b3"
       },
       "nl nav sensors": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
@@ -462,7 +462,7 @@
       "nl nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "cf7c03b779ed"
+        "text": "ff4c6a22cd96"
       },
       "nl nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -487,7 +487,7 @@
       "nl nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "1c425de1e47a"
+        "text": "ee7b5e1afdb0"
       },
       "nl nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -497,7 +497,7 @@
       "nl nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "75f47c857b9b"
+        "text": "85fd463ae4d2"
       },
       "language zh": {
         "requests": [
@@ -521,7 +521,7 @@
       "zh nav case": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "6c7b9183b558"
+        "text": "32c28dbdd4e9"
       },
       "zh nav sensors": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
@@ -536,7 +536,7 @@
       "zh nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "cc8ae1732f17"
+        "text": "14a12ea2b71f"
       },
       "zh nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -561,7 +561,7 @@
       "zh nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "278b2f0c345f"
+        "text": "6501eda98c70"
       },
       "zh nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -571,7 +571,7 @@
       "zh nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "e6b3b5b85dac"
+        "text": "ad7f4c2ff28e"
       },
       "language auto": {
         "requests": [
@@ -611,7 +611,7 @@
       "en nav case": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "77d3937730de"
+        "text": "f14c2478c915"
       },
       "en nav sensors": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
@@ -626,7 +626,7 @@
       "en nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "fac3cdad9901"
+        "text": "1a1835f5ebd9"
       },
       "en nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -651,7 +651,7 @@
       "en nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "01603a2f2faf"
+        "text": "a1dee9cbbc65"
       },
       "en nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -661,7 +661,7 @@
       "en nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "d141a0c20bf5"
+        "text": "7754ff53d02d"
       }
     },
     "led-drives": {
@@ -678,37 +678,6 @@
         "events": [],
         "text": "8bc4abdc488b"
       },
-      "sync on": {
-        "requests": [
-          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"1\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"0\"}",
-          "led GET {\"action\":\"all\"}",
-          "led GET {\"action\":\"bays\"}",
-          "led GET {\"action\":\"status\"}"
-        ],
-        "events": ["toast: Status display saved [success]"],
-        "text": "8bc4abdc488b"
-      },
-      "smart off": {
-        "requests": [
-          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"0\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"1\"}",
-          "led GET {\"action\":\"all\"}",
-          "led GET {\"action\":\"bays\"}",
-          "led GET {\"action\":\"status\"}"
-        ],
-        "events": ["toast: Status display saved [success]"],
-        "text": "8bc4abdc488b"
-      },
-      "error colour typed": {
-        "requests": [
-          "led POST {\"action\":\"error_color\",\"b\":\"0\",\"g\":\"136\",\"r\":\"255\"}",
-          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"1\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"1\"}",
-          "led GET {\"action\":\"all\"}",
-          "led GET {\"action\":\"bays\"}",
-          "led GET {\"action\":\"status\"}"
-        ],
-        "events": ["toast: Error colour saved [success]", "toast: Status display saved [success]"],
-        "text": "8bc4abdc488b"
-      },
       "sync colour picker": {
         "requests": [
           "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"86\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"52\",\"r\":\"18\",\"smart_b\":\"255\",\"smart_enabled\":\"1\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"1\"}",
@@ -717,6 +686,37 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Status display saved [success]"],
+        "text": "8bc4abdc488b"
+      },
+      "sync off": {
+        "requests": [
+          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"1\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"0\"}",
+          "led GET {\"action\":\"all\"}",
+          "led GET {\"action\":\"bays\"}",
+          "led GET {\"action\":\"status\"}"
+        ],
+        "events": ["toast: Status display saved [success]"],
+        "text": "11e72f723c11"
+      },
+      "smart off": {
+        "requests": [
+          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"0\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"0\"}",
+          "led GET {\"action\":\"all\"}",
+          "led GET {\"action\":\"bays\"}",
+          "led GET {\"action\":\"status\"}"
+        ],
+        "events": ["toast: Status display saved [success]"],
+        "text": "6cbb6d2f07de"
+      },
+      "error colour typed": {
+        "requests": [
+          "led POST {\"action\":\"error_color\",\"b\":\"0\",\"g\":\"136\",\"r\":\"255\"}",
+          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"0\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"0\"}",
+          "led GET {\"action\":\"all\"}",
+          "led GET {\"action\":\"bays\"}",
+          "led GET {\"action\":\"status\"}"
+        ],
+        "events": ["toast: Error colour saved [success]", "toast: Status display saved [success]"],
         "text": "8bc4abdc488b"
       },
       "disk colour mode": {
@@ -757,7 +757,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Status display saved [success]"],
-        "text": "8bc4abdc488b"
+        "text": "441a88f032da"
       },
       "identify first bay": {
         "requests": [
@@ -769,26 +769,26 @@
         "events": ["toast: Bay 1 blinks for 30 seconds [success]"],
         "text": "8bc4abdc488b"
       },
-      "link speed colours on": {
+      "2.5G colour typed": {
         "requests": [
-          "led POST {\"action\":\"netdev_speed\",\"speed_10\":\"255 59 48\",\"speed_100\":\"255 255 255\",\"speed_1000\":\"255 255 255\",\"speed_10000\":\"255 255 255\",\"speed_2500\":\"255 255 255\",\"speed_5000\":\"0 200 200\",\"speed_enabled\":\"0\"}",
+          "led POST {\"action\":\"netdev_speed\",\"speed_10\":\"255 59 48\",\"speed_100\":\"255 255 255\",\"speed_1000\":\"255 255 255\",\"speed_10000\":\"255 255 255\",\"speed_2500\":\"0 170 85\",\"speed_5000\":\"0 200 200\",\"speed_enabled\":\"1\"}",
           "led GET {\"action\":\"all\"}",
           "led GET {\"action\":\"bays\"}",
           "led GET {\"action\":\"status\"}",
           "nas GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Network LED saved [success]"],
-        "text": "fac3cdad9901"
+        "text": "1a1835f5ebd9"
       },
-      "2.5G colour typed": {
+      "link speed colours off": {
         "requests": [
-          "led POST {\"action\":\"netdev_speed\",\"speed_10\":\"255 59 48\",\"speed_100\":\"255 255 255\",\"speed_1000\":\"255 255 255\",\"speed_10000\":\"255 255 255\",\"speed_2500\":\"0 170 85\",\"speed_5000\":\"0 200 200\",\"speed_enabled\":\"1\"}",
+          "led POST {\"action\":\"netdev_speed\",\"speed_10\":\"255 59 48\",\"speed_100\":\"255 255 255\",\"speed_1000\":\"255 255 255\",\"speed_10000\":\"255 255 255\",\"speed_2500\":\"255 255 255\",\"speed_5000\":\"0 200 200\",\"speed_enabled\":\"0\"}",
           "led GET {\"action\":\"all\"}",
           "led GET {\"action\":\"bays\"}",
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Network LED saved [success]"],
-        "text": "fac3cdad9901"
+        "text": "9516999cb000"
       },
       "netdev status link": {
         "requests": [
@@ -798,7 +798,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Network LED saved [success]"],
-        "text": "fac3cdad9901"
+        "text": "9516999cb000"
       }
     },
     "led-night": {
@@ -905,7 +905,7 @@
           "nas GET {\"action\":\"status\"}"
         ],
         "events": [],
-        "text": "fac3cdad9901"
+        "text": "1a1835f5ebd9"
       },
       "power colour typed #00FF00": {
         "requests": [
@@ -915,7 +915,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Colour applied [success]"],
-        "text": "fac3cdad9901"
+        "text": "1a1835f5ebd9"
       },
       "power brightness click 25 %": {
         "requests": [
@@ -925,7 +925,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Brightness: 22 % [success]"],
-        "text": "fac3cdad9901"
+        "text": "ccbcfd40679b"
       },
       "netdev colour picker #ff0000": {
         "requests": [
@@ -935,7 +935,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Colour applied [success]"],
-        "text": "fac3cdad9901"
+        "text": "ccbcfd40679b"
       },
       "netdev reset colour": {
         "requests": [
@@ -945,7 +945,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Colour applied [success]"],
-        "text": "fac3cdad9901"
+        "text": "1a1835f5ebd9"
       },
       "all drives colour picker #0000ff": {
         "requests": [
@@ -955,7 +955,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Colour applied [success]"],
-        "text": "fac3cdad9901"
+        "text": "1a1835f5ebd9"
       },
       "all drives brightness 60": {
         "requests": [
@@ -965,12 +965,12 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Brightness: 60 % [success]"],
-        "text": "fac3cdad9901"
+        "text": "1a1835f5ebd9"
       },
       "system effect target power": {
         "requests": [],
         "events": [],
-        "text": "fac3cdad9901"
+        "text": "1a1835f5ebd9"
       },
       "system effect: blink tile": {
         "requests": [
@@ -980,7 +980,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Effect: Blink [success]"],
-        "text": "fac3cdad9901"
+        "text": "1a1835f5ebd9"
       },
       "system effect: rainbow tile": {
         "requests": [
@@ -990,7 +990,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Effect: Rainbow [success]"],
-        "text": "fac3cdad9901"
+        "text": "1a1835f5ebd9"
       },
       "system effect: static tile": {
         "requests": [
@@ -1000,7 +1000,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Effect: Static [success]"],
-        "text": "fac3cdad9901"
+        "text": "1a1835f5ebd9"
       },
       "mode manual": {
         "requests": [
@@ -1010,7 +1010,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Manual mode on [success]"],
-        "text": "fac3cdad9901"
+        "text": "1a1835f5ebd9"
       },
       "bay 1 effect select: blink": {
         "requests": [
@@ -1020,7 +1020,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Effect: Blink [success]"],
-        "text": "fac3cdad9901"
+        "text": "1a1835f5ebd9"
       },
       "mode status": {
         "requests": [
@@ -1030,12 +1030,12 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Status mode on [success]"],
-        "text": "fac3cdad9901"
+        "text": "1a1835f5ebd9"
       },
       "test": {
         "requests": ["led POST {\"action\":\"blink\",\"led\":\"power,netdev,disk1,disk2,disk3,disk4\",\"off\":\"150\",\"on\":\"150\"}"],
         "events": [],
-        "text": "fac3cdad9901"
+        "text": "1a1835f5ebd9"
       },
       "reset to defaults": {
         "requests": [
@@ -1049,7 +1049,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["confirm: Reset all LEDs to the default colours, 80 % brightness and “Static”?", "toast: Defaults restored [success]"],
-        "text": "fac3cdad9901"
+        "text": "1a1835f5ebd9"
       }
     },
     "led-switch": {
@@ -1106,16 +1106,6 @@
         "events": [],
         "text": "24ae9d974318"
       },
-      "alerts on": {
-        "requests": [
-          "led POST {\"action\":\"alerts\",\"b\":\"255\",\"enabled\":\"0\",\"g\":\"255\",\"level\":\"warning\",\"r\":\"255\"}",
-          "led GET {\"action\":\"all\"}",
-          "led GET {\"action\":\"bays\"}",
-          "led GET {\"action\":\"status\"}"
-        ],
-        "events": ["toast: Alerts saved [success]"],
-        "text": "24ae9d974318"
-      },
       "alert level": {
         "requests": [
           "led POST {\"action\":\"alerts\",\"b\":\"255\",\"enabled\":\"1\",\"g\":\"255\",\"level\":\"alert\",\"r\":\"255\"}",
@@ -1136,15 +1126,15 @@
         "events": ["toast: Alerts saved [success]"],
         "text": "24ae9d974318"
       },
-      "shutdown on": {
+      "alerts off": {
         "requests": [
-          "led POST {\"action\":\"shutdown\",\"b\":\"255\",\"effect\":\"blink\",\"enabled\":\"0\",\"g\":\"255\",\"r\":\"255\"}",
+          "led POST {\"action\":\"alerts\",\"b\":\"255\",\"enabled\":\"0\",\"g\":\"255\",\"level\":\"warning\",\"r\":\"255\"}",
           "led GET {\"action\":\"all\"}",
           "led GET {\"action\":\"bays\"}",
           "led GET {\"action\":\"status\"}"
         ],
-        "events": ["toast: Shutdown signal saved [success]"],
-        "text": "24ae9d974318"
+        "events": ["toast: Alerts saved [success]"],
+        "text": "1c25175196f7"
       },
       "shutdown colour picker": {
         "requests": [
@@ -1154,7 +1144,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Shutdown signal saved [success]"],
-        "text": "24ae9d974318"
+        "text": "1c25175196f7"
       },
       "shutdown effect": {
         "requests": [
@@ -1164,7 +1154,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Shutdown signal saved [success]"],
-        "text": "24ae9d974318"
+        "text": "1c25175196f7"
       },
       "shutdown test": {
         "requests": [
@@ -1176,6 +1166,16 @@
         ],
         "events": ["toast: Shutdown signal saved [success]", "toast: The power LED shows the signal for 6 seconds [success]"],
         "text": "24ae9d974318"
+      },
+      "shutdown off": {
+        "requests": [
+          "led POST {\"action\":\"shutdown\",\"b\":\"255\",\"effect\":\"blink\",\"enabled\":\"0\",\"g\":\"255\",\"r\":\"255\"}",
+          "led GET {\"action\":\"all\"}",
+          "led GET {\"action\":\"bays\"}",
+          "led GET {\"action\":\"status\"}"
+        ],
+        "events": ["toast: Shutdown signal saved [success]"],
+        "text": "aea658edbcb8"
       }
     },
     "mqtt": {
@@ -1244,7 +1244,7 @@
       "nav case": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "77d3937730de"
+        "text": "f14c2478c915"
       },
       "nav sensors": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
@@ -1259,7 +1259,7 @@
       "nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "fac3cdad9901"
+        "text": "1a1835f5ebd9"
       },
       "nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -1284,7 +1284,7 @@
       "nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "01603a2f2faf"
+        "text": "a1dee9cbbc65"
       },
       "nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -1294,12 +1294,12 @@
       "nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "d141a0c20bf5"
+        "text": "7754ff53d02d"
       },
       "overview link": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "77d3937730de"
+        "text": "f14c2478c915"
       },
       "case -> fan settings link": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
@@ -1309,7 +1309,7 @@
       "about: your device card": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "d141a0c20bf5"
+        "text": "7754ff53d02d"
       },
       "about: confirm my device": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -1451,7 +1451,7 @@
       "f nav case": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "1eca2d484b53"
+        "text": "321cf2689272"
       },
       "f nav sensors": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
@@ -1466,7 +1466,7 @@
       "f nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "888a2639adf8"
+        "text": "898a43120ad9"
       },
       "f nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -1486,7 +1486,7 @@
       "f nav panel": {
         "requests": ["nas GET {\"action\":\"panel_buttons\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "5469ddae4372"
+        "text": "430bacc92318"
       },
       "f nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
@@ -1501,7 +1501,7 @@
       "f nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "50c99beddcdb"
+        "text": "7754ff53d02d"
       },
       "both units on": {
         "requests": [
@@ -1525,7 +1525,7 @@
       "f and c nav case": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "96d533dc1aa9"
+        "text": "2860b2fe3f1c"
       },
       "f and c nav sensors": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
@@ -1540,7 +1540,7 @@
       "f and c nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "888a2639adf8"
+        "text": "898a43120ad9"
       },
       "f and c nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -1560,7 +1560,7 @@
       "f and c nav panel": {
         "requests": ["nas GET {\"action\":\"panel_buttons\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "5469ddae4372"
+        "text": "430bacc92318"
       },
       "f and c nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
@@ -1575,7 +1575,7 @@
       "f and c nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "50c99beddcdb"
+        "text": "7754ff53d02d"
       },
       "unit c": {
         "requests": [
@@ -2226,7 +2226,7 @@
       "de nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "0c20b58f9f37"
+        "text": "d8bd83850c5f"
       },
       "de nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -2251,7 +2251,7 @@
       "de nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "f4e497db07d4"
+        "text": "0a46f4fa684c"
       },
       "de nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -2261,7 +2261,7 @@
       "de nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "d92b75fcf2ff"
+        "text": "30b381b80144"
       },
       "language es": {
         "requests": [
@@ -2311,7 +2311,7 @@
       "es nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "8e14951a9ffe"
+        "text": "edf7e5554232"
       },
       "es nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -2336,7 +2336,7 @@
       "es nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "f1005fc47531"
+        "text": "c71bb96453bc"
       },
       "es nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -2346,7 +2346,7 @@
       "es nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "e21257b46c5d"
+        "text": "7dcf538914be"
       },
       "language fr": {
         "requests": [
@@ -2396,7 +2396,7 @@
       "fr nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "bd9c3abe1954"
+        "text": "11fbe64c16da"
       },
       "fr nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -2421,7 +2421,7 @@
       "fr nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "7bcec09fbfdf"
+        "text": "421d80cefce6"
       },
       "fr nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -2431,7 +2431,7 @@
       "fr nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "e6de32d6258f"
+        "text": "c7e4328525ea"
       },
       "language it": {
         "requests": [
@@ -2481,7 +2481,7 @@
       "it nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "1c0c1a633dc5"
+        "text": "1d12dd89a937"
       },
       "it nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -2506,7 +2506,7 @@
       "it nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "404d683861d8"
+        "text": "d428c2e16179"
       },
       "it nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -2516,7 +2516,7 @@
       "it nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "85fa043ebaa7"
+        "text": "cace0a75fdfa"
       },
       "language nl": {
         "requests": [
@@ -2566,7 +2566,7 @@
       "nl nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "8b71b270b28d"
+        "text": "e2bfccb1af70"
       },
       "nl nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -2591,7 +2591,7 @@
       "nl nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "c09039b949c4"
+        "text": "742398f0fd07"
       },
       "nl nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -2601,7 +2601,7 @@
       "nl nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "ad92c58a69db"
+        "text": "add938c103fd"
       },
       "language zh": {
         "requests": [
@@ -2651,7 +2651,7 @@
       "zh nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "06cb9ae39bbb"
+        "text": "740aa157b315"
       },
       "zh nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -2676,7 +2676,7 @@
       "zh nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "bd88cb66af82"
+        "text": "7d3143afc97d"
       },
       "zh nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -2686,7 +2686,7 @@
       "zh nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "a63ad9bbf0e7"
+        "text": "f0dd2629f64c"
       },
       "language auto": {
         "requests": [
@@ -2753,7 +2753,7 @@
       "en nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "32c6a5d2cf83"
+        "text": "5fdb7e2a957a"
       },
       "en nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -2778,7 +2778,7 @@
       "en nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "61854e9b1df4"
+        "text": "9b95e4646186"
       },
       "en nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -2788,7 +2788,7 @@
       "en nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "ebf8701ad793"
+        "text": "90045b21c6ac"
       }
     },
     "led-drives": {
@@ -2806,37 +2806,6 @@
         "events": [],
         "text": "3ddae36b6601"
       },
-      "sync on": {
-        "requests": [
-          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"1\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"0\"}",
-          "led GET {\"action\":\"all\"}",
-          "led GET {\"action\":\"bays\"}",
-          "led GET {\"action\":\"status\"}"
-        ],
-        "events": ["toast: Status display saved [success]"],
-        "text": "3ddae36b6601"
-      },
-      "smart off": {
-        "requests": [
-          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"0\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"1\"}",
-          "led GET {\"action\":\"all\"}",
-          "led GET {\"action\":\"bays\"}",
-          "led GET {\"action\":\"status\"}"
-        ],
-        "events": ["toast: Status display saved [success]"],
-        "text": "3ddae36b6601"
-      },
-      "error colour typed": {
-        "requests": [
-          "led POST {\"action\":\"error_color\",\"b\":\"0\",\"g\":\"136\",\"r\":\"255\"}",
-          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"1\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"1\"}",
-          "led GET {\"action\":\"all\"}",
-          "led GET {\"action\":\"bays\"}",
-          "led GET {\"action\":\"status\"}"
-        ],
-        "events": ["toast: Error colour saved [success]", "toast: Status display saved [success]"],
-        "text": "3ddae36b6601"
-      },
       "sync colour picker": {
         "requests": [
           "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"86\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"52\",\"r\":\"18\",\"smart_b\":\"255\",\"smart_enabled\":\"1\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"1\"}",
@@ -2845,6 +2814,37 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Status display saved [success]"],
+        "text": "3ddae36b6601"
+      },
+      "sync off": {
+        "requests": [
+          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"1\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"0\"}",
+          "led GET {\"action\":\"all\"}",
+          "led GET {\"action\":\"bays\"}",
+          "led GET {\"action\":\"status\"}"
+        ],
+        "events": ["toast: Status display saved [success]"],
+        "text": "c4df18a2e0c2"
+      },
+      "smart off": {
+        "requests": [
+          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"0\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"0\"}",
+          "led GET {\"action\":\"all\"}",
+          "led GET {\"action\":\"bays\"}",
+          "led GET {\"action\":\"status\"}"
+        ],
+        "events": ["toast: Status display saved [success]"],
+        "text": "54dab9553884"
+      },
+      "error colour typed": {
+        "requests": [
+          "led POST {\"action\":\"error_color\",\"b\":\"0\",\"g\":\"136\",\"r\":\"255\"}",
+          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"0\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"0\"}",
+          "led GET {\"action\":\"all\"}",
+          "led GET {\"action\":\"bays\"}",
+          "led GET {\"action\":\"status\"}"
+        ],
+        "events": ["toast: Error colour saved [success]", "toast: Status display saved [success]"],
         "text": "3ddae36b6601"
       },
       "disk colour mode": {
@@ -2885,7 +2885,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Status display saved [success]"],
-        "text": "3ddae36b6601"
+        "text": "a3b3319c6836"
       },
       "identify first bay": {
         "requests": [
@@ -2897,26 +2897,26 @@
         "events": ["toast: Bay 1 blinks for 30 seconds [success]"],
         "text": "3ddae36b6601"
       },
-      "link speed colours on": {
+      "2.5G colour typed": {
         "requests": [
-          "led POST {\"action\":\"netdev_speed\",\"speed_10\":\"255 59 48\",\"speed_100\":\"255 255 255\",\"speed_1000\":\"255 255 255\",\"speed_10000\":\"255 255 255\",\"speed_2500\":\"255 255 255\",\"speed_5000\":\"0 200 200\",\"speed_enabled\":\"0\"}",
+          "led POST {\"action\":\"netdev_speed\",\"speed_10\":\"255 59 48\",\"speed_100\":\"255 255 255\",\"speed_1000\":\"255 255 255\",\"speed_10000\":\"255 255 255\",\"speed_2500\":\"0 170 85\",\"speed_5000\":\"0 200 200\",\"speed_enabled\":\"1\"}",
           "led GET {\"action\":\"all\"}",
           "led GET {\"action\":\"bays\"}",
           "led GET {\"action\":\"status\"}",
           "nas GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Network LED saved [success]"],
-        "text": "32c6a5d2cf83"
+        "text": "5fdb7e2a957a"
       },
-      "2.5G colour typed": {
+      "link speed colours off": {
         "requests": [
-          "led POST {\"action\":\"netdev_speed\",\"speed_10\":\"255 59 48\",\"speed_100\":\"255 255 255\",\"speed_1000\":\"255 255 255\",\"speed_10000\":\"255 255 255\",\"speed_2500\":\"0 170 85\",\"speed_5000\":\"0 200 200\",\"speed_enabled\":\"1\"}",
+          "led POST {\"action\":\"netdev_speed\",\"speed_10\":\"255 59 48\",\"speed_100\":\"255 255 255\",\"speed_1000\":\"255 255 255\",\"speed_10000\":\"255 255 255\",\"speed_2500\":\"255 255 255\",\"speed_5000\":\"0 200 200\",\"speed_enabled\":\"0\"}",
           "led GET {\"action\":\"all\"}",
           "led GET {\"action\":\"bays\"}",
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Network LED saved [success]"],
-        "text": "32c6a5d2cf83"
+        "text": "058ce462378a"
       },
       "netdev status link": {
         "requests": [
@@ -2926,7 +2926,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Network LED saved [success]"],
-        "text": "32c6a5d2cf83"
+        "text": "058ce462378a"
       }
     },
     "led-night": {
@@ -3035,7 +3035,7 @@
           "nas GET {\"action\":\"status\"}"
         ],
         "events": [],
-        "text": "32c6a5d2cf83"
+        "text": "5fdb7e2a957a"
       },
       "power colour typed #00FF00": {
         "requests": [
@@ -3045,7 +3045,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Colour applied [success]"],
-        "text": "32c6a5d2cf83"
+        "text": "5fdb7e2a957a"
       },
       "power brightness click 25 %": {
         "requests": [
@@ -3055,7 +3055,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Brightness: 22 % [success]"],
-        "text": "32c6a5d2cf83"
+        "text": "f2d0f115d983"
       },
       "netdev colour picker #ff0000": {
         "requests": [
@@ -3065,7 +3065,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Colour applied [success]"],
-        "text": "32c6a5d2cf83"
+        "text": "f2d0f115d983"
       },
       "netdev reset colour": {
         "requests": [
@@ -3075,7 +3075,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Colour applied [success]"],
-        "text": "32c6a5d2cf83"
+        "text": "5fdb7e2a957a"
       },
       "all drives colour picker #0000ff": {
         "requests": [
@@ -3085,7 +3085,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Colour applied [success]"],
-        "text": "32c6a5d2cf83"
+        "text": "5fdb7e2a957a"
       },
       "all drives brightness 60": {
         "requests": [
@@ -3095,12 +3095,12 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Brightness: 60 % [success]"],
-        "text": "32c6a5d2cf83"
+        "text": "5fdb7e2a957a"
       },
       "system effect target power": {
         "requests": [],
         "events": [],
-        "text": "32c6a5d2cf83"
+        "text": "5fdb7e2a957a"
       },
       "system effect: blink tile": {
         "requests": [
@@ -3110,7 +3110,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Effect: Blink [success]"],
-        "text": "32c6a5d2cf83"
+        "text": "5fdb7e2a957a"
       },
       "system effect: rainbow tile": {
         "requests": [
@@ -3120,7 +3120,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Effect: Rainbow [success]"],
-        "text": "32c6a5d2cf83"
+        "text": "5fdb7e2a957a"
       },
       "system effect: static tile": {
         "requests": [
@@ -3130,7 +3130,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Effect: Static [success]"],
-        "text": "32c6a5d2cf83"
+        "text": "5fdb7e2a957a"
       },
       "mode manual": {
         "requests": [
@@ -3140,7 +3140,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Manual mode on [success]"],
-        "text": "32c6a5d2cf83"
+        "text": "5fdb7e2a957a"
       },
       "bay 1 effect select: blink": {
         "requests": [
@@ -3150,7 +3150,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Effect: Blink [success]"],
-        "text": "32c6a5d2cf83"
+        "text": "5fdb7e2a957a"
       },
       "mode status": {
         "requests": [
@@ -3160,12 +3160,12 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Status mode on [success]"],
-        "text": "32c6a5d2cf83"
+        "text": "5fdb7e2a957a"
       },
       "test": {
         "requests": ["led POST {\"action\":\"blink\",\"led\":\"power,netdev,disk1,disk2,disk3,disk4\",\"off\":\"150\",\"on\":\"150\"}"],
         "events": [],
-        "text": "32c6a5d2cf83"
+        "text": "5fdb7e2a957a"
       },
       "reset to defaults": {
         "requests": [
@@ -3179,7 +3179,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["confirm: Reset all LEDs to the default colours, 80 % brightness and “Static”?", "toast: Defaults restored [success]"],
-        "text": "32c6a5d2cf83"
+        "text": "5fdb7e2a957a"
       }
     },
     "led-switch": {
@@ -3239,16 +3239,6 @@
         "events": [],
         "text": "b09699d3cbf0"
       },
-      "alerts on": {
-        "requests": [
-          "led POST {\"action\":\"alerts\",\"b\":\"255\",\"enabled\":\"0\",\"g\":\"255\",\"level\":\"warning\",\"r\":\"255\"}",
-          "led GET {\"action\":\"all\"}",
-          "led GET {\"action\":\"bays\"}",
-          "led GET {\"action\":\"status\"}"
-        ],
-        "events": ["toast: Alerts saved [success]"],
-        "text": "b09699d3cbf0"
-      },
       "alert level": {
         "requests": [
           "led POST {\"action\":\"alerts\",\"b\":\"255\",\"enabled\":\"1\",\"g\":\"255\",\"level\":\"alert\",\"r\":\"255\"}",
@@ -3269,15 +3259,15 @@
         "events": ["toast: Alerts saved [success]"],
         "text": "b09699d3cbf0"
       },
-      "shutdown on": {
+      "alerts off": {
         "requests": [
-          "led POST {\"action\":\"shutdown\",\"b\":\"255\",\"effect\":\"blink\",\"enabled\":\"0\",\"g\":\"255\",\"r\":\"255\"}",
+          "led POST {\"action\":\"alerts\",\"b\":\"255\",\"enabled\":\"0\",\"g\":\"255\",\"level\":\"warning\",\"r\":\"255\"}",
           "led GET {\"action\":\"all\"}",
           "led GET {\"action\":\"bays\"}",
           "led GET {\"action\":\"status\"}"
         ],
-        "events": ["toast: Shutdown signal saved [success]"],
-        "text": "b09699d3cbf0"
+        "events": ["toast: Alerts saved [success]"],
+        "text": "1ce48ca86f28"
       },
       "shutdown colour picker": {
         "requests": [
@@ -3287,7 +3277,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Shutdown signal saved [success]"],
-        "text": "b09699d3cbf0"
+        "text": "1ce48ca86f28"
       },
       "shutdown effect": {
         "requests": [
@@ -3297,7 +3287,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Shutdown signal saved [success]"],
-        "text": "b09699d3cbf0"
+        "text": "1ce48ca86f28"
       },
       "shutdown test": {
         "requests": [
@@ -3309,6 +3299,16 @@
         ],
         "events": ["toast: Shutdown signal saved [success]", "toast: The power LED shows the signal for 6 seconds [success]"],
         "text": "b09699d3cbf0"
+      },
+      "shutdown off": {
+        "requests": [
+          "led POST {\"action\":\"shutdown\",\"b\":\"255\",\"effect\":\"blink\",\"enabled\":\"0\",\"g\":\"255\",\"r\":\"255\"}",
+          "led GET {\"action\":\"all\"}",
+          "led GET {\"action\":\"bays\"}",
+          "led GET {\"action\":\"status\"}"
+        ],
+        "events": ["toast: Shutdown signal saved [success]"],
+        "text": "fc9720ccb2e2"
       }
     },
     "mqtt": {
@@ -3404,7 +3404,7 @@
       "nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "32c6a5d2cf83"
+        "text": "5fdb7e2a957a"
       },
       "nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -3429,7 +3429,7 @@
       "nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "61854e9b1df4"
+        "text": "9b95e4646186"
       },
       "nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -3439,7 +3439,7 @@
       "nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "ebf8701ad793"
+        "text": "90045b21c6ac"
       },
       "overview link": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
@@ -3454,7 +3454,7 @@
       "about: your device card": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "ebf8701ad793"
+        "text": "90045b21c6ac"
       },
       "about: confirm my device": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -3675,12 +3675,12 @@
       "f nav curves": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "8b46c64fb005"
+        "text": "124b50200030"
       },
       "f nav history": {
         "requests": ["nas GET {\"action\":\"fan_history\",\"range\":\"1h\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "71b870019249"
+        "text": "9f36a7520b08"
       },
       "f nav safety": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -3690,7 +3690,7 @@
       "f nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "e2a343eb1ff7"
+        "text": "24969070b4af"
       },
       "f nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -3710,7 +3710,7 @@
       "f nav panel": {
         "requests": ["nas GET {\"action\":\"panel_buttons\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "2d7593f9b6e1"
+        "text": "c55fce546b32"
       },
       "f nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
@@ -3725,7 +3725,7 @@
       "f nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "ebf8701ad793"
+        "text": "90045b21c6ac"
       },
       "both units on": {
         "requests": [
@@ -3760,12 +3760,12 @@
       "f and c nav curves": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "1a34bda54ac0"
+        "text": "30cfe280c32e"
       },
       "f and c nav history": {
         "requests": ["nas GET {\"action\":\"fan_history\",\"range\":\"1h\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "fc137c2b7899"
+        "text": "835bfaf49e95"
       },
       "f and c nav safety": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -3775,7 +3775,7 @@
       "f and c nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "e2a343eb1ff7"
+        "text": "24969070b4af"
       },
       "f and c nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -3795,7 +3795,7 @@
       "f and c nav panel": {
         "requests": ["nas GET {\"action\":\"panel_buttons\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "2d7593f9b6e1"
+        "text": "c55fce546b32"
       },
       "f and c nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
@@ -3810,7 +3810,7 @@
       "f and c nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "ebf8701ad793"
+        "text": "90045b21c6ac"
       },
       "unit c": {
         "requests": [
@@ -4463,12 +4463,12 @@
       "de nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "0881ed790291"
+        "text": "bfb16f8222e3"
       },
       "de nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "d85af74e3e23"
+        "text": "7538a8655cfa"
       },
       "de nav led:schedules": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -4483,12 +4483,12 @@
       "de nav panel": {
         "requests": ["nas GET {\"action\":\"panel_buttons\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "a07e323fe8f9"
+        "text": "4866f8155390"
       },
       "de nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "8fd16a06eb1b"
+        "text": "7d575f161d16"
       },
       "de nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -4498,7 +4498,7 @@
       "de nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "46200edde63f"
+        "text": "14aa2bb24f27"
       },
       "language es": {
         "requests": [
@@ -4548,12 +4548,12 @@
       "es nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "5eac044ddee2"
+        "text": "5cfcee0c2c3e"
       },
       "es nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "fde0a1195fb3"
+        "text": "fd6ece671067"
       },
       "es nav led:schedules": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -4568,12 +4568,12 @@
       "es nav panel": {
         "requests": ["nas GET {\"action\":\"panel_buttons\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "1ace2f54ef3e"
+        "text": "91ee6da17a4d"
       },
       "es nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "0cf73e8e8725"
+        "text": "2729e06f373f"
       },
       "es nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -4583,7 +4583,7 @@
       "es nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "5b45999b907d"
+        "text": "52e9a3a84d0e"
       },
       "language fr": {
         "requests": [
@@ -4633,12 +4633,12 @@
       "fr nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "fe261a61ed60"
+        "text": "0480a46f3f5a"
       },
       "fr nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "78f7f2e733d9"
+        "text": "f57b185ead80"
       },
       "fr nav led:schedules": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -4653,12 +4653,12 @@
       "fr nav panel": {
         "requests": ["nas GET {\"action\":\"panel_buttons\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "28ae9cf39c95"
+        "text": "9e0d4ae5bc52"
       },
       "fr nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "288ccc249c04"
+        "text": "b2c810a7e18f"
       },
       "fr nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -4668,7 +4668,7 @@
       "fr nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "0beccb86c3c6"
+        "text": "bdf9f67bebb6"
       },
       "language it": {
         "requests": [
@@ -4718,12 +4718,12 @@
       "it nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "30a298f203c9"
+        "text": "41e10bbbf12c"
       },
       "it nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "b157ae9093cf"
+        "text": "32d24b5a4799"
       },
       "it nav led:schedules": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -4738,12 +4738,12 @@
       "it nav panel": {
         "requests": ["nas GET {\"action\":\"panel_buttons\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "d21ba7924edc"
+        "text": "3559d1e07530"
       },
       "it nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "157ee24bc4a8"
+        "text": "69835c3e8da9"
       },
       "it nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -4753,7 +4753,7 @@
       "it nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "8bf4ba3abcf1"
+        "text": "882ab0d6cf4f"
       },
       "language nl": {
         "requests": [
@@ -4803,12 +4803,12 @@
       "nl nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "fde6b87478ea"
+        "text": "3d461fe0eb4a"
       },
       "nl nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "5df7d06047fe"
+        "text": "567b06e2fe99"
       },
       "nl nav led:schedules": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -4823,12 +4823,12 @@
       "nl nav panel": {
         "requests": ["nas GET {\"action\":\"panel_buttons\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "ad7f1e48227d"
+        "text": "5a9ccf684b96"
       },
       "nl nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "9362aafd740d"
+        "text": "64bab8cc916b"
       },
       "nl nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -4838,7 +4838,7 @@
       "nl nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "8e7781a8884e"
+        "text": "551972f90138"
       },
       "language zh": {
         "requests": [
@@ -4888,12 +4888,12 @@
       "zh nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "e97d4ec74897"
+        "text": "3bb625eb0ea6"
       },
       "zh nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "d26f41dfd8ea"
+        "text": "15d925f4ea7a"
       },
       "zh nav led:schedules": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -4908,12 +4908,12 @@
       "zh nav panel": {
         "requests": ["nas GET {\"action\":\"panel_buttons\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "5ea9f52ba80b"
+        "text": "fe6da8338012"
       },
       "zh nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "ab4a19915159"
+        "text": "e5e63c723ca3"
       },
       "zh nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -4923,7 +4923,7 @@
       "zh nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "add64e8e5b79"
+        "text": "83651722c351"
       },
       "language auto": {
         "requests": [
@@ -4990,12 +4990,12 @@
       "en nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "455e7c4355ac"
+        "text": "1291101f9a42"
       },
       "en nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "0de7dab63c72"
+        "text": "a26c3360ede5"
       },
       "en nav led:schedules": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -5010,12 +5010,12 @@
       "en nav panel": {
         "requests": ["nas GET {\"action\":\"panel_buttons\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "b69497efff0e"
+        "text": "5da74908176f"
       },
       "en nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "0db495f6f4ee"
+        "text": "685001b9483f"
       },
       "en nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -5025,7 +5025,7 @@
       "en nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "cf280d673611"
+        "text": "1d9bbbb9c86d"
       }
     },
     "led-drives": {
@@ -5041,38 +5041,7 @@
           "nas GET {\"action\":\"status\"}"
         ],
         "events": [],
-        "text": "0de7dab63c72"
-      },
-      "sync on": {
-        "requests": [
-          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"1\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"0\"}",
-          "led GET {\"action\":\"all\"}",
-          "led GET {\"action\":\"bays\"}",
-          "led GET {\"action\":\"status\"}"
-        ],
-        "events": ["toast: Status display saved [success]"],
-        "text": "0de7dab63c72"
-      },
-      "smart off": {
-        "requests": [
-          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"0\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"1\"}",
-          "led GET {\"action\":\"all\"}",
-          "led GET {\"action\":\"bays\"}",
-          "led GET {\"action\":\"status\"}"
-        ],
-        "events": ["toast: Status display saved [success]"],
-        "text": "0de7dab63c72"
-      },
-      "error colour typed": {
-        "requests": [
-          "led POST {\"action\":\"error_color\",\"b\":\"0\",\"g\":\"136\",\"r\":\"255\"}",
-          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"1\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"1\"}",
-          "led GET {\"action\":\"all\"}",
-          "led GET {\"action\":\"bays\"}",
-          "led GET {\"action\":\"status\"}"
-        ],
-        "events": ["toast: Error colour saved [success]", "toast: Status display saved [success]"],
-        "text": "0de7dab63c72"
+        "text": "a26c3360ede5"
       },
       "sync colour picker": {
         "requests": [
@@ -5082,7 +5051,38 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Status display saved [success]"],
-        "text": "0de7dab63c72"
+        "text": "a26c3360ede5"
+      },
+      "sync off": {
+        "requests": [
+          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"1\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"0\"}",
+          "led GET {\"action\":\"all\"}",
+          "led GET {\"action\":\"bays\"}",
+          "led GET {\"action\":\"status\"}"
+        ],
+        "events": ["toast: Status display saved [success]"],
+        "text": "aa0f4abe2141"
+      },
+      "smart off": {
+        "requests": [
+          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"0\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"0\"}",
+          "led GET {\"action\":\"all\"}",
+          "led GET {\"action\":\"bays\"}",
+          "led GET {\"action\":\"status\"}"
+        ],
+        "events": ["toast: Status display saved [success]"],
+        "text": "285db79ced92"
+      },
+      "error colour typed": {
+        "requests": [
+          "led POST {\"action\":\"error_color\",\"b\":\"0\",\"g\":\"136\",\"r\":\"255\"}",
+          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"0\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"0\"}",
+          "led GET {\"action\":\"all\"}",
+          "led GET {\"action\":\"bays\"}",
+          "led GET {\"action\":\"status\"}"
+        ],
+        "events": ["toast: Error colour saved [success]", "toast: Status display saved [success]"],
+        "text": "a26c3360ede5"
       },
       "disk colour mode": {
         "requests": [
@@ -5092,7 +5092,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Status display saved [success]"],
-        "text": "0de7dab63c72"
+        "text": "a26c3360ede5"
       },
       "standby dim": {
         "requests": [
@@ -5102,7 +5102,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Status display saved [success]"],
-        "text": "0de7dab63c72"
+        "text": "a26c3360ede5"
       },
       "standby level 50": {
         "requests": [
@@ -5112,7 +5112,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Status display saved [success]"],
-        "text": "0de7dab63c72"
+        "text": "a26c3360ede5"
       },
       "activity off": {
         "requests": [
@@ -5122,7 +5122,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Status display saved [success]"],
-        "text": "0de7dab63c72"
+        "text": "8410bd77e6c8"
       },
       "identify first bay": {
         "requests": [
@@ -5132,28 +5132,28 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Bay 1 blinks for 30 seconds [success]"],
-        "text": "0de7dab63c72"
-      },
-      "link speed colours on": {
-        "requests": [
-          "led POST {\"action\":\"netdev_speed\",\"speed_10\":\"255 59 48\",\"speed_100\":\"255 255 255\",\"speed_1000\":\"255 255 255\",\"speed_10000\":\"255 255 255\",\"speed_2500\":\"255 255 255\",\"speed_5000\":\"0 200 200\",\"speed_enabled\":\"0\"}",
-          "led GET {\"action\":\"all\"}",
-          "led GET {\"action\":\"bays\"}",
-          "led GET {\"action\":\"status\"}",
-          "nas GET {\"action\":\"status\"}"
-        ],
-        "events": ["toast: Network LED saved [success]"],
-        "text": "455e7c4355ac"
+        "text": "a26c3360ede5"
       },
       "2.5G colour typed": {
         "requests": [
           "led POST {\"action\":\"netdev_speed\",\"speed_10\":\"255 59 48\",\"speed_100\":\"255 255 255\",\"speed_1000\":\"255 255 255\",\"speed_10000\":\"255 255 255\",\"speed_2500\":\"0 170 85\",\"speed_5000\":\"0 200 200\",\"speed_enabled\":\"1\"}",
           "led GET {\"action\":\"all\"}",
           "led GET {\"action\":\"bays\"}",
+          "led GET {\"action\":\"status\"}",
+          "nas GET {\"action\":\"status\"}"
+        ],
+        "events": ["toast: Network LED saved [success]"],
+        "text": "1291101f9a42"
+      },
+      "link speed colours off": {
+        "requests": [
+          "led POST {\"action\":\"netdev_speed\",\"speed_10\":\"255 59 48\",\"speed_100\":\"255 255 255\",\"speed_1000\":\"255 255 255\",\"speed_10000\":\"255 255 255\",\"speed_2500\":\"255 255 255\",\"speed_5000\":\"0 200 200\",\"speed_enabled\":\"0\"}",
+          "led GET {\"action\":\"all\"}",
+          "led GET {\"action\":\"bays\"}",
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Network LED saved [success]"],
-        "text": "455e7c4355ac"
+        "text": "22fb633b024f"
       },
       "netdev status link": {
         "requests": [
@@ -5163,7 +5163,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Network LED saved [success]"],
-        "text": "455e7c4355ac"
+        "text": "22fb633b024f"
       }
     },
     "led-night": {
@@ -5272,7 +5272,7 @@
           "nas GET {\"action\":\"status\"}"
         ],
         "events": [],
-        "text": "455e7c4355ac"
+        "text": "1291101f9a42"
       },
       "power colour typed #00FF00": {
         "requests": [
@@ -5282,7 +5282,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Colour applied [success]"],
-        "text": "455e7c4355ac"
+        "text": "1291101f9a42"
       },
       "power brightness click 25 %": {
         "requests": [
@@ -5292,7 +5292,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Brightness: 22 % [success]"],
-        "text": "455e7c4355ac"
+        "text": "9c2b2a50083f"
       },
       "netdev colour picker #ff0000": {
         "requests": [
@@ -5302,7 +5302,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Colour applied [success]"],
-        "text": "455e7c4355ac"
+        "text": "9c2b2a50083f"
       },
       "netdev reset colour": {
         "requests": [
@@ -5312,7 +5312,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Colour applied [success]"],
-        "text": "455e7c4355ac"
+        "text": "1291101f9a42"
       },
       "all drives colour picker #0000ff": {
         "requests": [
@@ -5322,7 +5322,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Colour applied [success]"],
-        "text": "455e7c4355ac"
+        "text": "1291101f9a42"
       },
       "all drives brightness 60": {
         "requests": [
@@ -5332,12 +5332,12 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Brightness: 60 % [success]"],
-        "text": "455e7c4355ac"
+        "text": "1291101f9a42"
       },
       "system effect target power": {
         "requests": [],
         "events": [],
-        "text": "455e7c4355ac"
+        "text": "1291101f9a42"
       },
       "system effect: blink tile": {
         "requests": [
@@ -5347,7 +5347,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Effect: Blink [success]"],
-        "text": "455e7c4355ac"
+        "text": "1291101f9a42"
       },
       "system effect: rainbow tile": {
         "requests": [
@@ -5357,7 +5357,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Effect: Rainbow [success]"],
-        "text": "455e7c4355ac"
+        "text": "1291101f9a42"
       },
       "system effect: static tile": {
         "requests": [
@@ -5367,7 +5367,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Effect: Static [success]"],
-        "text": "455e7c4355ac"
+        "text": "1291101f9a42"
       },
       "mode manual": {
         "requests": [
@@ -5377,7 +5377,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Manual mode on [success]"],
-        "text": "455e7c4355ac"
+        "text": "1291101f9a42"
       },
       "bay 1 effect select: blink": {
         "requests": [
@@ -5387,7 +5387,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Effect: Blink [success]"],
-        "text": "455e7c4355ac"
+        "text": "1291101f9a42"
       },
       "mode status": {
         "requests": [
@@ -5397,12 +5397,12 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Status mode on [success]"],
-        "text": "455e7c4355ac"
+        "text": "1291101f9a42"
       },
       "test": {
         "requests": ["led POST {\"action\":\"blink\",\"led\":\"power,netdev,disk1,disk2,disk3,disk5\",\"off\":\"150\",\"on\":\"150\"}"],
         "events": [],
-        "text": "455e7c4355ac"
+        "text": "1291101f9a42"
       },
       "reset to defaults": {
         "requests": [
@@ -5416,7 +5416,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["confirm: Reset all LEDs to the default colours, 80 % brightness and “Static”?", "toast: Defaults restored [success]"],
-        "text": "455e7c4355ac"
+        "text": "1291101f9a42"
       }
     },
     "led-switch": {
@@ -5476,16 +5476,6 @@
         "events": [],
         "text": "54e718a90f93"
       },
-      "alerts on": {
-        "requests": [
-          "led POST {\"action\":\"alerts\",\"b\":\"255\",\"enabled\":\"0\",\"g\":\"255\",\"level\":\"warning\",\"r\":\"255\"}",
-          "led GET {\"action\":\"all\"}",
-          "led GET {\"action\":\"bays\"}",
-          "led GET {\"action\":\"status\"}"
-        ],
-        "events": ["toast: Alerts saved [success]"],
-        "text": "54e718a90f93"
-      },
       "alert level": {
         "requests": [
           "led POST {\"action\":\"alerts\",\"b\":\"255\",\"enabled\":\"1\",\"g\":\"255\",\"level\":\"alert\",\"r\":\"255\"}",
@@ -5506,15 +5496,15 @@
         "events": ["toast: Alerts saved [success]"],
         "text": "54e718a90f93"
       },
-      "shutdown on": {
+      "alerts off": {
         "requests": [
-          "led POST {\"action\":\"shutdown\",\"b\":\"255\",\"effect\":\"blink\",\"enabled\":\"0\",\"g\":\"255\",\"r\":\"255\"}",
+          "led POST {\"action\":\"alerts\",\"b\":\"255\",\"enabled\":\"0\",\"g\":\"255\",\"level\":\"warning\",\"r\":\"255\"}",
           "led GET {\"action\":\"all\"}",
           "led GET {\"action\":\"bays\"}",
           "led GET {\"action\":\"status\"}"
         ],
-        "events": ["toast: Shutdown signal saved [success]"],
-        "text": "54e718a90f93"
+        "events": ["toast: Alerts saved [success]"],
+        "text": "f1a49ec69fb9"
       },
       "shutdown colour picker": {
         "requests": [
@@ -5524,7 +5514,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Shutdown signal saved [success]"],
-        "text": "54e718a90f93"
+        "text": "f1a49ec69fb9"
       },
       "shutdown effect": {
         "requests": [
@@ -5534,7 +5524,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Shutdown signal saved [success]"],
-        "text": "54e718a90f93"
+        "text": "f1a49ec69fb9"
       },
       "shutdown test": {
         "requests": [
@@ -5546,6 +5536,16 @@
         ],
         "events": ["toast: Shutdown signal saved [success]", "toast: The power LED shows the signal for 6 seconds [success]"],
         "text": "54e718a90f93"
+      },
+      "shutdown off": {
+        "requests": [
+          "led POST {\"action\":\"shutdown\",\"b\":\"255\",\"effect\":\"blink\",\"enabled\":\"0\",\"g\":\"255\",\"r\":\"255\"}",
+          "led GET {\"action\":\"all\"}",
+          "led GET {\"action\":\"bays\"}",
+          "led GET {\"action\":\"status\"}"
+        ],
+        "events": ["toast: Shutdown signal saved [success]"],
+        "text": "92db5d2a7543"
       }
     },
     "mqtt": {
@@ -5641,12 +5641,12 @@
       "nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "455e7c4355ac"
+        "text": "1291101f9a42"
       },
       "nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "0de7dab63c72"
+        "text": "a26c3360ede5"
       },
       "nav led:schedules": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -5661,12 +5661,12 @@
       "nav panel": {
         "requests": ["nas GET {\"action\":\"panel_buttons\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "b69497efff0e"
+        "text": "5da74908176f"
       },
       "nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "0db495f6f4ee"
+        "text": "685001b9483f"
       },
       "nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -5676,7 +5676,7 @@
       "nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "cf280d673611"
+        "text": "1d9bbbb9c86d"
       },
       "overview link": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
@@ -5691,7 +5691,7 @@
       "about: your device card": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "cf280d673611"
+        "text": "1d9bbbb9c86d"
       },
       "about: confirm my device": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -5912,12 +5912,12 @@
       "f nav curves": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "976784443097"
+        "text": "8c7ec3e57e62"
       },
       "f nav history": {
         "requests": ["nas GET {\"action\":\"fan_history\",\"range\":\"1h\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "b0031b80b66c"
+        "text": "c6858c1831aa"
       },
       "f nav safety": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -5927,7 +5927,7 @@
       "f nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "be4b53ef48a7"
+        "text": "798b46d9aa20"
       },
       "f nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -5947,7 +5947,7 @@
       "f nav panel": {
         "requests": ["nas GET {\"action\":\"panel_buttons\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "48f02100ff06"
+        "text": "5da74908176f"
       },
       "f nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
@@ -5962,7 +5962,7 @@
       "f nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "7b0bb9fe5b3d"
+        "text": "1d9bbbb9c86d"
       },
       "both units on": {
         "requests": [
@@ -5997,12 +5997,12 @@
       "f and c nav curves": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "15cc95e1dccc"
+        "text": "46908453fc4a"
       },
       "f and c nav history": {
         "requests": ["nas GET {\"action\":\"fan_history\",\"range\":\"1h\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "65d30e566bd0"
+        "text": "f30af748d5aa"
       },
       "f and c nav safety": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -6012,7 +6012,7 @@
       "f and c nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "be4b53ef48a7"
+        "text": "798b46d9aa20"
       },
       "f and c nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -6032,7 +6032,7 @@
       "f and c nav panel": {
         "requests": ["nas GET {\"action\":\"panel_buttons\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "48f02100ff06"
+        "text": "5da74908176f"
       },
       "f and c nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
@@ -6047,7 +6047,7 @@
       "f and c nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "7b0bb9fe5b3d"
+        "text": "1d9bbbb9c86d"
       },
       "unit c": {
         "requests": [
@@ -6711,7 +6711,7 @@
       "de nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "b1bb949aca43"
+        "text": "c3248a8b35af"
       },
       "de nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -6736,7 +6736,7 @@
       "de nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "6f652406eda1"
+        "text": "8214f4bc1492"
       },
       "de nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -6746,7 +6746,7 @@
       "de nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "625b686b2398"
+        "text": "af6e9117a339"
       },
       "language es": {
         "requests": [
@@ -6797,7 +6797,7 @@
       "es nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "a59271172149"
+        "text": "18c89938049c"
       },
       "es nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -6822,7 +6822,7 @@
       "es nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "8579a0ede0f9"
+        "text": "d3396194007f"
       },
       "es nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -6832,7 +6832,7 @@
       "es nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "83d72bd8530a"
+        "text": "fec2f59a6a0d"
       },
       "language fr": {
         "requests": [
@@ -6883,7 +6883,7 @@
       "fr nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "8510d3682974"
+        "text": "6389cc23979c"
       },
       "fr nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -6908,7 +6908,7 @@
       "fr nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "847efc8c2234"
+        "text": "9bc6bb841e3f"
       },
       "fr nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -6918,7 +6918,7 @@
       "fr nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "db4bc0e42103"
+        "text": "16eb719271e6"
       },
       "language it": {
         "requests": [
@@ -6969,7 +6969,7 @@
       "it nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "34ce0bc1fb70"
+        "text": "8f0a166cea1e"
       },
       "it nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -6994,7 +6994,7 @@
       "it nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "8fccdc717348"
+        "text": "9d6487c32690"
       },
       "it nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -7004,7 +7004,7 @@
       "it nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "f0fca1c84fba"
+        "text": "cb57baca1a80"
       },
       "language nl": {
         "requests": [
@@ -7055,7 +7055,7 @@
       "nl nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "1f3506311622"
+        "text": "f0ee6748ce6b"
       },
       "nl nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -7080,7 +7080,7 @@
       "nl nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "a51ffe577eb1"
+        "text": "941836599573"
       },
       "nl nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -7090,7 +7090,7 @@
       "nl nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "b76989aa5d3a"
+        "text": "95b5f7973437"
       },
       "language zh": {
         "requests": [
@@ -7141,7 +7141,7 @@
       "zh nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "3fc151f0060a"
+        "text": "bf91817aa660"
       },
       "zh nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -7166,7 +7166,7 @@
       "zh nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "c4e691e2bbef"
+        "text": "f8077a121735"
       },
       "zh nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -7176,7 +7176,7 @@
       "zh nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "4b4998a38c05"
+        "text": "0cfcd70ede22"
       },
       "language auto": {
         "requests": [
@@ -7245,7 +7245,7 @@
       "en nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "fff263b67fc8"
+        "text": "93ae97de7a0c"
       },
       "en nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -7270,7 +7270,7 @@
       "en nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "532486bcc665"
+        "text": "3783980119ab"
       },
       "en nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -7280,7 +7280,7 @@
       "en nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "5cc1c0c7e7e7"
+        "text": "38e0eda9be91"
       }
     },
     "led-drives": {
@@ -7299,37 +7299,6 @@
         "events": [],
         "text": "fdb1440ab69e"
       },
-      "sync on": {
-        "requests": [
-          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"1\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"0\"}",
-          "led GET {\"action\":\"all\"}",
-          "led GET {\"action\":\"bays\"}",
-          "led GET {\"action\":\"status\"}"
-        ],
-        "events": ["toast: Status display saved [success]"],
-        "text": "fdb1440ab69e"
-      },
-      "smart off": {
-        "requests": [
-          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"0\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"1\"}",
-          "led GET {\"action\":\"all\"}",
-          "led GET {\"action\":\"bays\"}",
-          "led GET {\"action\":\"status\"}"
-        ],
-        "events": ["toast: Status display saved [success]"],
-        "text": "fdb1440ab69e"
-      },
-      "error colour typed": {
-        "requests": [
-          "led POST {\"action\":\"error_color\",\"b\":\"0\",\"g\":\"136\",\"r\":\"255\"}",
-          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"1\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"1\"}",
-          "led GET {\"action\":\"all\"}",
-          "led GET {\"action\":\"bays\"}",
-          "led GET {\"action\":\"status\"}"
-        ],
-        "events": ["toast: Error colour saved [success]", "toast: Status display saved [success]"],
-        "text": "fdb1440ab69e"
-      },
       "sync colour picker": {
         "requests": [
           "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"86\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"52\",\"r\":\"18\",\"smart_b\":\"255\",\"smart_enabled\":\"1\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"1\"}",
@@ -7338,6 +7307,37 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Status display saved [success]"],
+        "text": "fdb1440ab69e"
+      },
+      "sync off": {
+        "requests": [
+          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"1\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"0\"}",
+          "led GET {\"action\":\"all\"}",
+          "led GET {\"action\":\"bays\"}",
+          "led GET {\"action\":\"status\"}"
+        ],
+        "events": ["toast: Status display saved [success]"],
+        "text": "acf5951bd2b9"
+      },
+      "smart off": {
+        "requests": [
+          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"0\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"0\"}",
+          "led GET {\"action\":\"all\"}",
+          "led GET {\"action\":\"bays\"}",
+          "led GET {\"action\":\"status\"}"
+        ],
+        "events": ["toast: Status display saved [success]"],
+        "text": "eb1ede662d43"
+      },
+      "error colour typed": {
+        "requests": [
+          "led POST {\"action\":\"error_color\",\"b\":\"0\",\"g\":\"136\",\"r\":\"255\"}",
+          "led POST {\"action\":\"status_display\",\"activity_enabled\":\"1\",\"b\":\"255\",\"disk_color_mode\":\"own\",\"error_enabled\":\"1\",\"g\":\"255\",\"r\":\"255\",\"smart_b\":\"255\",\"smart_enabled\":\"0\",\"smart_g\":\"255\",\"smart_r\":\"255\",\"standby_level\":\"30\",\"standby_mode\":\"dim\",\"sync_enabled\":\"0\"}",
+          "led GET {\"action\":\"all\"}",
+          "led GET {\"action\":\"bays\"}",
+          "led GET {\"action\":\"status\"}"
+        ],
+        "events": ["toast: Error colour saved [success]", "toast: Status display saved [success]"],
         "text": "fdb1440ab69e"
       },
       "disk colour mode": {
@@ -7378,7 +7378,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Status display saved [success]"],
-        "text": "fdb1440ab69e"
+        "text": "0744a30c137e"
       },
       "identify first bay": {
         "requests": [
@@ -7390,26 +7390,26 @@
         "events": ["toast: Bay 1 blinks for 30 seconds [success]"],
         "text": "fdb1440ab69e"
       },
-      "link speed colours on": {
+      "2.5G colour typed": {
         "requests": [
-          "led POST {\"action\":\"netdev_speed\",\"speed_10\":\"255 59 48\",\"speed_100\":\"255 255 255\",\"speed_1000\":\"255 255 255\",\"speed_10000\":\"255 255 255\",\"speed_2500\":\"255 255 255\",\"speed_5000\":\"0 200 200\",\"speed_enabled\":\"0\"}",
+          "led POST {\"action\":\"netdev_speed\",\"speed_10\":\"255 59 48\",\"speed_100\":\"255 255 255\",\"speed_1000\":\"255 255 255\",\"speed_10000\":\"255 255 255\",\"speed_2500\":\"0 170 85\",\"speed_5000\":\"0 200 200\",\"speed_enabled\":\"1\"}",
           "led GET {\"action\":\"all\"}",
           "led GET {\"action\":\"bays\"}",
           "led GET {\"action\":\"status\"}",
           "nas GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Network LED saved [success]"],
-        "text": "fff263b67fc8"
+        "text": "93ae97de7a0c"
       },
-      "2.5G colour typed": {
+      "link speed colours off": {
         "requests": [
-          "led POST {\"action\":\"netdev_speed\",\"speed_10\":\"255 59 48\",\"speed_100\":\"255 255 255\",\"speed_1000\":\"255 255 255\",\"speed_10000\":\"255 255 255\",\"speed_2500\":\"0 170 85\",\"speed_5000\":\"0 200 200\",\"speed_enabled\":\"1\"}",
+          "led POST {\"action\":\"netdev_speed\",\"speed_10\":\"255 59 48\",\"speed_100\":\"255 255 255\",\"speed_1000\":\"255 255 255\",\"speed_10000\":\"255 255 255\",\"speed_2500\":\"255 255 255\",\"speed_5000\":\"0 200 200\",\"speed_enabled\":\"0\"}",
           "led GET {\"action\":\"all\"}",
           "led GET {\"action\":\"bays\"}",
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Network LED saved [success]"],
-        "text": "fff263b67fc8"
+        "text": "3db2350402f1"
       },
       "netdev status link": {
         "requests": [
@@ -7419,7 +7419,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Network LED saved [success]"],
-        "text": "fff263b67fc8"
+        "text": "3db2350402f1"
       }
     },
     "led-night": {
@@ -7530,7 +7530,7 @@
           "nas GET {\"action\":\"status\"}"
         ],
         "events": [],
-        "text": "fff263b67fc8"
+        "text": "93ae97de7a0c"
       },
       "power colour typed #00FF00": {
         "requests": [
@@ -7540,7 +7540,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Colour applied [success]"],
-        "text": "fff263b67fc8"
+        "text": "93ae97de7a0c"
       },
       "power brightness click 25 %": {
         "requests": [
@@ -7550,7 +7550,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Brightness: 22 % [success]"],
-        "text": "fff263b67fc8"
+        "text": "6cf33ff123b2"
       },
       "netdev colour picker #ff0000": {
         "requests": [
@@ -7560,7 +7560,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Colour applied [success]"],
-        "text": "fff263b67fc8"
+        "text": "6cf33ff123b2"
       },
       "netdev reset colour": {
         "requests": [
@@ -7570,7 +7570,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Colour applied [success]"],
-        "text": "fff263b67fc8"
+        "text": "93ae97de7a0c"
       },
       "all drives colour picker #0000ff": {
         "requests": [
@@ -7580,7 +7580,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Colour applied [success]"],
-        "text": "fff263b67fc8"
+        "text": "93ae97de7a0c"
       },
       "all drives brightness 60": {
         "requests": [
@@ -7590,12 +7590,12 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Brightness: 60 % [success]"],
-        "text": "fff263b67fc8"
+        "text": "93ae97de7a0c"
       },
       "system effect target power": {
         "requests": [],
         "events": [],
-        "text": "fff263b67fc8"
+        "text": "93ae97de7a0c"
       },
       "system effect: blink tile": {
         "requests": [
@@ -7605,7 +7605,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Effect: Blink [success]"],
-        "text": "fff263b67fc8"
+        "text": "93ae97de7a0c"
       },
       "system effect: rainbow tile": {
         "requests": [
@@ -7615,7 +7615,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Effect: Rainbow [success]"],
-        "text": "fff263b67fc8"
+        "text": "93ae97de7a0c"
       },
       "system effect: static tile": {
         "requests": [
@@ -7625,7 +7625,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Effect: Static [success]"],
-        "text": "fff263b67fc8"
+        "text": "93ae97de7a0c"
       },
       "mode manual": {
         "requests": [
@@ -7635,7 +7635,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Manual mode on [success]"],
-        "text": "fff263b67fc8"
+        "text": "93ae97de7a0c"
       },
       "bay 1 effect select: blink": {
         "requests": [
@@ -7645,7 +7645,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Effect: Blink [success]"],
-        "text": "fff263b67fc8"
+        "text": "93ae97de7a0c"
       },
       "mode status": {
         "requests": [
@@ -7655,12 +7655,12 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Status mode on [success]"],
-        "text": "fff263b67fc8"
+        "text": "93ae97de7a0c"
       },
       "test": {
         "requests": ["led POST {\"action\":\"blink\",\"led\":\"power,netdev,disk1,disk2,disk3,disk5\",\"off\":\"150\",\"on\":\"150\"}"],
         "events": [],
-        "text": "fff263b67fc8"
+        "text": "93ae97de7a0c"
       },
       "reset to defaults": {
         "requests": [
@@ -7674,7 +7674,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["confirm: Reset all LEDs to the default colours, 80 % brightness and “Static”?", "toast: Defaults restored [success]"],
-        "text": "fff263b67fc8"
+        "text": "93ae97de7a0c"
       }
     },
     "led-switch": {
@@ -7737,16 +7737,6 @@
         "events": [],
         "text": "a86df666eb94"
       },
-      "alerts on": {
-        "requests": [
-          "led POST {\"action\":\"alerts\",\"b\":\"255\",\"enabled\":\"0\",\"g\":\"255\",\"level\":\"warning\",\"r\":\"255\"}",
-          "led GET {\"action\":\"all\"}",
-          "led GET {\"action\":\"bays\"}",
-          "led GET {\"action\":\"status\"}"
-        ],
-        "events": ["toast: Alerts saved [success]"],
-        "text": "a86df666eb94"
-      },
       "alert level": {
         "requests": [
           "led POST {\"action\":\"alerts\",\"b\":\"255\",\"enabled\":\"1\",\"g\":\"255\",\"level\":\"alert\",\"r\":\"255\"}",
@@ -7767,15 +7757,15 @@
         "events": ["toast: Alerts saved [success]"],
         "text": "a86df666eb94"
       },
-      "shutdown on": {
+      "alerts off": {
         "requests": [
-          "led POST {\"action\":\"shutdown\",\"b\":\"255\",\"effect\":\"blink\",\"enabled\":\"0\",\"g\":\"255\",\"r\":\"255\"}",
+          "led POST {\"action\":\"alerts\",\"b\":\"255\",\"enabled\":\"0\",\"g\":\"255\",\"level\":\"warning\",\"r\":\"255\"}",
           "led GET {\"action\":\"all\"}",
           "led GET {\"action\":\"bays\"}",
           "led GET {\"action\":\"status\"}"
         ],
-        "events": ["toast: Shutdown signal saved [success]"],
-        "text": "a86df666eb94"
+        "events": ["toast: Alerts saved [success]"],
+        "text": "6a0b250c8792"
       },
       "shutdown colour picker": {
         "requests": [
@@ -7785,7 +7775,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Shutdown signal saved [success]"],
-        "text": "a86df666eb94"
+        "text": "6a0b250c8792"
       },
       "shutdown effect": {
         "requests": [
@@ -7795,7 +7785,7 @@
           "led GET {\"action\":\"status\"}"
         ],
         "events": ["toast: Shutdown signal saved [success]"],
-        "text": "a86df666eb94"
+        "text": "6a0b250c8792"
       },
       "shutdown test": {
         "requests": [
@@ -7807,6 +7797,16 @@
         ],
         "events": ["toast: Shutdown signal saved [success]", "toast: The power LED shows the signal for 6 seconds [success]"],
         "text": "a86df666eb94"
+      },
+      "shutdown off": {
+        "requests": [
+          "led POST {\"action\":\"shutdown\",\"b\":\"255\",\"effect\":\"blink\",\"enabled\":\"0\",\"g\":\"255\",\"r\":\"255\"}",
+          "led GET {\"action\":\"all\"}",
+          "led GET {\"action\":\"bays\"}",
+          "led GET {\"action\":\"status\"}"
+        ],
+        "events": ["toast: Shutdown signal saved [success]"],
+        "text": "dcfab6f1b5e9"
       }
     },
     "mqtt": {
@@ -7904,7 +7904,7 @@
       "nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "fff263b67fc8"
+        "text": "93ae97de7a0c"
       },
       "nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -7929,7 +7929,7 @@
       "nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "532486bcc665"
+        "text": "3783980119ab"
       },
       "nav feedback": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -7939,7 +7939,7 @@
       "nav about": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "5cc1c0c7e7e7"
+        "text": "38e0eda9be91"
       },
       "overview link": {
         "requests": ["nas GET {\"action\":\"hardware\"}", "nas GET {\"action\":\"status\"}"],
@@ -7954,7 +7954,7 @@
       "about: your device card": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "5cc1c0c7e7e7"
+        "text": "38e0eda9be91"
       },
       "about: confirm my device": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -8190,12 +8190,12 @@
       "f nav curves": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "7476b1706cb2"
+        "text": "2fb2c5862c2b"
       },
       "f nav history": {
         "requests": ["nas GET {\"action\":\"fan_history\",\"range\":\"1h\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "e885179e0ade"
+        "text": "1675f8472a42"
       },
       "f nav safety": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -8205,7 +8205,7 @@
       "f nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "1a11c6699f3d"
+        "text": "9d652cec7818"
       },
       "f nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -8225,7 +8225,7 @@
       "f nav panel": {
         "requests": ["nas GET {\"action\":\"panel_buttons\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "02a7ae20b3a1"
+        "text": "9cb9c800c28c"
       },
       "f nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],
@@ -8276,12 +8276,12 @@
       "f and c nav curves": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "f32fe5b37c44"
+        "text": "f9b0f9ac0af0"
       },
       "f and c nav history": {
         "requests": ["nas GET {\"action\":\"fan_history\",\"range\":\"1h\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "6be00e82e907"
+        "text": "8cd140800e1c"
       },
       "f and c nav safety": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -8291,7 +8291,7 @@
       "f and c nav led:overview": {
         "requests": ["nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "1a11c6699f3d"
+        "text": "9d652cec7818"
       },
       "f and c nav led:drives": {
         "requests": ["nas GET {\"action\":\"status\"}"],
@@ -8311,7 +8311,7 @@
       "f and c nav panel": {
         "requests": ["nas GET {\"action\":\"panel_buttons\"}", "nas GET {\"action\":\"status\"}"],
         "events": [],
-        "text": "02a7ae20b3a1"
+        "text": "9cb9c800c28c"
       },
       "f and c nav settings": {
         "requests": ["nas GET {\"action\":\"mqtt_get\"}", "nas GET {\"action\":\"power_ac_get\"}", "nas GET {\"action\":\"status\"}"],

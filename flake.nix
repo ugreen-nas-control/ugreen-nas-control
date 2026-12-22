@@ -68,7 +68,7 @@
             chromium = pkgs.chromium;
             woff2 = pkgs.woff2; # social preview: Archivo woff2 -> ttf for rsvg-convert (fontconfig reads no woff2)
           };
-          # e2e and shots: Bun.WebView drives Chromium on Linux (macOS uses the system WebKit); nix has no system fonts
+          # e2e and shots use bundled Chromium and fonts on Linux; macOS supplies its own browser and fonts.
           # The go package hardcodes a glibc loader for cgo binaries that it does not keep in its closure; on a clean
           # store such test binaries fail with "no such file or directory". Point them at the shell's own loader.
           cgoEnv = pkgs.lib.optionalAttrs isLinux {
