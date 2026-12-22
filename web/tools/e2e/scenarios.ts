@@ -457,10 +457,10 @@ export const SCENARIOS: Scenario[] = [
             await s.open();
             await s.go('led:drives');
             await s.step('drives page', async () => {});
-            await s.step('sync on', () => s.click('#ulc-sync-enabled'));
+            await s.step('sync colour picker', () => s.set('#ulc-sync-color input[type="color"]', '#123456'));
+            await s.step('sync off', () => s.click('#ulc-sync-enabled'));
             await s.step('smart off', () => s.click('#ulc-smart-enabled'));
             await s.step('error colour typed', () => s.type('#ulc-error-color input[type="text"]', '#FF8800'));
-            await s.step('sync colour picker', () => s.set('#ulc-sync-color input[type="color"]', '#123456'));
             await s.step('disk colour mode', async () => {
                 const next = await s.eval<string | null>(
                     `(() => { const o = [...document.querySelector('#ulc-disk-color-mode').options]; return (o.find(x => x.value !== document.querySelector('#ulc-disk-color-mode').value) || {}).value ?? null })()`
@@ -472,8 +472,8 @@ export const SCENARIOS: Scenario[] = [
             await s.step('activity off', () => s.click('#ulc-activity-enabled'));
             if (await s.exists('[data-identify]')) await s.step('identify first bay', () => s.click('[data-identify]'));
             await s.go('led:overview');
-            await s.step('link speed colours on', () => s.click('#ulc-speed-enabled'));
             await s.step('2.5G colour typed', () => s.type('[data-speed="2500"] input[type="text"]', '#00AA55'));
+            await s.step('link speed colours off', () => s.click('#ulc-speed-enabled'));
             if (await s.exists('#ulc-netdev-row:not([hidden])')) await s.step('netdev status link', () => s.set('#ulc-netdev-status', 'link', ['change']));
         }
     },
@@ -500,7 +500,6 @@ export const SCENARIOS: Scenario[] = [
             await s.open();
             await s.go('led:system');
             await s.step('system page', async () => {});
-            await s.step('alerts on', () => s.click('#ulc-alert-enabled'));
             await s.step('alert level', async () => {
                 const next = await s.eval<string | null>(
                     `(() => { const e = document.querySelector('#ulc-alert-level'); return ([...e.options].find(x => x.value !== e.value) || {}).value ?? null })()`
@@ -508,7 +507,7 @@ export const SCENARIOS: Scenario[] = [
                 if (next) await s.set('#ulc-alert-level', next, ['change']);
             });
             await s.step('alert colour typed', () => s.type('#ulc-alert-color input[type="text"]', '#AA00FF'));
-            await s.step('shutdown on', () => s.click('#ulc-shutdown-enabled'));
+            await s.step('alerts off', () => s.click('#ulc-alert-enabled'));
             await s.step('shutdown colour picker', () => s.set('#ulc-shutdown-color input[type="color"]', '#ff00ff'));
             await s.step('shutdown effect', async () => {
                 const next = await s.eval<string | null>(
@@ -517,6 +516,7 @@ export const SCENARIOS: Scenario[] = [
                 if (next) await s.set('#ulc-shutdown-effect', next, ['change']);
             });
             await s.step('shutdown test', () => s.click('#ulc-shutdown-test'));
+            await s.step('shutdown off', () => s.click('#ulc-shutdown-enabled'));
         }
     },
     {
