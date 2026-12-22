@@ -86,7 +86,7 @@ func runLEDCtl(name string, args []string) int {
 	c.Detect = func() []conflict.Conflict {
 		r := conflict.Default()
 		r.Cache = ledRivalProcs
-		return r.Detect()
+		return r.Daemons()
 	}
 	return c.Main(ctx, args)
 }

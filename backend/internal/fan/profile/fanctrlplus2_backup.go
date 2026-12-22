@@ -3,10 +3,11 @@ package profile
 import (
 	"encoding/json"
 	"fmt"
-	"regexp"
+
+	"github.com/ugreen-nas-control/ugreen-nas-control/internal/lazy"
 )
 
-var backupNameRe = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,80}$`)
+var backupNameRe = lazy.Regexp(`^[A-Za-z0-9_.-]{1,80}$`)
 
 // ParseFanCtrlPlus2Backup reads the JSON backup of FanCtrl Plus 2 ({"format":"fanctrlplus2-config","version":1,
 // "files":{name: text}}): strict about format and version, unknown top-level fields are ignored.
@@ -38,7 +39,7 @@ func fc2BackupFiles(b []byte) (map[string][]byte, error) {
 	}
 	files := map[string][]byte{}
 	for name, text := range doc.Files {
-		if !backupNameRe.MatchString(name) {
+		if !backupNameRe().MatchString(name) {
 			return nil, fmt.Errorf("the backup has a file with a bad name")
 		}
 		files[name] = []byte(text)

@@ -1,13 +1,14 @@
 package profile
 
 import (
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/ugreen-nas-control/ugreen-nas-control/internal/lazy"
 )
 
-var keyRe = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]{0,63}$`)
+var keyRe = lazy.Regexp(`^[A-Za-z_][A-Za-z0-9_]{0,63}$`)
 
 // parseKV reads KEY=value lines as the rival tools write them: comments and blank lines are skipped, a value is bare,
 // 'single quoted' or "double quoted" (inside double quotes \\ \" \$ \` are escapes), "export " in front is allowed.
@@ -22,7 +23,7 @@ func parseKV(b []byte) map[string]string {
 		line = strings.TrimPrefix(line, "export ")
 		key, val, ok := strings.Cut(line, "=")
 		key = strings.TrimSpace(key)
-		if !ok || !keyRe.MatchString(key) {
+		if !ok || !keyRe().MatchString(key) {
 			continue
 		}
 		kv[key] = unquote(strings.TrimSpace(val))

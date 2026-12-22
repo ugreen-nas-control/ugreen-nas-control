@@ -192,3 +192,39 @@ func BenchmarkRunning(b *testing.B) {
 		})
 	}
 }
+
+func TestCmdlineBounds(t *testing.T) {
+	r := cached(t)
+	long := "/bin/bash\x00" + strings.Repeat("-", cmdlineMax) + "\x00ugreen-leds\x00"
+	proc(t, r, 40, long)
+	proc(t, r, 41, rival+strings.Repeat("x", cmdlineMax))
+	proc(t, r, 42, "ug-fand")
+	if got := pids(r.Running()); len(got) != 2 || got[0] != 42 || got[1] != 41 {
+		t.Fatalf("rival after truncation: %v", got)
+	}
+}
+
+func BenchmarkFanOwners(b *testing.B) {
+	r := roots(b)
+	r.Proc = fakeProc(b, 300, 100).Proc
+	r.Cache = &ProcCache{}
+	write(b, r.ProcModules, strings.Repeat("dummy 456 1 - Live 0x0\n", 120))
+	for i := range 10 {
+		write(b, filepath.Join(r.Hwmon, fmt.Sprintf("hwmon%d", i), "name"), "nvme\n")
+	}
+	r.Running()
+	r.Running()
+	for _, check := range []struct {
+		name   string
+		detect func() []Conflict
+	}{{"full", r.Detect}, {"daemon", r.FanOwners}} {
+		b.Run(check.name, func(b *testing.B) {
+			for b.Loop() {
+				found := check.detect()
+				if len(Blocking(found, Fan)) != 0 || Present(found, Watchdog) {
+					b.Fatal(found)
+				}
+			}
+		})
+	}
+}

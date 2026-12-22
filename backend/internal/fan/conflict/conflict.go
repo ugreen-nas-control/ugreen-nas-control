@@ -6,13 +6,13 @@ package conflict
 import (
 	"bufio"
 	"bytes"
-	"io"
 	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/testenv"
 )
@@ -156,9 +156,9 @@ var chipNames = []string{"it8613", "it5571"}
 func (r Roots) Detect() []Conflict {
 	var out []Conflict
 	out = append(out, r.plugins()...)
-	out = append(out, r.modules()...)
+	out = append(out, r.modules(modules)...)
 	out = append(out, r.hwmon()...)
-	out = append(out, r.daemons()...)
+	out = append(out, r.Daemons()...)
 	return out
 }
 
@@ -171,13 +171,28 @@ func (r Roots) plugins() (out []Conflict) {
 	return out
 }
 
-func (r Roots) modules() (out []Conflict) {
-	loaded := make([]bool, len(modules))
+// FanOwners is the part of Detect that can change a fan or watchdog decision.
+// Installed plugins and manual PWM channels are warnings for the status page only.
+func (r Roots) FanOwners() []Conflict {
+	return append(r.modules(watchdogModules), r.Daemons()...)
+}
+
+// Only kernel modules can own the watchdog. A watchdog-only daemon needs no PID scan.
+var watchdogModules = slices.DeleteFunc(slices.Clone(modules), func(m module) bool {
+	return !slices.Contains(m.controls, Watchdog)
+})
+
+func (r Roots) WatchdogOwned() bool {
+	return len(r.modules(watchdogModules)) != 0
+}
+
+func (r Roots) modules(want []module) (out []Conflict) {
+	loaded := make([]bool, len(want))
 	if f, err := os.Open(r.ProcModules); err == nil {
 		sc := bufio.NewScanner(f)
 		for sc.Scan() {
 			name, _, _ := bytes.Cut(bytes.TrimLeft(sc.Bytes(), " \t"), []byte(" "))
-			for i, m := range modules {
+			for i, m := range want {
 				if string(name) == m.id {
 					loaded[i] = true
 				}
@@ -185,7 +200,7 @@ func (r Roots) modules() (out []Conflict) {
 		}
 		_ = f.Close()
 	}
-	for i, m := range modules {
+	for i, m := range want {
 		if loaded[i] || isDir(filepath.Join(r.SysModule, m.id)) {
 			out = append(out, Conflict{Kind: KindModule, ID: m.id, Name: m.name, Controls: m.controls, Severity: SeverityWarn})
 		}
@@ -230,17 +245,25 @@ type Process struct {
 // Running lists the rival processes with their pids (the first pid of each program), by the same match as the
 // daemon findings.
 func (r Roots) Running() []Process {
-	pids := procPIDs(r.Proc)
-	live := r.Cache.begin(lastPID(r.Proc))
-	bp := cmdlinePool.Get().(*[]byte)
-	defer cmdlinePool.Put(bp)
+	var names []string
+	if dir, err := os.Open(r.Proc); err == nil {
+		names, _ = dir.Readdirnames(-1)
+		_ = dir.Close()
+	}
+	live := r.Cache.begin(r.Proc)
+	defer r.Cache.end(live)
+	var buf [cmdlineMax]byte
 	var out []Process
 	seen := map[string]bool{}
-	for _, pid := range pids {
-		if pid == r.Self || r.Cache.skip(pid, live) {
+	for _, name := range names {
+		if name == "" || name[0] < '0' || name[0] > '9' {
 			continue
 		}
-		b, err := readCmdline(filepath.Join(r.Proc, strconv.Itoa(pid), "cmdline"), *bp)
+		pid, err := strconv.Atoi(name)
+		if err != nil || pid == r.Self || r.Cache.skip(pid, live) {
+			continue
+		}
+		b, err := readCmdline(r.Proc+"/"+name+"/cmdline", buf[:])
 		if err != nil {
 			continue
 		}
@@ -263,55 +286,38 @@ func (r Roots) Running() []Process {
 			out = append(out, Process{ID: d.arg, Plugin: d.plugin, Name: d.name, Controls: d.controls, PID: pid})
 		}
 	}
-	r.Cache.end(live)
 	slices.SortFunc(out, func(a, b Process) int { return strings.Compare(a.ID, b.ID) })
 	return out
-}
-
-// procPIDs lists the numeric entries of dir, unsorted.
-func procPIDs(dir string) []int {
-	f, err := os.Open(dir)
-	if err != nil {
-		return nil
-	}
-	defer func() { _ = f.Close() }()
-	names, _ := f.Readdirnames(-1)
-	pids := make([]int, 0, len(names))
-	for _, n := range names {
-		if n == "" || n[0] < '0' || n[0] > '9' {
-			continue
-		}
-		if pid, err := strconv.Atoi(n); err == nil {
-			pids = append(pids, pid)
-		}
-	}
-	return pids
 }
 
 // cmdlineMax bounds what is read of a cmdline: the program and the script behind an interpreter are in the first
 // words.
 const cmdlineMax = 4096
 
-var cmdlinePool = sync.Pool{New: func() any { b := make([]byte, cmdlineMax); return &b }}
-
 // readCmdline reads at most len(buf) bytes of path into buf; when the file is longer, the word cut at the end
-// is dropped.
+// is dropped. A raw descriptor avoids creating an os.File and setting up polling for each PID.
 func readCmdline(path string, buf []byte) ([]byte, error) {
-	f, err := os.Open(path)
+	fd, err := syscall.Open(path, syscall.O_RDONLY|syscall.O_CLOEXEC, 0)
+	for err == syscall.EINTR {
+		fd, err = syscall.Open(path, syscall.O_RDONLY|syscall.O_CLOEXEC, 0)
+	}
 	if err != nil {
 		return nil, err
 	}
-	defer func() { _ = f.Close() }()
+	defer func() { _ = syscall.Close(fd) }()
 	n := 0
 	for n < len(buf) {
-		m, err := f.Read(buf[n:])
-		n += m
+		m, err := syscall.Read(fd, buf[n:])
+		if err == syscall.EINTR {
+			continue
+		}
 		if err != nil {
-			if err == io.EOF {
-				return buf[:n], nil
-			}
 			return nil, err
 		}
+		if m == 0 {
+			return buf[:n], nil
+		}
+		n += m
 	}
 	if i := bytes.LastIndexByte(buf[:n], 0); i >= 0 {
 		n = i + 1
@@ -347,18 +353,20 @@ func lastPID(proc string) int {
 // dropped when the pid leaves /proc. A pid that is not cached is read in full, and without a readable last_pid
 // every pid is.
 type ProcCache struct {
-	mu   sync.Mutex
-	last int
-	idle map[int]bool // pid -> confirmed by a second empty read
+	mu    sync.Mutex
+	last  int
+	idle  map[int]bool // pid -> confirmed by a second empty read
+	spare map[int]bool // reuse the previous scan's storage
 }
 
 // begin returns the pids seen by this scan, nil when the cache cannot be trusted (then every pid is read);
 // end swaps them in as the cache. All four methods are no-ops on a nil cache or a nil scan.
-func (c *ProcCache) begin(last int) map[int]bool {
+func (c *ProcCache) begin(proc string) map[int]bool {
 	if c == nil {
 		return nil
 	}
 	c.mu.Lock()
+	last := lastPID(proc)
 	if last < 0 || last < c.last {
 		c.idle = nil
 	}
@@ -366,14 +374,21 @@ func (c *ProcCache) begin(last int) map[int]bool {
 	if last < 0 {
 		return nil
 	}
-	return map[int]bool{}
+	if c.spare == nil {
+		return make(map[int]bool, len(c.idle))
+	}
+	clear(c.spare)
+	return c.spare
 }
 
 func (c *ProcCache) end(live map[int]bool) {
 	if c == nil {
 		return
 	}
-	c.idle = live
+	c.spare, c.idle = c.idle, live
+	if len(c.spare) > 2*len(live) {
+		c.spare = nil
+	}
 	c.mu.Unlock()
 }
 
@@ -395,7 +410,8 @@ func (c *ProcCache) note(pid int, empty bool, live map[int]bool) {
 	live[pid] = seenBefore
 }
 
-func (r Roots) daemons() (out []Conflict) {
+// Daemons returns just the blocking findings, without scanning installed plugins or drivers.
+func (r Roots) Daemons() (out []Conflict) {
 	for _, p := range r.Running() {
 		out = append(out, Conflict{Kind: KindDaemon, ID: p.ID, Name: p.Name, Controls: p.Controls, Severity: SeverityBlock})
 	}

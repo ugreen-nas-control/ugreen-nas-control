@@ -44,14 +44,14 @@ func runECDaemon(t *testing.T, f *fakeEC, cfg, model string, rivals []conflict.C
 		t.Fatal(err)
 	}
 	var clock atomic.Int64
-	oldTick, oldRead, oldNow, oldDet, oldModel := tick, readSensors, now, detectConflicts, daemonModel
+	oldTick, oldRead, oldNow, oldDet, oldModel := tick, readSensors, now, detectFanOwners, daemonModel
 	tick = 5 * time.Millisecond
 	readSensors = func() Sensors { return s }
 	now = func() time.Time { return mon3am.Add(time.Duration(clock.Add(1)) * 10 * time.Second) }
-	detectConflicts = func() []conflict.Conflict { return rivals }
+	detectFanOwners = func() []conflict.Conflict { return rivals }
 	daemonModel = func() string { return model }
 	t.Cleanup(func() {
-		tick, readSensors, now, detectConflicts, daemonModel = oldTick, oldRead, oldNow, oldDet, oldModel
+		tick, readSensors, now, detectFanOwners, daemonModel = oldTick, oldRead, oldNow, oldDet, oldModel
 	})
 
 	done := make(chan error, 1)

@@ -6,7 +6,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -14,6 +13,7 @@ import (
 
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/fan/conflict"
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/fan/profile"
+	"github.com/ugreen-nas-control/ugreen-nas-control/internal/lazy"
 )
 
 // The glue between package profile (pure parsers) and the fan settings: the rules that clamp a profile into what
@@ -37,7 +37,7 @@ var profileV2Ints = map[string][2]int{
 	"quiet_cap": {10, 100}, "job_mover_pct": {1, 100}, "job_parity_pct": {1, 100},
 }
 
-var profileFieldRe = regexp.MustCompile(`^(?:(?:cpu|case)_|fan\.[a-z0-9]+\.)([a-z_]+)$`)
+var profileFieldRe = lazy.Regexp(`^(?:(?:cpu|case)_|fan\.[a-z0-9]+\.)([a-z_]+)$`)
 
 // isV1Setting says whether the key belongs to the v1 file format (a profile with only these leaves a v1 file v1).
 func isV1Setting(key string) bool {
@@ -148,7 +148,7 @@ func normalizeCurve(value string) (string, string, error) {
 
 func normalizeV2(key, value string) (string, string, error) {
 	field := key
-	if m := profileFieldRe.FindStringSubmatch(key); m != nil {
+	if m := profileFieldRe().FindStringSubmatch(key); m != nil {
 		field = m[1]
 	}
 	if field == "curve" && strings.HasPrefix(key, "fan.") {
@@ -254,8 +254,8 @@ func ExportProfile(c Config, model string, now time.Time) profile.Profile {
 }
 
 var (
-	nvmeDevPartRe = regexp.MustCompile(`^(nvme[0-9]+)(?:n[0-9]+)?(?:p[0-9]+)?$`)
-	diskIDRe      = regexp.MustCompile(`^[A-Za-z0-9_.:+-]{1,200}$`)
+	nvmeDevPartRe = lazy.Regexp(`^(nvme[0-9]+)(?:n[0-9]+)?(?:p[0-9]+)?$`)
+	diskIDRe      = lazy.Regexp(`^[A-Za-z0-9_.:+-]{1,200}$`)
 )
 
 // profileEnv is a variable so that tests can stand in for the NAS.
@@ -266,7 +266,7 @@ func nasEnv() profile.Env {
 	s := ReadSensors()
 	byDevice := func(dev string) (string, bool) {
 		dev = strings.TrimPrefix(dev, "/dev/")
-		if m := nvmeDevPartRe.FindStringSubmatch(dev); m != nil {
+		if m := nvmeDevPartRe().FindStringSubmatch(dev); m != nil {
 			for _, n := range s.NVMe {
 				if n.Name == m[1] {
 					return n.Name, true
@@ -293,7 +293,7 @@ func nasEnv() profile.Env {
 					}
 				}
 			}
-			if !diskIDRe.MatchString(id) {
+			if !diskIDRe().MatchString(id) {
 				return "", false
 			}
 			if target, err := filepath.EvalSymlinks(filepath.Join(diskByIDDir, id)); err == nil {

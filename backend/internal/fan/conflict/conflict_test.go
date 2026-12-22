@@ -9,7 +9,7 @@ import (
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/testenv"
 )
 
-func write(t *testing.T, path, content string) {
+func write(t testing.TB, path, content string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		t.Fatal(err)
@@ -19,7 +19,7 @@ func write(t *testing.T, path, content string) {
 	}
 }
 
-func roots(t *testing.T) Roots {
+func roots(t testing.TB) Roots {
 	d := t.TempDir()
 	return Roots{
 		PluginsBoot: filepath.Join(d, "boot"), PluginsWeb: filepath.Join(d, "web"), ProcModules: filepath.Join(d, "modules"),
@@ -39,6 +39,42 @@ func TestNothingFound(t *testing.T) {
 	if got := roots(t).Detect(); len(got) != 0 {
 		t.Fatalf("empty roots found %v", got)
 	}
+}
+
+func TestDaemonChecksMatchFullDetection(t *testing.T) {
+	r := cached(t)
+	check := func() {
+		t.Helper()
+		all := r.Detect()
+		fans := r.FanOwners()
+		if !reflect.DeepEqual(Blocking(fans, Fan), Blocking(all, Fan)) ||
+			!reflect.DeepEqual(Blocking(r.Daemons(), LED), Blocking(all, LED)) ||
+			Present(fans, Watchdog) != Present(all, Watchdog) || r.WatchdogOwned() != Present(all, Watchdog) {
+			t.Fatalf("daemon checks disagree with full scan: %v vs %v", fans, all)
+		}
+	}
+	for _, p := range plugins {
+		write(t, filepath.Join(r.PluginsBoot, p.id+".plg"), "installed")
+	}
+	write(t, filepath.Join(r.Hwmon, "hwmon0", "name"), "it8613\n")
+	write(t, filepath.Join(r.Hwmon, "hwmon0", "pwm1_enable"), "1\n")
+	check()
+	for i, d := range daemons {
+		proc(t, r, 100+i, "/bin/bash\x00/bin/"+d.arg+"\x00")
+	}
+	check()
+	for _, m := range modules {
+		write(t, r.ProcModules, m.id+" 1 0 - Live 0x0\n")
+		check()
+		write(t, r.ProcModules, "")
+		path := filepath.Join(r.SysModule, m.id)
+		write(t, filepath.Join(path, "version"), "1")
+		check()
+		if err := os.RemoveAll(path); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check()
 }
 
 func TestPlugins(t *testing.T) {

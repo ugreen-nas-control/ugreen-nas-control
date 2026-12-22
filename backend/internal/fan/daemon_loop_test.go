@@ -77,12 +77,12 @@ func runLoopRead(t *testing.T, cfg string, clock time.Time, rivals []conflict.Co
 			t.Fatal(err)
 		}
 	}
-	oldTick, oldRead, oldNow, oldDet := tick, readSensors, now, detectConflicts
+	oldTick, oldRead, oldNow, oldDet := tick, readSensors, now, detectFanOwners
 	tick = 10 * time.Millisecond
 	readSensors = read
 	now = func() time.Time { return clock }
-	detectConflicts = func() []conflict.Conflict { return rivals }
-	t.Cleanup(func() { tick, readSensors, now, detectConflicts = oldTick, oldRead, oldNow, oldDet })
+	detectFanOwners = func() []conflict.Conflict { return rivals }
+	t.Cleanup(func() { tick, readSensors, now, detectFanOwners = oldTick, oldRead, oldNow, oldDet })
 
 	chip := &loopChip{writes: map[string][]byte{}}
 	done := make(chan error, 1)

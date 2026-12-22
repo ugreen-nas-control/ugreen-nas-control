@@ -151,7 +151,7 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 
 	applied := make([]string, bays+1)
 	blinking := make([]bool, bays+1)
-	counters := make([]string, bays+1)
+	counters := make([]activitySample, bays+1)
 	devices := make([]string, bays+1)
 	diskActivity := make([]activityReader, bays+1)
 	var netRX, netTX activityReader
@@ -163,7 +163,8 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 		netRX.close()
 		netTX.close()
 	}()
-	netWanted, netCounter := "", ""
+	netWanted := ""
+	var netCounter activitySample
 	netBlinking := false
 	netStatus := "activity"
 	speedOn := false
@@ -216,8 +217,14 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 	ticker := time.NewTicker(c.Tick)
 	defer ticker.Stop()
 
-	// waitTick sleeps one tick; false when the daemon was told to stop, after it handed the LEDs back.
-	waitTick := func() bool {
+	// With no activity LEDs, wake only for the next settings and disk status refresh.
+	// Keep counting in 200 ms units so the controller and rival checks stay on schedule.
+	step := 1
+	waitTick := func(ticks int) bool {
+		if ticks != step {
+			step = ticks
+			ticker.Reset(time.Duration(step) * c.Tick)
+		}
 		select {
 		case <-ctx.Done():
 			c.log("status daemon stopped")
@@ -234,14 +241,15 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 	var retryAt time.Time
 	retryIn := c.rejectBackoff()
 
-	for tick := 0; ; tick++ {
+	for tick := 0; ; tick += step {
 		if c.rejected.Load() && rejectedSince.IsZero() {
 			rejectedSince, retryAt = c.Now(), c.Now().Add(retryIn)
 			c.log(chip.RejectedMessage + "; the status daemon asks again in " + retryIn.String())
 		}
 		if !rejectedSince.IsZero() {
-			if c.Now().Before(retryAt) {
-				if !waitTick() {
+			if remaining := retryAt.Sub(c.Now()); remaining > 0 {
+				// No LED work can run until the next probe. Cancellation still wakes the loop.
+				if !waitTick(max(1, int(remaining/c.Tick))) {
 					return 0
 				}
 				continue
@@ -445,69 +453,69 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 			}
 		}
 
+		pollNetwork := netDev != "" && netStatus == "activity" && netWanted != "off" && netWanted != "manual"
+		pollDisks := false
 		for bay := 1; bay <= bays; bay++ {
-			dev := devices[bay]
-			if dev == "" {
+			if devices[bay] == "" {
 				continue
 			}
 			// Dark, breathing during a parity check or in standby, or being identified: no activity blink.
 			if a := applied[bay]; a == "off" || a == "identify" || strings.HasPrefix(a, "breath|") || strings.HasPrefix(a, "pulse|") {
 				continue
 			}
+			blink := false
+			if activityOn != "0" {
+				pollDisks = true
+				line, ok := diskActivity[bay].line(counterBuf[:])
+				if !ok {
+					continue
+				}
+				reads, writes, ok := diskCounts(line)
+				if !ok {
+					continue
+				}
+				blink = counters[bay].changed(reads, writes)
+			}
+			if blink == blinking[bay] {
+				continue
+			}
+			// Identify can start between refreshes. Check its marker just before a write.
 			led := "disk" + strconv.Itoa(bay)
-			if exists(c.Env.IdentifyPrefix + led) {
-				continue
+			if !exists(c.Env.IdentifyPrefix + led) {
+				c.setActivity(led, blink)
+				blinking[bay] = blink
 			}
-
-			if activityOn == "0" {
-				if blinking[bay] {
-					c.quiet(func() { c.tool("set", led, "on") })
-					blinking[bay] = false
-				}
-				continue
-			}
-
-			line, ok := diskActivity[bay].line(counterBuf[:])
-			if !ok {
-				continue
-			}
-			f := splitRead(line, 6)
-			counter := f[0] + " " + f[4]
-
-			if counters[bay] != "" && counters[bay] != counter {
-				if !blinking[bay] {
-					c.quiet(func() { c.tool("set", led, "blink", activityOnMS, activityOffMS) })
-					blinking[bay] = true
-				}
-			} else if blinking[bay] {
-				c.quiet(func() { c.tool("set", led, "on") })
-				blinking[bay] = false
-			}
-			counters[bay] = counter
 		}
 
-		if netDev != "" && netStatus == "activity" && netWanted != "off" && netWanted != "manual" {
-			rx, ok1 := netRX.line(counterBuf[:])
-			tx, ok2 := netTX.line(counterBuf[:])
+		if pollNetwork {
+			rx, ok1 := netRX.value(counterBuf[:])
+			tx, ok2 := netTX.value(counterBuf[:])
 			if ok1 && ok2 {
-				counter := rx + " " + tx
-				if netCounter != "" && netCounter != counter {
-					if !netBlinking {
-						c.quiet(func() { c.tool("set", "netdev", "blink", activityOnMS, activityOffMS) })
-						netBlinking = true
-					}
-				} else if netBlinking {
-					c.quiet(func() { c.tool("set", "netdev", "on") })
-					netBlinking = false
+				if blink := netCounter.changed(rx, tx); blink != netBlinking {
+					c.setActivity("netdev", blink)
+					netBlinking = blink
 				}
-				netCounter = counter
 			}
 		}
 
-		if !waitTick() {
+		ticks := 1
+		if tick%25 == 0 && !pollDisks && !pollNetwork && !c.rejected.Load() {
+			ticks = 25
+		}
+		if !waitTick(ticks) {
 			return 0
 		}
 	}
+}
+
+func (c *Ctl) setActivity(led string, blink bool) {
+	c.quiet(func() {
+		if blink {
+			c.tool("set", led, "blink", activityOnMS, activityOffMS)
+		} else {
+			c.tool("set", led, "on")
+		}
+	})
 }
 
 func (c *Ctl) rejectBackoff() time.Duration {

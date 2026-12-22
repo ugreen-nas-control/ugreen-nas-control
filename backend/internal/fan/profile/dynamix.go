@@ -2,17 +2,18 @@ package profile
 
 import (
 	"fmt"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/ugreen-nas-control/ugreen-nas-control/internal/lazy"
 )
 
 // Dynamix System Autofan: one dynamix.system.autofan{,N}.cfg per fan, input = the hottest drive, one temperature range.
 
 var (
-	dynFileRe = regexp.MustCompile(`^dynamix\.system\.autofan[0-9]*\.cfg$`)
-	dynOptRe  = regexp.MustCompile(`-([ltTm])\s+([0-9]+)`)
+	dynFileRe = lazy.Regexp(`^dynamix\.system\.autofan[0-9]*\.cfg$`)
+	dynOptRe  = lazy.Regexp(`-([ltTm])\s+([0-9]+)`)
 )
 
 var dynReasons = map[string]string{
@@ -39,7 +40,7 @@ func ParseDynamix(files map[string][]byte, env Env, rules Rules) (*Result, error
 		if err := CheckText(files[name]); err != nil {
 			return nil, fmt.Errorf("%s: %v", name, err)
 		}
-		if !dynFileRe.MatchString(name) {
+		if !dynFileRe().MatchString(name) {
 			continue
 		}
 		kv := parseKV(files[name])
@@ -123,7 +124,7 @@ func (b *dynBlock) checkOptions(r *Result) {
 	if opts == "" {
 		return
 	}
-	for _, m := range dynOptRe.FindAllStringSubmatch(opts, -1) {
+	for _, m := range dynOptRe().FindAllStringSubmatch(opts, -1) {
 		n, _ := strconv.Atoi(m[2])
 		var want int
 		switch m[1] {

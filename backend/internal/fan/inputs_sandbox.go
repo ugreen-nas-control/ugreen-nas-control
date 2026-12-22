@@ -100,7 +100,7 @@ func firstLine(path string) (string, error) {
 // Trust model: /boot is vfat on Unraid, where files have no owner and no execute bit, so neither is checked and the
 // script runs through its interpreter. Whoever can write the flash already controls the boot config.
 func checkScript(name string) ([]string, error) {
-	if !scriptRe.MatchString(name) {
+	if !scriptRe().MatchString(name) {
 		return nil, fmt.Errorf("%q is not a valid script name (a-z, 0-9, _ and -, up to 32)", name)
 	}
 	dir, err := os.Lstat(sensorsDir)
@@ -140,7 +140,7 @@ func ScriptNames() []string {
 	entries, _ := os.ReadDir(sensorsDir)
 	var names []string
 	for _, e := range entries {
-		if scriptRe.MatchString(e.Name()) {
+		if scriptRe().MatchString(e.Name()) {
 			names = append(names, e.Name())
 		}
 	}

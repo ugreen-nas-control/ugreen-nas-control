@@ -144,6 +144,20 @@ func TestNightWindow(t *testing.T) {
 	}
 }
 
+func TestChipHelperProcessorLimit(t *testing.T) {
+	for _, tc := range []struct{ parent, want string }{{"", "1"}, {"3", "3"}} {
+		t.Setenv("GOMAXPROCS", tc.parent)
+		var out strings.Builder
+		helper := ExecChip{Path: "printenv"}
+		if rc := helper.Exec([]string{"GOMAXPROCS"}, &out, nil); rc != 0 || strings.TrimSpace(out.String()) != tc.want {
+			t.Fatalf("parent %q: helper exited %d, output %q", tc.parent, rc, out.String())
+		}
+		if os.Getenv("GOMAXPROCS") != tc.parent {
+			t.Fatal("changed the parent environment")
+		}
+	}
+}
+
 func TestEffectiveBrightness(t *testing.T) {
 	r := newRig(t, "DXP6800 Pro")
 	r.config("night_brightness=\"40\"\n")

@@ -61,6 +61,11 @@ func (e ExecChip) Exec(args []string, stdout, stderr io.Writer) int {
 	ctx, cancel := context.WithTimeout(context.Background(), chipTimeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, e.Path, append(slices.Clone(e.Prefix), args...)...)
+	// Each LED change starts a short, serial helper. Set its Go scheduler size
+	// before runtime startup, without changing the environment of other tools.
+	if os.Getenv("GOMAXPROCS") == "" {
+		cmd.Env = append(os.Environ(), "GOMAXPROCS=1")
+	}
 	cmd.WaitDelay = time.Second
 	cmd.Stdout = stdout
 	cmd.Stderr = stderr
