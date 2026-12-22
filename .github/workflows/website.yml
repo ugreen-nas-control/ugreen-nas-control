@@ -6,7 +6,7 @@ name: 'Website (GitHub Pages)'
 #   /next/  branch next (development)
 # A branch that does not exist or has no docs/site/build.ts is skipped. Needs Pages enabled with Source = "GitHub Actions".
 #
-# Runs on every push to the two branches, on demand and, as a dry run that deploys nothing, on pull requests touching the site, web or this workflow. A release calls this workflow (release.yml, job `pages`) with
+# Runs on every push to the two branches, on demand and, as a dry run that deploys nothing, on pull requests touching the site, web or this workflow. A release dispatches this workflow (release.yml, job `pages`) with
 # `ref` = the release commit, which replaces main in the root stream. The demo shows each stream's own plugin.
 on:
   push:
@@ -25,19 +25,12 @@ on:
         description: Commit to build the root stream from (default is the head of main)
         default: ''
         type: string
-  workflow_call:
-    inputs:
-      ref:
-        description: Commit to build the root stream from
-        required: true
-        type: string
-
 permissions: {}
 
-# A release call (workflow_call; github.workflow then names the caller, Release (manual)) has its own group, so a push never cancels it: the release waits on it and a cancelled call would leave the release a draft.
-# Builds of pushes and dispatches queue in `pages`, a newer one replaces a pending older one. The deploy job has its own group `pages-deploy` for all events: deployments never overlap.
+# A dispatch with a root ref has its own queue so a push cannot replace a pending release.
+# Deployments share a lock and reject a superseded Next installer before it reaches Pages.
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.number) || github.workflow == 'Release (manual)' && 'pages-release' || 'pages' }}
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.number) || github.event_name == 'workflow_dispatch' && inputs.ref != '' && 'pages-release' || 'pages' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -47,6 +40,9 @@ jobs:
     timeout-minutes: 55
     permissions:
       contents: read
+    outputs:
+      next_version: ${{ steps.next.outputs.version }}
+      next_manifest_sha256: ${{ steps.next.outputs.manifest_sha256 }}
     env:
       MAIN_REF: ${{ inputs.ref }}
       REPO: ${{ github.repository }}
@@ -91,6 +87,7 @@ jobs:
       # Next channel: the plg, its archive and checksums go into /next/ of this deployment (only the current build is hosted).
       # Off unless the repository variable NEXT_CHANNEL_ENABLED is "true". Version X.(Y+1).0-next.<run number>: Unraid compares as text, so run numbers only go up.
       - name: Build the next channel
+        id: next
         if: github.event_name != 'pull_request' && vars.NEXT_CHANNEL_ENABLED == 'true'
         run: |
           # shellcheck disable=SC2016
@@ -105,6 +102,12 @@ jobs:
             cp .build/dist/ugreen-nas-control-*.tar.xz .build/dist/ugreen-nas-control.plg "$dest/"
             (cd "$dest" && sha256sum -- ugreen-nas-control-*.tar.xz ugreen-nas-control.plg > SHA256SUMS)
           '
+          candidate="$RUNNER_TEMP/pages/next/ugreen-nas-control.plg"
+          # A repository with no next branch has no installer to deploy.
+          [ -f "$candidate" ] || exit 0
+          version="$(sed -n 's/^<!ENTITY version *"\([0-9]\.[0-9]\.[0-9]-next\.[0-9]\{6\}\)">$/\1/p' "$candidate")"
+          [ -n "$version" ] || { echo "::error::Invalid candidate Next version."; exit 1; }
+          printf 'version=%s\nmanifest_sha256=%s\n' "$version" "$(sha256sum "$candidate" | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
       # The attest job (not this one, which runs PR code) signs the next channel files
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name != 'pull_request' && vars.NEXT_CHANNEL_ENABLED == 'true'
@@ -142,6 +145,31 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Guard the published Next version
+        if: needs.build.outputs.next_version != ''
+        env:
+          NEXT_VERSION: ${{ needs.build.outputs.next_version }}
+          NEXT_MANIFEST_SHA256: ${{ needs.build.outputs.next_manifest_sha256 }}
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          owner=${GITHUB_REPOSITORY%%/*}
+          live="$RUNNER_TEMP/live-next.plg"
+          url="https://${owner,,}.github.io/${GITHUB_REPOSITORY#*/}/next/ugreen-nas-control.plg"
+          status="$(curl -sSL --retry 2 --max-time 25 -H 'Cache-Control: no-cache' \
+            --output "$live" --write-out '%{http_code}' "$url?run=$GITHUB_RUN_ID&attempt=$GITHUB_RUN_ATTEMPT")"
+          case "$status" in
+            404) exit 0 ;; # Next has not been published or was disabled.
+            200) ;;
+            *) echo "::error::Unable to verify the live Next version (HTTP $status)."; exit 1 ;;
+          esac
+          current="$(sed -n 's/^<!ENTITY version *"\([0-9]\.[0-9]\.[0-9]-next\.[0-9]\{6\}\)">$/\1/p' "$live")"
+          [ -n "$current" ] || { echo "::error::Invalid live Next version."; exit 1; }
+          if [[ "$NEXT_VERSION" < "$current" ]] ||
+             { [[ "$NEXT_VERSION" == "$current" ]] && ! printf '%s  %s\n' "$NEXT_MANIFEST_SHA256" "$live" | sha256sum --check --status; }; then
+            echo "::error::Refusing to replace live Next $current with $NEXT_VERSION. Start a new deployment to allocate a new version."
+            exit 1
+          fi
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 

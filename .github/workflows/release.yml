@@ -214,18 +214,29 @@ jobs:
           nix develop .#release -c bun plugin/tools/release.ts fetch "$TAG" .build/assets
           nix develop .#release -c bun plugin/tools/release.ts verify .build/assets
 
-  # Site deploy of the merge commit (website.yml). The release stays a draft until it succeeded; a re-run retries it.
+  # Dispatch the Website workflow itself so Next uses its run number, even during a stable release.
+  # The release stays a draft until this exact deployment succeeds.
   pages:
     needs: verify
     if: ${{ github.repository == 'ugreen-nas-control/ugreen-nas-control' && (needs.verify.outputs.state == 'draft') }}
-    uses: ./.github/workflows/website.yml # zizmor: ignore[self-repository] actionlint rejects the $/ form
-    with:
-      ref: ${{ github.sha }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
     permissions:
-      contents: read
-      pages: write
-      id-token: write
-      attestations: write
+      actions: write
+      checks: read
+    steps:
+      - name: Deploy the release through Website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run="$(
+            jq -nc --arg sha "$GITHUB_SHA" '{ref: "main", inputs: {ref: $sha}, return_run_details: true}' |
+              gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/website.yml/dispatches" --input - |
+              jq -er '.workflow_run_id | numbers'
+          )"
+          echo "Website deployment: https://github.com/${GITHUB_REPOSITORY}/actions/runs/$run"
+          gh run watch "$run" --repo "$GITHUB_REPOSITORY" --exit-status --interval 10
 
   publish:
     needs: [check, verify, pages]
