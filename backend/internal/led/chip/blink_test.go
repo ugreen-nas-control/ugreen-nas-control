@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"slices"
 	"sync"
 	"testing"
 )
@@ -75,6 +76,40 @@ func (b *blinkResetBus) change(id, command byte, params [4]byte) error {
 		b.color[id] = fmt.Sprintf("%d %d %d", params[0], params[1], params[2])
 	}
 	return nil
+}
+
+func TestGTApplyValidatesBeforeOpeningAndVerifiesEachWrite(t *testing.T) {
+	oldBus, oldLayout := openLedBus, getLayout()
+	t.Cleanup(func() { openLedBus = oldBus; SetLayout(oldLayout) })
+	SetLayout("gt")
+	b := &blinkResetBus{brightness: map[byte]int{}, dropWrites: 1}
+	opens := 0
+	openLedBus = func(string, bool) (ledBus, error) {
+		opens++
+		return b, nil
+	}
+	var out, errw bytes.Buffer
+	for _, args := range [][]string{
+		{"apply", "all", "1", "2", "3", "4"},
+		{"apply", "disk1", "1", "2", "3"},
+		{"apply", "disk1", "1", "2", "3", "256"},
+		{"apply", "disk1", "1", "2", "3", "4", "blink", "100", "100"},
+		{"apply", "disk1", "1", "2", "3", "4", "breath", "1500", "bad"},
+	} {
+		if Run(args, &out, &errw) == 0 || opens != 0 {
+			t.Fatalf("invalid group %v accepted or opened the bus", args)
+		}
+	}
+	args := []string{"apply", "disk1", "1", "2", "3", "4", "breath", "1500", "1500"}
+	errw.Reset()
+	if rc := Run(args, &out, &errw); rc != 0 || opens != 1 || b.reads != 4 ||
+		!slices.Equal(b.writes, []byte{cmdColor, cmdColor, cmdBrightness, cmdBreath}) {
+		t.Fatalf("rc=%d opens=%d reads=%d writes=%v err=%s", rc, opens, b.reads, b.writes, errw.String())
+	}
+	b.writes, b.failWrite = nil, cmdBrightness
+	if Run(args, &out, &errw) == 0 || !slices.Equal(b.writes, []byte{cmdColor, cmdBrightness}) {
+		t.Fatalf("continued after failed brightness write: %v", b.writes)
+	}
 }
 
 func TestGTBlinkPreservesEachBrightness(t *testing.T) {

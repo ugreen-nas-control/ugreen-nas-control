@@ -71,13 +71,40 @@ func (b *rejectingBus) status(name string) (ledStatus, error) {
 func (b *rejectingBus) close()          {}
 func (b *rejectingBus) busPath() string { return "/dev/i2c-0" }
 
+type partialBus struct{ blinkResetBus }
+
+func (b *partialBus) status(name string) (ledStatus, error) {
+	if name == "disk2" {
+		return ledStatus{}, errors.New("no answer")
+	}
+	return b.blinkResetBus.status(name)
+}
+
+func TestPartialGetSkipsOnlyMissingLEDs(t *testing.T) {
+	saved := openLedBus
+	openLedBus = func(string, bool) (ledBus, error) { return &partialBus{}, nil }
+	t.Cleanup(func() { openLedBus = saved })
+	var out, errw bytes.Buffer
+	const names = "disk1,disk2,disk3"
+	if Run([]string{"--plain", "get", names}, &out, &errw) == 0 {
+		t.Fatal("ordinary named reads must fail on a missing LED")
+	}
+	if rc := Run([]string{"--plain", "--partial", "get", names}, &out, &errw); rc != 0 ||
+		!strings.HasPrefix(out.String(), "disk1 ") || !strings.Contains(out.String(), "\ndisk3 ") || strings.Count(out.String(), "\n") != 2 {
+		t.Fatalf("rc=%d partial output %q", rc, out.String())
+	}
+}
+
 func TestCommandsExitWithRejectedCode(t *testing.T) {
 	bus := &rejectingBus{}
 	saved := openLedBus
 	openLedBus = func(string, bool) (ledBus, error) { return bus, nil }
 	t.Cleanup(func() { openLedBus = saved })
 
-	for _, args := range [][]string{{"probe"}, {"get", "power"}, {"get", "all"}, {"set", "power", "on"}} {
+	for _, args := range [][]string{
+		{"probe"}, {"get", "power"}, {"get", "all"}, {"set", "power", "on"},
+		{"--plain", "--partial", "get", "netdev,disk1"}, {"apply", "disk1", "1", "2", "3", "4", "on"},
+	} {
 		var out, errOut bytes.Buffer
 		if rc := Run(args, &out, &errOut); rc != ExitRejected {
 			t.Errorf("%v: exit %d, want %d (stderr %q)", args, rc, ExitRejected, errOut.String())
@@ -87,7 +114,7 @@ func TestCommandsExitWithRejectedCode(t *testing.T) {
 		}
 	}
 
-	if bus.statusCalls > 3 {
+	if bus.statusCalls > 4 {
 		t.Errorf("probe and get stop at the first LED: %d status calls", bus.statusCalls)
 	}
 }

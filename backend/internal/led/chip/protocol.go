@@ -298,6 +298,32 @@ func parseMs(arg string) (int, error) {
 	return n, nil
 }
 
+type ledWrite struct {
+	command byte
+	params  [4]byte
+}
+
+// The daemon sends R G B brightness [on | breath on_ms off_ms] for one LED.
+// Validate the whole request before opening the bus. Standby pulses start separately.
+func buildLook(args []string) ([]ledWrite, error) {
+	if len(args) < 4 || (len(args) > 4 && args[4] != "on" && args[4] != "breath") {
+		return nil, errors.New("expected R G B brightness [on | breath on_ms off_ms]")
+	}
+	steps := [][]string{{"color", args[0], args[1], args[2]}, {"brightness", args[3]}}
+	if len(args) > 4 {
+		steps = append(steps, args[4:])
+	}
+	writes := make([]ledWrite, 0, len(steps))
+	for _, step := range steps {
+		command, params, err := buildPlainCommand(step)
+		if err != nil {
+			return nil, err
+		}
+		writes = append(writes, ledWrite{command, params})
+	}
+	return writes, nil
+}
+
 // buildCommand turns "color 255 0 0", "brightness 128", "on", "off",
 // "blink 500 500" or "breath 1200 900" into a controller command.
 func buildCommand(args []string) (byte, [4]byte, error) {
