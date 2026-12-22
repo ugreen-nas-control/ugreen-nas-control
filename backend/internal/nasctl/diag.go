@@ -242,7 +242,11 @@ func ledSection(d LEDDiag) Section {
 		if b.Present {
 			kind = orDash(b.Kind)
 		}
-		l = append(l, fmt.Sprintf("bay %d: ata%d  %s  slot %s", b.Bay, b.Port, kind, slot))
+		port := "unmapped"
+		if b.Port > 0 {
+			port = fmt.Sprintf("ata%d", b.Port)
+		}
+		l = append(l, fmt.Sprintf("bay %d: %s  %s  slot %s", b.Bay, port, kind, slot))
 	}
 	if d.Skipped != "" {
 		l = append(l, "hardware reads skipped: "+d.Skipped)

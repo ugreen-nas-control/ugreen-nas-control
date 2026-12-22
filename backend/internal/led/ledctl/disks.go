@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ugreen-nas-control/ugreen-nas-control/internal/hw"
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/led/chip"
 )
 
@@ -378,7 +379,16 @@ func (c *Ctl) bayPortsLoad() []string {
 			c.bayPorts = []string{"ata1", "ata2", "ata3", "ata4", "ata5", "ata6"}
 		}
 	case globMatch("DXP6800*", c.product):
-		c.bayPorts = []string{"ata3", "ata4", "ata5", "ata6", "ata1", "ata2"}
+		if ports := hw.DXP6800PlusBayPorts(c.product, c.Env.SysATA, c.Env.SysPCI); ports != nil {
+			c.bayPorts = make([]string, len(ports))
+			for i, port := range ports {
+				if port > 0 {
+					c.bayPorts[i] = "ata" + strconv.Itoa(port)
+				}
+			}
+		} else {
+			c.bayPorts = []string{"ata3", "ata4", "ata5", "ata6", "ata1", "ata2"}
+		}
 	default:
 		c.bayPorts = []string{}
 		for i := 1; i <= c.bays; i++ {
