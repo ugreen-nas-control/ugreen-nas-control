@@ -185,16 +185,23 @@ type Hardware struct {
 func ReadHardware() Hardware {
 	s := ReadSensors()
 	model := hw.ProductName(dmiDir)
-	l := layoutFor(model)
-	if chip.IdxLayout(model) != "" {
-		// iDX6011 / iDX6012 (Pro): the bays sit on two SATA controllers, so the ata numbers say nothing.
-		l = layout{bayPorts: idxBayPorts(model), otherSlot: "m2"}
-	}
+	l := currentLayout(model)
 	hw := Hardware{Model: model, Memory: readMemory(), NVMe: readNVMe(s, l), Net: readNet()}
 	if len(l.bayPorts) > 0 {
 		hw.Bays = readBays(s, l)
 	}
 	return hw
+}
+
+func currentLayout(model string) layout {
+	if chip.IdxLayout(model) != "" {
+		return layout{bayPorts: idxBayPorts(model), otherSlot: "m2"}
+	}
+	l := layoutFor(model)
+	if ports := hw.DXP6800PlusBayPorts(model, filepath.Join(sysDir, "class", "ata_port"), filepath.Join(sysDir, "bus", "pci", "devices")); ports != nil {
+		l.bayPorts = ports
+	}
+	return l
 }
 
 // idxBayPorts is the kernel's ata port of each bay of the iDX6011 / iDX6012, after UGREEN LED Control. Plain model:
@@ -578,8 +585,5 @@ func parseMaxLinkSpeed(out string) int {
 // BayPorts is the kernel's ata port of each bay, left to right ("DXP6800 Pro": 3, 4, 5, 6, 1, 2). Nil for a model
 // without a table.
 func BayPorts(model string) []int {
-	if chip.IdxLayout(model) != "" {
-		return idxBayPorts(model)
-	}
-	return layoutFor(model).bayPorts
+	return currentLayout(model).bayPorts
 }
