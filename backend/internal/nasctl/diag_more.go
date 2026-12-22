@@ -13,6 +13,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/fan"
+	"github.com/ugreen-nas-control/ugreen-nas-control/internal/lazy"
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/led/ledctl"
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/mqtt"
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/panel"
@@ -54,7 +55,7 @@ func dmiSection(dir string) Section {
 	return Section{Title: "DMI (no serial numbers, UUID or asset tags)", Body: strings.Join(l, "\n")}
 }
 
-var hwmonFileRe = regexp.MustCompile(`^(fan\d+_(input|label)|pwm\d+(_enable|_mode)?|temp\d+_(input|label))$`)
+var hwmonFileRe = lazy.Regexp(`^(fan\d+_(input|label)|pwm\d+(_enable|_mode)?|temp\d+_(input|label))$`)
 
 // hwmonSection lists every hwmon device with its fan, pwm and temperature entries and their current values.
 func hwmonSection(dir string) Section {
@@ -67,7 +68,7 @@ func hwmonSection(dir string) Section {
 		var vals []string
 		for _, f := range files {
 			b := filepath.Base(f)
-			if !hwmonFileRe.MatchString(b) {
+			if !hwmonFileRe().MatchString(b) {
 				continue
 			}
 			if v := readFirstLine(f); v != "" {
@@ -86,21 +87,21 @@ func hwmonSection(dir string) Section {
 	return Section{Title: "hwmon (fan, pwm and temperature entries)", Body: strings.Join(l, "\n")}
 }
 
-var numRe = regexp.MustCompile(`\d+`)
+var numRe = lazy.Regexp(`\d+`)
 
 // natural makes hwmon2 sort before hwmon10 and fan2 before fan10.
 func natural(s string) string {
-	return numRe.ReplaceAllStringFunc(s, func(n string) string { return fmt.Sprintf("%08s", n) })
+	return numRe().ReplaceAllStringFunc(s, func(n string) string { return fmt.Sprintf("%08s", n) })
 }
 
-var ioportsRe = regexp.MustCompile(`(?i)^\s*(002e|004e|0a[0-3][0-9a-f]|0290|0062|0066)\b|it8|ite|nct|super`)
+var ioportsRe = lazy.Regexp(`(?i)^\s*(002e|004e|0a[0-3][0-9a-f]|0290|0062|0066)\b|it8|ite|nct|super`)
 
 func ioportsSection(proc string) Section {
 	data, err := os.ReadFile(filepath.Join(proc, "ioports"))
 	if err != nil {
 		return Section{Title: "I/O ports", Err: err.Error()}
 	}
-	return Section{Title: "I/O ports (Super-I/O and EC ranges)", Body: orDashLines(filterLines(string(data), ioportsRe, 40), "no Super-I/O or EC range (002e, 004e, 0a00-0a3f, 0290, 0062, 0066) is claimed by a driver")}
+	return Section{Title: "I/O ports (Super-I/O and EC ranges)", Body: orDashLines(filterLines(string(data), ioportsRe(), 40), "no Super-I/O or EC range (002e, 004e, 0a00-0a3f, 0290, 0062, 0066) is claimed by a driver")}
 }
 
 func orDashLines(lines []string, none ...string) string {
@@ -128,13 +129,13 @@ func filterLines(text string, re *regexp.Regexp, n int) []string {
 }
 
 var (
-	dmesgRe = regexp.MustCompile(`(?i)it87|it86|\bite\b|nct67|super.?i/o|i2c|led_ugreen|ugreen`)
-	lspciRe = regexp.MustCompile(`(?i)smbus|i2c|sata|nvm|non-volatile|\bsas\b|raid|ethernet|network|isa bridge`)
+	dmesgRe = lazy.Regexp(`(?i)it87|it86|\bite\b|nct67|super.?i/o|i2c|led_ugreen|ugreen`)
+	lspciRe = lazy.Regexp(`(?i)smbus|i2c|sata|nvm|non-volatile|\bsas\b|raid|ethernet|network|isa bridge`)
 )
 
 func dmesgSection(a Anon, out string, err string) Section {
 	var lines []string
-	for _, l := range filterLines(out, dmesgRe, 40) {
+	for _, l := range filterLines(out, dmesgRe(), 40) {
 		lines = append(lines, cut(a.Line(l), 300))
 	}
 	return Section{Title: "dmesg (chip, I2C and UGREEN lines)", Body: orDashLines(lines), Err: err}
@@ -142,7 +143,7 @@ func dmesgSection(a Anon, out string, err string) Section {
 
 func lspciSection(a Anon, out, err string) Section {
 	var lines []string
-	for _, l := range filterLines(out, lspciRe, 40) {
+	for _, l := range filterLines(out, lspciRe(), 40) {
 		lines = append(lines, a.Text(l))
 	}
 	return Section{Title: "PCI (SMBus, storage, network; vendor:device IDs)", Body: orDashLines(lines), Err: err}
@@ -151,7 +152,7 @@ func lspciSection(a Anon, out, err string) Section {
 // Drive is one line of the drives summary, from Unraid's disks.ini.
 type Drive struct{ Role, Type, Transport, Rotational, Spundown, Temp, Status string }
 
-var iniSectionRe = regexp.MustCompile(`^\["?([^"\]]*)"?\]$`)
+var iniSectionRe = lazy.Regexp(`^\["?([^"\]]*)"?\]$`)
 
 // parseDrives keeps role, type, transport, rotational, spundown, temp and status per slot. No id, device, serial,
 // size or label; a pool name is chosen by the owner, so it shows as pool1, pool2.
@@ -171,7 +172,7 @@ func parseDrives(data []byte) []Drive {
 		case typ == "Cache" && name != "cache":
 			pool++
 			role = fmt.Sprintf("pool%d", pool)
-		case !slotRe.MatchString(name):
+		case !slotRe().MatchString(name):
 			role = "slot"
 		}
 		out = append(out, Drive{role, typ, cur["transport"], cur["rotational"], cur["spundown"], cur["temp"], cur["status"]})
@@ -179,7 +180,7 @@ func parseDrives(data []byte) []Drive {
 	}
 	for _, line := range strings.Split(string(data), "\n") {
 		line = strings.TrimSpace(line)
-		if m := iniSectionRe.FindStringSubmatch(line); m != nil {
+		if m := iniSectionRe().FindStringSubmatch(line); m != nil {
 			flush()
 			cur = map[string]string{}
 			continue
@@ -214,7 +215,7 @@ func drivesSection(data []byte, readErr error, unassigned bool) Section {
 
 // privateKeyRe: a key whose name says it holds a credential or an address; its value is never printed, whatever the
 // key tables say.
-var privateKeyRe = regexp.MustCompile(`(?i)pass|token|secret|user|host`)
+var privateKeyRe = lazy.Regexp(`(?i)pass|token|secret|user|host`)
 
 // keyClass says for one settings key whether it is known (a key the code reads, from the parsers' own tables) and
 // whether its value is private.
@@ -247,14 +248,14 @@ func ledCfgKey(k string) (known, private bool) {
 func cfgValues(data []byte) map[string]string {
 	last := map[string]string{}
 	for _, line := range strings.Split(string(data), "\n") {
-		if m := cfgLineRe.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
+		if m := cfgLineRe().FindStringSubmatch(strings.TrimSpace(line)); m != nil {
 			last[m[1]] = m[2]
 		}
 	}
 	return last
 }
 
-var cfgLineRe = regexp.MustCompile(`^([A-Za-z0-9_.]+)="(.*)"$`)
+var cfgLineRe = lazy.Regexp(`^([A-Za-z0-9_.]+)="(.*)"$`)
 
 // redactCfg lists the key="value" lines of a settings file, sorted; the last line of a key wins. A known key prints
 // its value. A private key prints only whether it is set, an unknown key prints "<hidden>". A fan input prints its
@@ -277,7 +278,7 @@ func redactCfg(data []byte, limit int, class keyClass) []string {
 		case !known:
 			out = append(out, k+": <hidden>")
 			continue
-		case private || privateKeyRe.MatchString(k):
+		case private || privateKeyRe().MatchString(k):
 			set := "(set)"
 			if v == "" {
 				set = "(empty)"
@@ -430,7 +431,7 @@ func plgVersions(dir string, names []string) map[string]string {
 	out := map[string]string{}
 	ver := entityRe("version")
 	for _, n := range names {
-		if !strings.HasSuffix(n, ".plg") || !pluginInterest.MatchString(n) {
+		if !strings.HasSuffix(n, ".plg") || !pluginInterest().MatchString(n) {
 			continue
 		}
 		if data, err := os.ReadFile(filepath.Join(dir, n)); err == nil {
@@ -443,7 +444,7 @@ func plgVersions(dir string, names []string) map[string]string {
 }
 
 // leftoverFolders: a plugin folder of a known LED/fan tool without its .plg is what an uninstall left behind.
-var leftoverRe = regexp.MustCompile(`(?i)ugreen|fanctrl|autofan|it87`)
+var leftoverRe = lazy.Regexp(`(?i)ugreen|fanctrl|autofan|it87`)
 
 func leftoverFolders(names []string) []string {
 	have := map[string]bool{}
@@ -453,7 +454,7 @@ func leftoverFolders(names []string) []string {
 	var out []string
 	for _, n := range names {
 		base := strings.TrimSuffix(n, "/")
-		if !strings.HasSuffix(n, "/") || base == "ugreen-nas-control" || !leftoverRe.MatchString(base) {
+		if !strings.HasSuffix(n, "/") || base == "ugreen-nas-control" || !leftoverRe().MatchString(base) {
 			continue
 		}
 		if !have[base+".plg"] {

@@ -58,6 +58,8 @@ type State struct {
 	Targets    map[string]int `json:"targets"`
 	Stalled    []string       `json:"stalled"`
 	ChipTemps  []*int         `json:"chip_temps"`
+	// AutoModeReassertions counts returns to automatic mode while IT8613E channels were already controlled.
+	AutoModeReassertions map[string]int `json:"auto_mode_reassertions,omitempty"`
 	// Conflict: another fan controller is running, so this daemon only reads (see yield). Unapplied is the
 	// emergency it would have answered with 100 %, left to the rival.
 	Conflict  []string `json:"conflict,omitempty"`
@@ -142,6 +144,9 @@ func Smooth(current, target int) int {
 }
 
 func saveBIOS(chip Fans) (Snapshot, error) {
+	if c, ok := chip.(*Chip); ok && c.probeModel {
+		return c.saveMappedBIOS()
+	}
 	if b, err := os.ReadFile(biosPath); err == nil {
 		var s Snapshot
 		if json.Unmarshal(b, &s) == nil && len(s) > 0 {
@@ -266,6 +271,8 @@ func runDaemon(chip Fans) (runErr error) {
 	}()
 
 	current := map[string]int{}
+	ite, _ := chip.(*Chip)
+	var autoMode autoModeEvents
 	zero := map[string]int{}
 	notified := map[string]bool{}
 	var calibCache tableCache
@@ -280,7 +287,7 @@ func runDaemon(chip Fans) (runErr error) {
 	defer func() {
 		if r := recover(); r != nil {
 			logf("fan control crashed: %v", r)
-			endFanControl(chip, bios, pet, conflict.Blocking(detectConflicts(), conflict.Fan), logf)
+			endFanControl(chip, bios, pet, conflict.Blocking(detectFanOwners(), conflict.Fan), logf)
 			runErr = fmt.Errorf("fan control crashed: %v", r)
 		}
 	}()
@@ -315,7 +322,7 @@ func runDaemon(chip Fans) (runErr error) {
 			lastMode = c.Mode
 		}
 
-		found := detectConflicts()
+		found := detectFanOwners()
 		rivals := conflict.Blocking(found, conflict.Fan)
 		pet.Yield = conflict.Present(found, conflict.Watchdog)
 		drives := map[string]Drive{} // what drove each fan this tick, for the history
@@ -428,7 +435,19 @@ func runDaemon(chip Fans) (runErr error) {
 			for _, ch := range chip.Outputs() {
 				attemptedWrite = true
 				next := plan.Out[ch.ID]
-				if err := chip.SetPWM(ch, percentToDuty(next, chip.MaxDuty())); err != nil {
+				duty := percentToDuty(next, chip.MaxDuty())
+				var err error
+				if ite != nil {
+					var wasAuto bool
+					wasAuto, err = ite.setPWM(ch, duty)
+					if err == nil {
+						_, controlled := current[ch.ID]
+						autoMode.observe(ch.ID, controlled, wasAuto, logf)
+					}
+				} else {
+					err = chip.SetPWM(ch, duty)
+				}
+				if err != nil {
 					werrs = append(werrs, fmt.Errorf("%s: %w", ch.ID, err))
 					delete(current, ch.ID)
 					continue
@@ -476,6 +495,7 @@ func runDaemon(chip Fans) (runErr error) {
 		}
 
 		hist.Record(sample)
+		st.AutoModeReassertions = autoMode.counts
 		if b, err := json.Marshal(st); err == nil {
 			_ = fsx.WriteFile(statePath, b, 0o644)
 		}
@@ -487,6 +507,28 @@ func runDaemon(chip Fans) (runErr error) {
 		case <-ticker.C:
 		}
 	}
+}
+
+type autoModeEvents struct {
+	active map[string]bool
+	counts map[string]int
+}
+
+func (e *autoModeEvents) observe(id string, controlled, wasAuto bool, logf func(string, ...any)) {
+	if !controlled || !wasAuto {
+		delete(e.active, id)
+		return
+	}
+	if e.active[id] {
+		return
+	}
+	if e.active == nil {
+		e.active = map[string]bool{}
+		e.counts = map[string]int{}
+	}
+	e.active[id] = true
+	e.counts[id]++
+	logf("%s returned to automatic mode; restored manual control", id)
 }
 
 type fanWriteLog struct {
@@ -571,11 +613,13 @@ func warmInputs(ctx context.Context, in InputSource, c Config, ids []string) {
 	}
 }
 
-// detectConflicts is a variable so that tests can stand in for the system.
-var detectConflicts = func() []conflict.Conflict {
+// Tests substitute the system checks independently of the status page.
+var detectConflicts = func() []conflict.Conflict { return conflict.Default().Detect() }
+var watchdogOwned = func() bool { return conflict.Default().WatchdogOwned() }
+var detectFanOwners = func() []conflict.Conflict {
 	r := conflict.Default()
 	r.Cache = rivalProcs
-	return r.Detect()
+	return r.FanOwners()
 }
 
 // rivalProcs keeps the kernel threads out of the per-tick /proc scan.
@@ -660,7 +704,7 @@ func (r sensorSource) Read(ctx context.Context, spec InputSpec) (float64, bool) 
 		}
 	case "disk_max", "disk_avg":
 		sum, n, hottest := 0, 0, 0
-		for _, d := range r.s.Disks {
+		for _, d := range r.s.DisksFor(spec.Disks) {
 			if d.Temp == nil || r.c.IgnoreDrives[d.Name] || len(spec.Disks) > 0 && !hasName(spec.Disks, d.Name) {
 				continue
 			}
@@ -766,7 +810,7 @@ func runWatchdogOnly(chip Fans) error {
 	ticker := time.NewTicker(tick)
 	defer ticker.Stop()
 	for {
-		pet.Yield = conflict.Present(detectConflicts(), conflict.Watchdog)
+		pet.Yield = watchdogOwned()
 		_ = withLock(func() error { petWatchdog(pet, chip, now(), logf); return nil })
 		select {
 		case <-stop:

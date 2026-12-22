@@ -63,11 +63,11 @@ func hardeningEnv(t *testing.T, cfg string) (chip *loopChip, start func() chan e
 	if err := os.WriteFile(configPath, []byte(cfg), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	oldTick, oldRead, oldDet, oldIn := tick, readSensors, detectConflicts, newInputSource
+	oldTick, oldRead, oldDet, oldIn := tick, readSensors, detectFanOwners, newInputSource
 	tick = 10 * time.Millisecond
 	readSensors = func() Sensors { return sens(45, 40) }
-	detectConflicts = func() []conflict.Conflict { return nil }
-	t.Cleanup(func() { tick, readSensors, detectConflicts, newInputSource = oldTick, oldRead, oldDet, oldIn })
+	detectFanOwners = func() []conflict.Conflict { return nil }
+	t.Cleanup(func() { tick, readSensors, detectFanOwners, newInputSource = oldTick, oldRead, oldDet, oldIn })
 	chip = &loopChip{writes: map[string][]byte{}}
 	return chip, func() chan error {
 		done := make(chan error, 1)
@@ -169,7 +169,7 @@ func TestLockTimeoutIsAFailedTick(t *testing.T) {
 	var held atomic.Bool
 	release := make(chan struct{})
 	var once sync.Once
-	detectConflicts = func() []conflict.Conflict {
+	detectFanOwners = func() []conflict.Conflict {
 		once.Do(func() { // the first tick: someone else takes the lock before the daemon does
 			locked := make(chan struct{})
 			go func() {

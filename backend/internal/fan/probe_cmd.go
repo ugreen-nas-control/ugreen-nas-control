@@ -130,11 +130,26 @@ func confirmProbe(choice map[string]string) (*FanMap, error) {
 	if err := m.validate(model); err != nil {
 		return nil, err
 	}
-	if err := writeJSONAtomic(fanMapPath, m); err != nil {
+	if err := replaceProbeMap(model, m); err != nil {
 		return nil, fmt.Errorf("cannot save %s: %w", fanMapPath, err)
 	}
 	_ = os.Remove(probeProposalPath)
 	return m, nil
+}
+
+func replaceProbeMap(model string, m *FanMap) error {
+	return withLock(func() error {
+		if err := requireProbeRestored(); err != nil {
+			return err
+		}
+		if err := pinMappedBIOS(model); err != nil {
+			return err
+		}
+		if m == nil {
+			return forgetMap()
+		}
+		return writeJSONAtomic(fanMapPath, m)
+	})
 }
 
 func forgetMap() error {
@@ -296,7 +311,12 @@ func ProbeCommand(args []string) {
 		}
 		printJSON(map[string]any{"ok": true, "map": m})
 	case "forget":
-		if err := forgetMap(); err != nil {
+		model := productName()
+		remove := forgetMap
+		if FanKind(model) == KindProbe && !isDXP2800GT(model) {
+			remove = func() error { return replaceProbeMap(model, nil) }
+		}
+		if err := remove(); err != nil {
 			fail(err)
 		}
 		fmt.Println("Fan map removed; fan control is off on this model until a new probe is confirmed.")

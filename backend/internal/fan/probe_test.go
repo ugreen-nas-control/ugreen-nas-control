@@ -10,16 +10,17 @@ import (
 	"time"
 )
 
-// isolate points every state file of the probe, the calibration and the fan map at a temp dir, and the DMI data at
-// the given model.
+// isolate points the probe and fan state at a temp dir and sets the DMI model.
 func isolate(t *testing.T, model string) string {
 	t.Helper()
 	dir := t.TempDir()
 	oldDMI, oldMap, oldState, oldProp, oldRestore := dmiDir, fanMapPath, probeStatePath, probeProposalPath, probeRestorePath
 	oldPause, oldLock, oldWdt, oldBackoff, oldMarker := calibPausePath, calibLockPath, watchdogStatePath, restoreBackoff, iteWdtMarkerPath
+	oldBIOS, oldHWLock := biosPath, lockPath
 	t.Cleanup(func() {
 		dmiDir, fanMapPath, probeStatePath, probeProposalPath, probeRestorePath = oldDMI, oldMap, oldState, oldProp, oldRestore
 		calibPausePath, calibLockPath, watchdogStatePath, restoreBackoff, iteWdtMarkerPath = oldPause, oldLock, oldWdt, oldBackoff, oldMarker
+		biosPath, lockPath = oldBIOS, oldHWLock
 	})
 	dmiDir = filepath.Join(dir, "dmi")
 	if err := os.MkdirAll(dmiDir, 0o755); err != nil {
@@ -29,6 +30,8 @@ func isolate(t *testing.T, model string) string {
 		t.Fatal(err)
 	}
 	fanMapPath = filepath.Join(dir, "fan_map.json")
+	biosPath = filepath.Join(dir, "bios")
+	lockPath = filepath.Join(dir, "hw.lock")
 	probeStatePath = filepath.Join(dir, "probe.json")
 	probeProposalPath = filepath.Join(dir, "proposal.json")
 	probeRestorePath = filepath.Join(dir, "restore.json")
@@ -373,8 +376,5 @@ func TestVendorHintsCompare(t *testing.T) {
 	}
 	if _, ag := compareHint("DXP6800 Pro", nil); ag != nil {
 		t.Error("no hint expected for a fixed model")
-	}
-	if FanKind("DXP480T Plus") != "" {
-		t.Error("DXP480T Plus must stay without fan control")
 	}
 }

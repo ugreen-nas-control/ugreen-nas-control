@@ -188,3 +188,42 @@ func BenchmarkSensorReader(b *testing.B) {
 		}
 	})
 }
+
+func BenchmarkDiskTemperatures(b *testing.B) {
+	var ini strings.Builder
+	for i := range 8 {
+		n := strconv.Itoa(i + 1)
+		ini.WriteString("[disk" + n + "]\nname=\"disk" + n + "\"\ndevice=\"sd" + string(rune('a'+i)) + "\"\nid=\"Drive_" + n + "\"\ntemp=\"38\"\nspundown=\"0\"\nrotational=\"1\"\n")
+		ini.WriteString("status=\"DISK_OK\"\nnumReads=\"100\"\nnumWrites=\"100\"\nnumErrors=\"0\"\nsize=\"8000000000\"\nfsType=\"xfs\"\nwarning=\"50\"\ncritical=\"60\"\n")
+	}
+	path := filepath.Join(b.TempDir(), "disks.ini")
+	if err := os.WriteFile(path, []byte(ini.String()), 0o600); err != nil {
+		b.Fatal(err)
+	}
+	for b.Loop() {
+		if got := readDisks(path); len(got) != 8 {
+			b.Fatalf("got %d disks", len(got))
+		}
+	}
+}
+
+func TestDiskINIFreshFields(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "disks.ini")
+	const drives = "device=\"before-section\"\n[disk1]\nname=\"disk1\"\ndevice=\"sda\"\nid=\"first\"\n" +
+		"rotational=\"0\"\nspundown=\"1\"\ntemp=\"30\"\ntemp=\"37\"\n[disk2]\nname=\"disk2\"\ndevice=\"sdb\"\n" +
+		"[cache]\ndevice=\"nvme0n1\"\n[parity]\ndevice=\"sdc\"\ntemp=\"999\""
+	if err := os.WriteFile(path, []byte(drives), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	temp := 37
+	want := []Disk{{Name: "disk1", Device: "sda", ID: "first", Temp: &temp, Standby: true}, {Name: "disk2", Device: "sdb", HDD: true}, {Device: "sdc", HDD: true}}
+	if got := readDisks(path); !reflect.DeepEqual(got, want) {
+		t.Fatalf("disks.ini = %+v, want %+v", got, want)
+	}
+	if err := os.WriteFile(path, []byte("[\"dev1\"]\nname=\"ignored\"\n device = \"sdb\"\n temp = \"42\""), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := readUnassigned(path, nil); len(got) != 1 || got[0].Name != "dev1" || got[0].Temp == nil || *got[0].Temp != 42 {
+		t.Fatalf("devs.ini = %+v", got)
+	}
+}

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"slices"
 	"sync"
 	"testing"
 )
@@ -77,6 +78,40 @@ func (b *blinkResetBus) change(id, command byte, params [4]byte) error {
 	return nil
 }
 
+func TestGTApplyValidatesBeforeOpeningAndVerifiesEachWrite(t *testing.T) {
+	oldBus, oldLayout := openLedBus, getLayout()
+	t.Cleanup(func() { openLedBus = oldBus; SetLayout(oldLayout) })
+	SetLayout("gt")
+	b := &blinkResetBus{brightness: map[byte]int{}, dropWrites: 1}
+	opens := 0
+	openLedBus = func(string, bool) (ledBus, error) {
+		opens++
+		return b, nil
+	}
+	var out, errw bytes.Buffer
+	for _, args := range [][]string{
+		{"apply", "all", "1", "2", "3", "4"},
+		{"apply", "disk1", "1", "2", "3"},
+		{"apply", "disk1", "1", "2", "3", "256"},
+		{"apply", "disk1", "1", "2", "3", "4", "blink", "100", "100"},
+		{"apply", "disk1", "1", "2", "3", "4", "breath", "1500", "bad"},
+	} {
+		if Run(args, &out, &errw) == 0 || opens != 0 {
+			t.Fatalf("invalid group %v accepted or opened the bus", args)
+		}
+	}
+	args := []string{"apply", "disk1", "1", "2", "3", "4", "breath", "1500", "1500"}
+	errw.Reset()
+	if rc := Run(args, &out, &errw); rc != 0 || opens != 1 || b.reads != 4 ||
+		!slices.Equal(b.writes, []byte{cmdColor, cmdColor, cmdBrightness, cmdBreath}) {
+		t.Fatalf("rc=%d opens=%d reads=%d writes=%v err=%s", rc, opens, b.reads, b.writes, errw.String())
+	}
+	b.writes, b.failWrite = nil, cmdBrightness
+	if Run(args, &out, &errw) == 0 || !slices.Equal(b.writes, []byte{cmdColor, cmdBrightness}) {
+		t.Fatalf("continued after failed brightness write: %v", b.writes)
+	}
+}
+
 func TestGTBlinkPreservesEachBrightness(t *testing.T) {
 	oldBus, oldLayout := openLedBus, getLayout()
 	t.Cleanup(func() { openLedBus = oldBus; SetLayout(oldLayout) })
@@ -109,15 +144,35 @@ func TestGTBlinkStopsOnReadOrRestoreFailure(t *testing.T) {
 	}
 }
 
-func TestOtherLayoutsDoNotUseGTBlinkWorkaround(t *testing.T) {
+func TestIdxProLANBlinkPreservesBrightness(t *testing.T) {
+	oldBus, oldLayout := openLedBus, getLayout()
+	t.Cleanup(func() { openLedBus = oldBus; SetLayout(oldLayout) })
+	SetLayout("idx-pro")
+	lan1, _ := ledID("netdev")
+	lan2, _ := ledID(lan2Name)
+	b := &blinkResetBus{brightness: map[byte]int{lan1: 20, lan2: 90}}
+	openLedBus = func(string, bool) (ledBus, error) { return b, nil }
+	var out, errw bytes.Buffer
+	if rc := Run([]string{"set", "netdev,netdev2", "blink", "100", "100"}, &out, &errw); rc != 0 {
+		t.Fatalf("rc %d: %s", rc, errw.String())
+	}
+	if b.brightness[lan1] != 20 || b.brightness[lan2] != 90 || b.mode[lan1] != "blink" || b.mode[lan2] != "blink" {
+		t.Fatalf("brightness %v, mode %v", b.brightness, b.mode)
+	}
+}
+
+func TestIdxProBlinkWorkaroundSkipsDisksAndReset(t *testing.T) {
 	oldBus, oldLayout := openLedBus, getLayout()
 	t.Cleanup(func() { openLedBus = oldBus; SetLayout(oldLayout) })
 	SetLayout("idx-pro")
 	b := &blinkResetBus{brightness: map[byte]int{3: 32}}
 	openLedBus = func(string, bool) (ledBus, error) { return b, nil }
 	var out, errw bytes.Buffer
-	if rc := Run([]string{"set", "disk1", "blink", "100", "100"}, &out, &errw); rc != 0 || b.reads != 0 || len(b.writes) != 1 {
-		t.Fatalf("rc %d reads %d writes %v: %s", rc, b.reads, b.writes, errw.String())
+	for _, args := range [][]string{{"set", "disk1", "blink", "100", "100"}, {"set", "netdev", "reset"}} {
+		b.writes = nil
+		if rc := Run(args, &out, &errw); rc != 0 || b.reads != 0 || len(b.writes) != 1 {
+			t.Fatalf("%v: rc %d reads %d writes %v: %s", args, rc, b.reads, b.writes, errw.String())
+		}
 	}
 }
 

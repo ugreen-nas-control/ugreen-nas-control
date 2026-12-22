@@ -48,7 +48,7 @@ func ParseUpload(_ string, b []byte, env Env, rules Rules) (*Result, error) {
 }
 
 func uploadName(kv map[string]string) string {
-	if n := kv["custom"]; fcNameRe.MatchString(n) {
+	if n := kv["custom"]; fcNameRe().MatchString(n) {
 		return n
 	}
 	return "upload"

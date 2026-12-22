@@ -2,6 +2,7 @@ package fan
 
 import (
 	"os"
+	"slices"
 	"testing"
 	"time"
 )
@@ -21,7 +22,7 @@ func TestFanKind(t *testing.T) {
 		"DXP2800": KindProbe, "DXP4800": KindProbe, "DXP4800 Plus": KindProbe, "DXP4800 Pro": KindProbe, "DXP8800 Plus": KindProbe,
 		"DXP2800 GT": KindProbe, "iDX6011": KindReadOnly, "iDX6012": KindReadOnly, "iDX6012 Pro": "", "DX4600 Pro": "", "": "",
 		"DXP6800": KindProbe, "DXP6800 Plus": KindProbe, "DXP8800": KindProbe, "DXP8800 Pro": KindProbe,
-		"DXP6800 Ultra": "", "DXP6800S": "", "DXP8800 Ultra": "", "DXP2800S": "", "DXP4800S": "", "DH2600": "", "DXP480T Plus": "",
+		"DXP6800 Ultra": "", "DXP6800S": "", "DXP8800 Ultra": "", "DXP2800S": "", "DXP4800S": "", "DH2600": "", "DXP480T Plus": KindProbe,
 	} {
 		if got := FanKind(model); got != want {
 			t.Errorf("%q: %q, want %q", model, got, want)
@@ -78,6 +79,34 @@ func TestConfirmWritesMapAndEnablesControl(t *testing.T) {
 	}
 	if err := requireSupportedModel(); err == nil {
 		t.Fatal("fan control must be off again after forgetting the map")
+	}
+}
+
+func TestDXP480TFansRequireConfirmedMap(t *testing.T) {
+	const model = "DXP480T Plus"
+	isolate(t, model)
+	if err := requireSupportedModel(); err == nil {
+		t.Fatal("fan control must stay off until the map is confirmed")
+	}
+	if WatchdogModel(model) {
+		t.Fatal("fan support must leave watchdog control off")
+	}
+
+	writeProposal(t, model, mapped("pwm2", "fan2"), mapped("pwm3", "fan3"), mapped("pwm4", "fan4"))
+	m, err := confirmProbe(map[string]string{"pwm2": "case", "pwm3": "cpu", "pwm4": "case"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []FanMapOutput{
+		{ID: "fan1", Role: "cpu", PWM: "pwm3", Tach: "fan3"},
+		{ID: "fan3", Role: "case", PWM: "pwm2", Tach: "fan2"},
+		{ID: "fan4", Role: "case", PWM: "pwm4", Tach: "fan4"},
+	}
+	if !slices.Equal(m.Outputs, want) {
+		t.Fatalf("map = %+v, want %+v", m.Outputs, want)
+	}
+	if err := requireSupportedModel(); err != nil {
+		t.Fatalf("after confirming: %v", err)
 	}
 }
 

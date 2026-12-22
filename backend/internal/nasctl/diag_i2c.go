@@ -4,10 +4,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"sort"
 	"strings"
+
+	"github.com/ugreen-nas-control/ugreen-nas-control/internal/lazy"
 )
 
 // I2CCtl is one PCI device that can host an I2C or SMBus adapter: Intel Serial IO I2C (class 0x0c80) or SMBus (0x0c05).
@@ -40,7 +41,7 @@ type I2CDiag struct {
 }
 
 var (
-	bdfRe       = regexp.MustCompile(`[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]`)
+	bdfRe       = lazy.Regexp(`[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]`)
 	i2cModNames = []string{"i2c_designware_platform", "i2c_designware_pci", "i2c_designware_core"}
 )
 
@@ -107,7 +108,7 @@ func (c *Ctl) i2cMCUs() []ACPIMCU {
 		}
 		m := ACPIMCU{ID: filepath.Base(d), HID: hid, Path: orDash(sysfsLine(filepath.Join(d, "path"))), Status: orDash(sysfsLine(filepath.Join(d, "status")))}
 		if resolved, err := filepath.EvalSymlinks(filepath.Join(d, "physical_node")); err == nil {
-			if all := bdfRe.FindAllString(resolved, -1); len(all) > 0 {
+			if all := bdfRe().FindAllString(resolved, -1); len(all) > 0 {
 				m.Parent = all[len(all)-1]
 			}
 		}

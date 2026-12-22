@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/fan"
+	"github.com/ugreen-nas-control/ugreen-nas-control/internal/lazy"
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/mqtt"
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/panel"
 )
@@ -27,9 +28,9 @@ import (
 type Anon struct{ Hostnames []string }
 
 var (
-	labelRe = regexp.MustCompile(`(?i)\b(serial(?:[ _-]?(?:number|no))?|s/n|sn|uuid|wwn|user(?:name)?|share|label)\b(\s*[=:]\s*)("[^"]*"|\S+)`)
-	mntRe   = regexp.MustCompile(`/mnt/[^\s"',;]+`)
-	tokenRe = regexp.MustCompile(`[A-Za-z0-9][A-Za-z0-9_-]{7,}`)
+	labelRe = lazy.Regexp(`(?i)\b(serial(?:[ _-]?(?:number|no))?|s/n|sn|uuid|wwn|user(?:name)?|share|label)\b(\s*[=:]\s*)("[^"]*"|\S+)`)
+	mntRe   = lazy.Regexp(`/mnt/[^\s"',;]+`)
+	tokenRe = lazy.Regexp(`[A-Za-z0-9][A-Za-z0-9_-]{7,}`)
 )
 
 // serialLike: a token of 8 or more characters with at least 3 digits and 2 capital letters (WD-WCC4N1234567,
@@ -61,13 +62,13 @@ func (a Anon) text(s string, ip bool) string {
 			s = replaceHost(re, s)
 		}
 	}
-	s = macRe.ReplaceAllString(s, "<removed>")
+	s = macRe().ReplaceAllString(s, "<removed>")
 	s = scrubIPv6(s)
 	if ip {
 		s = scrubIPv4(s)
 	}
-	s = labelRe.ReplaceAllString(s, "$1$2<removed>")
-	s = mntRe.ReplaceAllString(s, "/mnt/<removed>")
+	s = labelRe().ReplaceAllString(s, "$1$2<removed>")
+	s = mntRe().ReplaceAllString(s, "/mnt/<removed>")
 	return s
 }
 
@@ -80,7 +81,7 @@ func (a Anon) Meta(s string) string {
 // Line is Text plus the serial-looking tokens; for log lines, where nothing names a model on purpose.
 func (a Anon) Line(s string) string {
 	s = a.Text(s)
-	return tokenRe.ReplaceAllStringFunc(s, func(tok string) string {
+	return tokenRe().ReplaceAllStringFunc(s, func(tok string) string {
 		if serialLike(tok) {
 			return "<removed>"
 		}
@@ -187,7 +188,7 @@ func orDash(s string) string {
 	return s
 }
 
-var slotRe = regexp.MustCompile(`^(parity2?|disk\d{1,2}|cache|flash)$`)
+var slotRe = lazy.Regexp(`^(parity2?|disk\d{1,2}|cache|flash)$`)
 
 // slotNames are Unraid's slot names per bay (parity, disk1, ...); a pool name is chosen by the owner, so it shows as "pool".
 func slotNames(h fan.Hardware) []string {
@@ -198,7 +199,7 @@ func slotNames(h fan.Hardware) []string {
 			out[i] = "-"
 		case b.Role == "":
 			out[i] = "unassigned"
-		case slotRe.MatchString(b.Role):
+		case slotRe().MatchString(b.Role):
 			out[i] = b.Role
 		default:
 			out[i] = "pool"
@@ -242,7 +243,11 @@ func ledSection(d LEDDiag) Section {
 		if b.Present {
 			kind = orDash(b.Kind)
 		}
-		l = append(l, fmt.Sprintf("bay %d: ata%d  %s  slot %s", b.Bay, b.Port, kind, slot))
+		port := "unmapped"
+		if b.Port > 0 {
+			port = fmt.Sprintf("ata%d", b.Port)
+		}
+		l = append(l, fmt.Sprintf("bay %d: %s  %s  slot %s", b.Bay, port, kind, slot))
 	}
 	if d.Skipped != "" {
 		l = append(l, "hardware reads skipped: "+d.Skipped)
@@ -374,19 +379,20 @@ type fanStatus struct {
 		} `json:"not_connected"`
 	} `json:"sensors"`
 	Daemon *struct {
-		Mode       string         `json:"mode"`
-		Failsafe   string         `json:"failsafe"`
-		CPUTemp    *int           `json:"cpu_temp"`
-		CaseTemp   *int           `json:"case_temp"`
-		CaseFrom   string         `json:"case_from"`
-		CaseDriver string         `json:"case_driver"`
-		Targets    map[string]int `json:"targets"`
-		Stalled    []string       `json:"stalled"`
-		Conflict   []string       `json:"conflict"`
-		Unapplied  string         `json:"unapplied"`
-		Missing    []string       `json:"inputs_missing"`
-		Quiet      bool           `json:"quiet_active"`
-		Job        string         `json:"job"`
+		Mode                 string         `json:"mode"`
+		Failsafe             string         `json:"failsafe"`
+		CPUTemp              *int           `json:"cpu_temp"`
+		CaseTemp             *int           `json:"case_temp"`
+		CaseFrom             string         `json:"case_from"`
+		CaseDriver           string         `json:"case_driver"`
+		Targets              map[string]int `json:"targets"`
+		AutoModeReassertions map[string]int `json:"auto_mode_reassertions"`
+		Stalled              []string       `json:"stalled"`
+		Conflict             []string       `json:"conflict"`
+		Unapplied            string         `json:"unapplied"`
+		Missing              []string       `json:"inputs_missing"`
+		Quiet                bool           `json:"quiet_active"`
+		Job                  string         `json:"job"`
 	} `json:"daemon"`
 	Watchdog *struct {
 		Armed    bool   `json:"armed"`
@@ -470,6 +476,18 @@ func fanSection(d FanDiag) Section {
 			t = append(t, fmt.Sprintf("%s %d%%", k, dm.Targets[k]))
 		}
 		l = append(l, "targets: "+orDash(strings.Join(t, ", ")))
+		if len(dm.AutoModeReassertions) > 0 {
+			keys = keys[:0]
+			for k := range dm.AutoModeReassertions {
+				keys = append(keys, k)
+			}
+			sort.Strings(keys)
+			t = t[:0]
+			for _, k := range keys {
+				t = append(t, fmt.Sprintf("%s %d", k, dm.AutoModeReassertions[k]))
+			}
+			l = append(l, "automatic mode reassertions: "+strings.Join(t, ", "))
+		}
 		l = append(l, fmt.Sprintf("stalled: %s  inputs missing: %s  yielding to: %s  unapplied: %s",
 			orDash(strings.Join(dm.Stalled, ",")), orDash(strings.Join(dm.Missing, ",")), orDash(strings.Join(dm.Conflict, ",")), orDash(dm.Unapplied)))
 	} else {
@@ -541,14 +559,14 @@ type EnvDiag struct {
 }
 
 var (
-	pluginInterest = regexp.MustCompile(`(?i)ugreen|led|fan|it87|idx|dxp|sensor|temp|autofan`)
-	moduleInterest = regexp.MustCompile(`^(it87|it87_wdt|led_ugreen|i2c_i801|i2c_dev|i2c_smbus|i2c_designware.*|ugreen.*|ug_.*|leds_.*|coretemp|k10temp|nct6.*|jc42|drivetemp)$`)
+	pluginInterest = lazy.Regexp(`(?i)ugreen|led|fan|it87|idx|dxp|sensor|temp|autofan`)
+	moduleInterest = lazy.Regexp(`^(it87|it87_wdt|led_ugreen|i2c_i801|i2c_dev|i2c_smbus|i2c_designware.*|ugreen.*|ug_.*|leds_.*|coretemp|k10temp|nct6.*|jc42|drivetemp)$`)
 )
 
 func envSection(d EnvDiag) Section {
 	var plugins []string
 	for _, p := range d.Plugins {
-		if pluginInterest.MatchString(p) && !strings.Contains(p, "-backup-") {
+		if pluginInterest().MatchString(p) && !strings.Contains(p, "-backup-") {
 			if v := d.Versions[p]; v != "" {
 				p += " " + v
 			}
@@ -561,7 +579,7 @@ func envSection(d EnvDiag) Section {
 	}
 	var mods []string
 	for _, m := range d.Modules {
-		if moduleInterest.MatchString(m) {
+		if moduleInterest().MatchString(m) {
 			mods = append(mods, m)
 		}
 	}
@@ -571,13 +589,13 @@ func envSection(d EnvDiag) Section {
 	return Section{Title: "Environment", Body: strings.Join(l, "\n")}
 }
 
-var logTagRe = regexp.MustCompile(`\bugreen-[a-z0-9-]+(\[\d+\])?:`)
+var logTagRe = lazy.Regexp(`\bugreen-[a-z0-9-]+(\[\d+\])?:`)
 
 // logLines picks the last n lines that carry one of this plugin's syslog tags.
 func logLines(a Anon, text string, n int) []string {
 	var out []string
 	for _, line := range strings.Split(text, "\n") {
-		if logTagRe.MatchString(line) {
+		if logTagRe().MatchString(line) {
 			out = append(out, cut(a.Line(line), 300))
 		}
 	}
@@ -1094,7 +1112,7 @@ func (c *Ctl) diag(asJSON bool) int {
 }
 
 // pluginLineRe: the plugin manager's own lines and what the plugin's tools log on install, start and stop.
-var pluginLineRe = regexp.MustCompile(`(?i)plugin: .*ugreen-nas-control|ugreen-nas-control.*plugin|\bugreen-[a-z0-9-]+(\[\d+\])?: .*(install|start|stop|restart|reboot|shutdown|exit)`)
+var pluginLineRe = lazy.Regexp(`(?i)plugin: .*ugreen-nas-control|ugreen-nas-control.*plugin|\bugreen-[a-z0-9-]+(\[\d+\])?: .*(install|start|stop|restart|reboot|shutdown|exit)`)
 
 // guard runs fn and returns the panic as text, "" when fn returned normally.
 func guard(fn func()) (msg string) {

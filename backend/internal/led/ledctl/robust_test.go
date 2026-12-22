@@ -3,9 +3,11 @@ package ledctl
 import (
 	"context"
 	"fmt"
+	"os"
 	"strings"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/led/chip"
@@ -158,6 +160,23 @@ func TestDaemonBacksOffWhenControllerRejects(t *testing.T) {
 	}
 }
 
+func TestStatusReportsLPSSController(t *testing.T) {
+	r := newRig(t, "DXP2800")
+	r.chip.probeBus = "/dev/mem#lpss"
+
+	if rc := r.ctl("status"); rc != 0 {
+		t.Fatalf("rc = %d", rc)
+	}
+	for _, field := range []string{`"i2c_probe": "ok"`, `"i2c_bus": "/dev/mem#lpss"`} {
+		if !strings.Contains(r.out.String(), field) {
+			t.Errorf("status lacks %s:\n%s", field, r.out.String())
+		}
+	}
+	if bus := catState(r.env.BusCache); bus != `"/dev/mem#lpss"` {
+		t.Errorf("cached bus = %q", bus)
+	}
+}
+
 // ugreen-led-ctl status names the state in one field next to i2c_probe, and asks the chip tool only once.
 func TestStatusReportsRejectedController(t *testing.T) {
 	r := newRig(t, "DXP2800")
@@ -203,6 +222,42 @@ func TestListRetriesMissedAnswer(t *testing.T) {
 
 func diskINI(spundown, temp string) string {
 	return fmt.Sprintf("[disk1]\nname=\"disk1\"\ndevice=\"sda\"\nstatus=\"DISK_OK\"\nspundown=%q\ntemp=%q\nid=\"X_1\"\n[disk2]\nname=\"disk2\"\ndevice=\"sdb\"\nstatus=\"DISK_DSBL\"\n", spundown, temp)
+}
+
+func TestStandbyPulsesRestartTogetherOnJoin(t *testing.T) {
+	r := newRig(t, "DXP4800 Plus")
+	writeSystem(r)
+	r.config("standby_mode=\"pulse\"\n")
+	writeDisks := func(secondStandby string) {
+		r.write("disks.ini", fmt.Sprintf("[disk1]\nname=\"disk1\"\ndevice=\"sda\"\nstatus=\"DISK_OK\"\nspundown=\"1\"\n"+
+			"[disk2]\nname=\"disk2\"\ndevice=\"sdb\"\nstatus=\"DISK_OK\"\nspundown=%q\n", secondStandby))
+	}
+	writeDisks("0")
+	stop, clock := startDaemon(t, r)
+	pulses := func(led string) int {
+		return countCalls(r.chip.callList(), "set "+led+" breath 3000 3000")
+	}
+	waitFor(t, r, "first bay in standby", func() bool {
+		return pulses("disk1") == 1 && countCalls(r.chip.callList(), "set disk2 on") == 1
+	})
+
+	writeDisks("1")
+	waitFor(t, r, "both bays restart together", func() bool {
+		return pulses("disk1") >= 2 && pulses("disk2") >= 1
+	})
+	settle(t, r, clock)
+	if first, second := pulses("disk1"), pulses("disk2"); first != 2 || second != 1 {
+		t.Errorf("unchanged standby: got %d and %d pulse starts, want 2 and 1", first, second)
+	}
+
+	writeDisks("0")
+	waitFor(t, r, "second bay leaves standby", func() bool { return r.chip.get("disk2")[0] == "on" })
+	if rc := stop(); rc != 0 {
+		t.Fatalf("stop: %d", rc)
+	}
+	if got := pulses("disk1"); got != 2 {
+		t.Errorf("leaving standby restarted the first bay, got %d pulse starts", got)
+	}
 }
 
 // A disk that goes to standby, is read by SMART while down, wakes and sleeps again: the bay is dimmed while down,
@@ -353,6 +408,86 @@ func TestDaemonStopKeepsManualNetdev(t *testing.T) {
 	if s := r.chip.get("netdev"); s[0] != "breath" || s[2] != "9" {
 		t.Errorf("manual netdev = %v, want the saved breath", s)
 	}
+}
+
+func TestDaemonBundledHelper(t *testing.T) {
+	r := newRig(t, "DXP4800 GT")
+	r.c.Env.ToolFromEnv = false
+	r.c.showLED("disk1", "breath|0 120 255|204")
+	r.c.showLED("disk2", "pulse|255 160 0|204")
+	r.c.showLED("disk3", "off")
+	r.c.showLED("netdev", "steady|0 200 83|32")
+	if !strings.HasSuffix(catState(r.env.PhasePrefix+"disk1"), " 1500 1500") || exists(r.env.PhasePrefix+"disk2") {
+		t.Fatal("only the breathing LED should have a phase before standby pulses start")
+	}
+	applied := []string{"", "breath|0 120 255|204", "identify", "off", ""}
+	for _, net := range []string{"manual", "steady|0 200 83|32"} {
+		state, ok := r.c.ledsRead(applied, net)
+		if !ok || state["disk1"] == "" || state["disk3"] == "" || (state["netdev"] == "") != (net == "manual") {
+			t.Fatalf("managed LED state = %v, ok = %v", state, ok)
+		}
+	}
+	if _, ok := r.c.ledsRead([]string{"", "identify"}, "manual"); !ok {
+		t.Fatal("no managed LEDs should require no read")
+	}
+	want := "apply disk1 0 120 255 204 breath 1500 1500|apply disk2 255 160 0 204|set disk3 off|apply netdev 0 200 83 32 on|" +
+		"--plain --partial get disk1,disk3|--plain --partial get netdev,disk1,disk3"
+	if got := strings.Join(r.chip.callList(), "|"); got != want {
+		t.Fatalf("helper calls = %q, want %q", got, want)
+	}
+	r.chip.setRC(chip.ExitRejected)
+	r.c.showLED("disk4", "breath|0 120 255|204")
+	if !r.c.rejected.Load() || exists(r.env.PhasePrefix+"disk4") {
+		t.Fatal("a rejected group must back off without stamping a phase")
+	}
+}
+
+func TestDaemonResumesActivityAfterIdle(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		r := newRig(t, "DXP2800")
+		writeSystem(r)
+		r.config("activity_enabled=\"0\"\nnetdev_status=\"link\"\n")
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+		done := make(chan int, 1)
+		go func() { done <- r.c.daemonRun(ctx) }()
+		advance := func(d time.Duration) {
+			time.Sleep(d)
+			synctest.Wait()
+		}
+
+		synctest.Wait()
+		advance(30 * time.Second)
+		if n := countCalls(r.chip.callList(), "--plain get all"); n != 1 {
+			t.Fatalf("idle controller checks at 30 s = %d, want 1", n)
+		}
+		for _, led := range []string{"disk1", "netdev"} {
+			if countCalls(r.chip.callList(), "set "+led+" blink") != 0 {
+				t.Fatalf("%s blinked while activity was disabled", led)
+			}
+		}
+		r.write("leds.cfg", "activity_enabled=\"1\"\nnetdev_status=\"activity\"\n")
+		advance(5 * time.Second) // settings and baseline
+		r.write("run/identify-disk1", "active\n")
+		r.write("sys/block/sda/stat", "1 0 0 0 2\n")
+		r.write("sys/net/eth0/statistics/tx_bytes", "2\n")
+		advance(r.c.Tick)
+		if r.chip.get("netdev")[0] != "blink" || hasCall(r.chip.callList(), "set disk1 blink 100 100") {
+			t.Fatal("only the network LED should blink during Identify")
+		}
+		if err := os.Remove(r.env.IdentifyPrefix + "disk1"); err != nil {
+			t.Fatal(err)
+		}
+		r.write("sys/block/sda/stat", "1 0 0 0 3\n")
+		advance(r.c.Tick)
+		if r.chip.get("disk1")[0] != "blink" || r.chip.get("netdev")[0] != "on" {
+			t.Fatal("disk and network activity did not update on the next tick")
+		}
+		cancel()
+		if rc := <-done; rc != 0 {
+			t.Fatal(rc)
+		}
+	})
 }
 
 // A bay whose brightness is 0 (night mode "off", or disk1_brightness="0") stays dark when its disk is in standby:

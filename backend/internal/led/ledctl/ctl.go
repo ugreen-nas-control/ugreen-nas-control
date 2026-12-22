@@ -61,6 +61,11 @@ func (e ExecChip) Exec(args []string, stdout, stderr io.Writer) int {
 	ctx, cancel := context.WithTimeout(context.Background(), chipTimeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, e.Path, append(slices.Clone(e.Prefix), args...)...)
+	// Each LED change starts a short, serial helper. Set its Go scheduler size
+	// before runtime startup, without changing the environment of other tools.
+	if os.Getenv("GOMAXPROCS") == "" {
+		cmd.Env = append(os.Environ(), "GOMAXPROCS=1")
+	}
 	cmd.WaitDelay = time.Second
 	cmd.Stdout = stdout
 	cmd.Stderr = stderr
@@ -139,6 +144,7 @@ type Ctl struct {
 
 	// neighbours lists the kernel neighbour states of an address on an interface; New sets the rtnetlink reader.
 	neighbours func(dev, gateway string) ([]string, error)
+	ipv6Route  func() (dev, gateway string)
 
 	rejected atomic.Bool // the chip tool exited with chip.ExitRejected since the daemon last looked
 
@@ -157,6 +163,7 @@ type Ctl struct {
 
 	disks     map[string]string // sdX -> "<slot> <status> <spundown> <temp> <errors> <rotational> <warning> <critical> <id>"
 	standby   map[string]bool   // non-array devices from devs.ini
+	unTemp    map[string]string // their temperatures in °C, only while awake
 	devList   []string
 	devPath   map[string]string
 	serials   map[string]string
@@ -195,6 +202,7 @@ func New(env Env, chip Chip, run Runner, out, errw io.Writer) *Ctl {
 	}
 	if !env.NoNetlink {
 		c.neighbours = netlinkNeighbours
+		c.ipv6Route = netlinkIPv6Route
 	}
 	c.bays = bayCount(env.Product)
 	c.leds = []string{"power", "netdev"}

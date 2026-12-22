@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ugreen-nas-control/ugreen-nas-control/internal/hw"
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/led/chip"
 )
 
@@ -175,12 +176,17 @@ func (c *Ctl) disksLoad() {
 
 func (c *Ctl) unassignedStandbyLoad() {
 	c.standby = map[string]bool{}
+	c.unTemp = map[string]string{}
 	lines, _ := readLines(c.Env.DevsINI)
-	var device, spundown string
+	var device, spundown, temp string
 	flush := func() {
 		if device != "" && (spundown == "0" || spundown == "1") {
 			if _, exists := c.standby[device]; !exists {
 				c.standby[device] = spundown == "1"
+				// the temperature of a drive that is awake, for the bay data; a spun-down drive has none
+				if n, err := strconv.Atoi(temp); err == nil && n > 0 && n < 150 && spundown == "0" {
+					c.unTemp[device] = temp
+				}
 			}
 		}
 	}
@@ -188,7 +194,7 @@ func (c *Ctl) unassignedStandbyLoad() {
 		line = strings.TrimSpace(line)
 		if strings.HasPrefix(line, "[") {
 			flush()
-			device, spundown = "", ""
+			device, spundown, temp = "", "", ""
 			continue
 		}
 		key, value, ok := strings.Cut(line, "=")
@@ -207,6 +213,8 @@ func (c *Ctl) unassignedStandbyLoad() {
 			device = value
 		case "spundown":
 			spundown = value
+		case "temp":
+			temp = value
 		}
 	}
 	flush()
@@ -371,7 +379,16 @@ func (c *Ctl) bayPortsLoad() []string {
 			c.bayPorts = []string{"ata1", "ata2", "ata3", "ata4", "ata5", "ata6"}
 		}
 	case globMatch("DXP6800*", c.product):
-		c.bayPorts = []string{"ata3", "ata4", "ata5", "ata6", "ata1", "ata2"}
+		if ports := hw.DXP6800PlusBayPorts(c.product, c.Env.SysATA, c.Env.SysPCI); ports != nil {
+			c.bayPorts = make([]string, len(ports))
+			for i, port := range ports {
+				if port > 0 {
+					c.bayPorts[i] = "ata" + strconv.Itoa(port)
+				}
+			}
+		} else {
+			c.bayPorts = []string{"ata3", "ata4", "ata5", "ata6", "ata1", "ata2"}
+		}
 	default:
 		c.bayPorts = []string{}
 		for i := 1; i <= c.bays; i++ {
@@ -610,6 +627,9 @@ func (c *Ctl) baysJSON() {
 			slot = field(w, 1, "")
 			status = field(w, 2, "")
 			temp = field(w, 4, "-")
+			if _, assigned := c.disks[dev]; !assigned && c.unTemp[dev] != "" {
+				temp = c.unTemp[dev] // an unassigned drive: Unraid lists it in devs.ini
+			}
 			errs = field(w, 5, "0")
 			hot, maxT = c.tempLimits(field(w, 6, "1"), field(w, 7, "-"), field(w, 8, "-"))
 			if slot != "" {

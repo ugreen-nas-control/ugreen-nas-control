@@ -16,6 +16,7 @@ import (
 var (
 	hwmonDir = envOr("UGREEN_HWMON", "/sys/class/hwmon")
 	disksINI = envOr("UGREEN_DISKS_INI", "/var/local/emhttp/disks.ini")
+	devsINI  = envOr("UGREEN_DEVS_INI", "/var/local/emhttp/devs.ini")
 )
 
 func envOr(key, def string) string {
@@ -57,7 +58,10 @@ type Sensors struct {
 	NIC       []NICTemp `json:"nic"`
 	GPU       *int      `json:"gpu"`
 	Disks     []Disk    `json:"disks"`
-	Board     *int      `json:"board"` // mainboard temperature of the fan controller (EC, CS201x); never the ACPI zone
+	// Unassigned are drives Unraid lists in devs.ini but not in disks.ini (mounted with Unassigned Devices, named dev1, dev2 ...).
+	// They show their temperature in the case view; the curves read them only when an input names one (disk_max:dev1).
+	Unassigned []Disk `json:"unassigned,omitempty"`
+	Board      *int   `json:"board"` // mainboard temperature of the fan controller (EC, CS201x); never the ACPI zone
 	// ACPI is the acpitz zone. On UGREEN boards it holds a fixed BIOS value (about 28 °C, model reports #165, #266), so it
 	// is no measurement: shown as raw data only, never a fan input.
 	ACPI *int `json:"acpi_zone"`
@@ -366,6 +370,7 @@ func (p *sensorPlan) read() (s Sensors, ok bool) {
 	}
 
 	s.Disks = readDisks(disksINI)
+	s.Unassigned = readUnassigned(devsINI, s.Disks)
 	return s, ok
 }
 
@@ -403,48 +408,89 @@ func tempNumber(path string) int {
 	return n
 }
 
-// readDisks parses Unraid's disks.ini: [section] lines and key="value" lines.
-// NVMe devices are skipped; their own sensors are read above.
+// readDisks reads the array and pool drives from disks.ini. NVMe drives have their own sensors.
 func readDisks(path string) []Disk {
+	return readDiskINI(path, nil)
+}
+
+// readUnassigned takes the drive name from the section in devs.ini (dev1, dev2, ...).
+// Skip drives already in disks.ini and ignore the last temperature of a sleeping drive.
+func readUnassigned(path string, assigned []Disk) []Disk {
+	known := make(map[string]bool, len(assigned))
+	for _, d := range assigned {
+		known[d.Device] = true
+	}
+	return readDiskINI(path, known)
+}
+
+// A non-nil known set selects devs.ini. Keep only the fields we use, even on a large array.
+func readDiskINI(path string, known map[string]bool) []Disk {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return nil
 	}
-
+	unassigned := known != nil
 	var disks []Disk
-	var cur map[string]string
-
+	var d Disk
+	var temp string
+	inSection := false
 	flush := func() {
-		if cur == nil || cur["device"] == "" || strings.HasPrefix(cur["device"], "nvme") {
+		if d.Device == "" || strings.HasPrefix(d.Device, "nvme") || known[d.Device] || unassigned && d.Name == "" {
 			return
 		}
-		d := Disk{
-			Name:    cur["name"],
-			Device:  cur["device"],
-			ID:      cur["id"],
-			Standby: cur["spundown"] == "1",
-			HDD:     cur["rotational"] != "0",
-		}
-		if n, err := strconv.Atoi(cur["temp"]); err == nil && plausibleTemp(n) {
+		if n, err := strconv.Atoi(temp); err == nil && plausibleTemp(n) && (!unassigned || !d.Standby) {
 			d.Temp = &n
 		}
 		disks = append(disks, d)
 	}
 
-	for _, line := range strings.Split(string(b), "\n") {
+	for line := range strings.SplitSeq(string(b), "\n") {
 		line = strings.TrimSpace(line)
 		if strings.HasPrefix(line, "[") {
 			flush()
-			cur = map[string]string{}
+			d, temp, inSection = Disk{HDD: true}, "", true
+			if unassigned {
+				d.Name = strings.Trim(line, "[]\"")
+			}
 			continue
 		}
-		if key, value, ok := strings.Cut(line, "="); ok && cur != nil {
-			cur[key] = strings.Trim(value, `"`)
+		key, value, ok := strings.Cut(line, "=")
+		if !inSection || !ok {
+			continue
+		}
+		if unassigned {
+			key, value = strings.TrimSpace(key), strings.TrimSpace(value)
+		}
+		value = strings.Trim(value, `"`)
+		switch key {
+		case "name":
+			if !unassigned {
+				d.Name = value
+			}
+		case "device":
+			d.Device = value
+		case "id":
+			d.ID = value
+		case "temp":
+			temp = value
+		case "spundown":
+			d.Standby = value == "1"
+		case "rotational":
+			d.HDD = value != "0"
 		}
 	}
 	flush()
-
 	return disks
+}
+
+// DisksFor are the drives an input looks at: the array and cache drives, and with names also the unassigned ones among them.
+// An input without names keeps reading the array and cache drives only, so an unassigned drive never changes a curve by itself.
+func (s Sensors) DisksFor(names []string) []Disk {
+	if len(names) == 0 || len(s.Unassigned) == 0 {
+		return s.Disks
+	}
+	all := make([]Disk, 0, len(s.Disks)+len(s.Unassigned))
+	return append(append(all, s.Disks...), s.Unassigned...)
 }
 
 // Hottest disk and NVMe; nil when none reports a temperature.

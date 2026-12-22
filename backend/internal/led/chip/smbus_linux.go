@@ -70,9 +70,19 @@ func findBus() (string, error) { return findBusAt(controllerAddr, false) }
 
 func findBusAt(addr uintptr, force bool) (string, error) {
 	paths := nativeCandidates()
+	// The GT chooses its unbound DesignWare controller ahead of LPSS.
+	// Resolve that path before walking every ACPI device for an HT32.
+	if len(paths) == 0 {
+		if names, _ := dwControllers(); len(names) > 0 {
+			return dwPath, nil
+		}
+		if addr == controllerAddr && lpssAuto() {
+			return lpssPath, nil
+		}
+	}
 	var failures []error
 	var i801 []string
-	canLPSS := addr == controllerAddr && lpssAuto()
+	var canLPSS bool
 	i801NAK := map[string]bool{}
 	for _, path := range paths {
 		if _, err := os.Stat(path); err != nil {
@@ -96,6 +106,9 @@ func findBusAt(addr uintptr, force bool) (string, error) {
 		}
 		name, _ := os.ReadFile(filepath.Join(i2cSysBus, filepath.Base(path), "name"))
 		if strings.HasPrefix(string(name), "SMBus I801 adapter") {
+			if len(i801) == 0 {
+				canLPSS = lpssAuto()
+			}
 			i801 = append(i801, path)
 			// Preserve the existing fast NAK check on LPSS boards. Register retries on an
 			// empty I801 would otherwise add hundreds of milliseconds to every LED write.
@@ -115,13 +128,7 @@ func findBusAt(addr uintptr, force bool) (string, error) {
 		failures = append(failures, fmt.Errorf("%s: %w", path, err))
 	}
 
-	// A native adapter means the kernel owns that controller: don't bypass it through /dev/mem.
-	// The LPSS fallback keeps its existing ACPI/ownership checks and only follows a definite I801 NAK.
-	if len(paths) == 0 {
-		if names, _ := dwControllers(); len(names) > 0 {
-			return dwPath, nil
-		}
-	}
+	// With native adapters, LPSS still requires a definite NAK from every I801.
 	if canLPSS {
 		allNAK := len(i801) > 0
 		for _, path := range i801 {
@@ -129,7 +136,7 @@ func findBusAt(addr uintptr, force bool) (string, error) {
 				allNAK = false // busy, timed out or responding: never bypass it on a doubt
 			}
 		}
-		if len(paths) == 0 || allNAK {
+		if allNAK {
 			return lpssPath, nil
 		}
 	}

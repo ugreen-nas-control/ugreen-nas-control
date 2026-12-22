@@ -15,7 +15,12 @@ export default {
     led: 'power',
     caseView: 'full',
     caseVariant: 'rear480',
-    fan: null,
+    fan: {
+        chip: 'ITE IT8613E',
+        fans: { fan1: 'cpu', fan3: 'case', fan4: 'case' },
+        kind: 'probe',
+        minPctFloor: 25
+    },
     verified: {
         leds: {
             status: 'partial',
@@ -24,8 +29,10 @@ export default {
             note: 'Only the power LED works; the model has no drive bays. A 5.5.0 owner (#271) reports the LEDs do not work there: LED probe failed, 0 LEDs; the power LED blinks white at power-on.'
         },
         fans: {
-            status: 'unsupported',
-            note: "UGREEN's fan driver expects cpu on header 3 and case fans on headers 2 and 4; header 4 is unconfirmed, so there is no fan control."
+            status: 'community',
+            by: 'mash2k3 (PR 431)',
+            ref: 'https://github.com/ugreen-nas-control/ugreen-nas-control/pull/431#issuecomment-7715640549',
+            note: 'Hardware-verified by the owner on Unraid 7.4.1 with local builds from next at f2b7750. The confirmed probe mapped the CPU to PWM 3 and the case fans to PWM 2 and 4. Fan regulation worked and BIOS duty and enable values returned after both stops in a same-boot remap, a CPU-hot probe abort and forgetting the map via the CLI. The probe must be confirmed before fan control starts.'
         },
         case: {
             status: 'partial',

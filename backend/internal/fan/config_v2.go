@@ -2,10 +2,11 @@ package fan
 
 import (
 	"fmt"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/ugreen-nas-control/ugreen-nas-control/internal/lazy"
 )
 
 // The v2 settings (cfg_version="2"): per group and per channel tuning, input choice, quiet hours and job rules.
@@ -59,10 +60,10 @@ type Job struct {
 var (
 	groupFields = []string{"input", "deadband", "start_pct", "start_ms", "min_run", "up_step", "down_step", "on_missing", "allow_off"}
 	dayNames    = [7]string{"mon", "tue", "wed", "thu", "fri", "sat", "sun"}
-	hhmmRe      = regexp.MustCompile(`^([01][0-9]|2[0-3]):([0-5][0-9])$`)
-	scriptRe    = regexp.MustCompile(`^[a-z0-9_-]{1,32}$`)
-	ifaceRe     = regexp.MustCompile(`^[A-Za-z0-9_.@-]{1,15}$`)
-	channelRe   = regexp.MustCompile(`^fan\.([a-z0-9]+)\.([a-z_]+)$`)
+	hhmmRe      = lazy.Regexp(`^([01][0-9]|2[0-3]):([0-5][0-9])$`)
+	scriptRe    = lazy.Regexp(`^[a-z0-9_-]{1,32}$`)
+	ifaceRe     = lazy.Regexp(`^[A-Za-z0-9_.@-]{1,15}$`)
+	channelRe   = lazy.Regexp(`^fan\.([a-z0-9]+)\.([a-z_]+)$`)
 )
 
 // deriveGroups fills the groups from the v1 globals, so a config without v2 keys changes nothing.
@@ -156,7 +157,7 @@ func (c *Config) setV2(key, val string, preset bool) error {
 	case "job_parity_pct":
 		return setInt(&c.Parity.Pct, val, 1, 100)
 	}
-	if m := channelRe.FindStringSubmatch(key); m != nil {
+	if m := channelRe().FindStringSubmatch(key); m != nil {
 		if _, ok := roles[m[1]]; !ok || !isGroupField(m[2]) && m[2] != "curve" {
 			return errUnknownKey
 		}
@@ -260,7 +261,7 @@ func setEnum(dst *string, val string, allowed ...string) error {
 }
 
 func setClock(dst *int, val string) error {
-	m := hhmmRe.FindStringSubmatch(val)
+	m := hhmmRe().FindStringSubmatch(val)
 	if m == nil {
 		return fmt.Errorf("%q is not HH:MM", val)
 	}
@@ -337,7 +338,7 @@ func parseInput(s string, top bool) (InputSpec, error) {
 		}
 		seen := map[string]bool{}
 		for _, name := range strings.Split(arg, "+") {
-			if !driveNameRe.MatchString(name) || len(in.Disks) >= 32 {
+			if !driveNameRe().MatchString(name) || len(in.Disks) >= 32 {
 				return InputSpec{}, fmt.Errorf("input %q: bad drive list", s)
 			}
 			if !seen[name] {
@@ -347,11 +348,11 @@ func parseInput(s string, top bool) (InputSpec, error) {
 		}
 		return in, nil
 	case "nic":
-		if hasArg && ifaceRe.MatchString(arg) {
+		if hasArg && ifaceRe().MatchString(arg) {
 			return InputSpec{Kind: kind, Name: arg}, nil
 		}
 	case "script":
-		if hasArg && scriptRe.MatchString(arg) {
+		if hasArg && scriptRe().MatchString(arg) {
 			return InputSpec{Kind: kind, Name: arg}, nil
 		}
 	case "max":

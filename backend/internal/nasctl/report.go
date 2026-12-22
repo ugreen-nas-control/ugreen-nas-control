@@ -7,13 +7,13 @@ import (
 	"net/netip"
 	"os"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
 
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/fan"
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/fan/conflict"
+	"github.com/ugreen-nas-control/ugreen-nas-control/internal/lazy"
 )
 
 // Report is what a model report needs and nothing that identifies the NAS or its owner: no serial numbers, MAC or
@@ -101,14 +101,14 @@ type Inputs struct {
 }
 
 var (
-	macRe      = regexp.MustCompile(`(?i)\b[0-9a-f]{2}(?:([:-])[0-9a-f]{2}){5}\b`)
-	ipv4Re     = regexp.MustCompile(`[0-9A-Za-z.]*\d{1,3}(?:\.\d{1,3}){3}[0-9A-Za-z.]*`)
-	ipv6CandRe = regexp.MustCompile(`[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*`)
+	macRe      = lazy.Regexp(`(?i)\b[0-9a-f]{2}(?:([:-])[0-9a-f]{2}){5}\b`)
+	ipv4Re     = lazy.Regexp(`[0-9A-Za-z.]*\d{1,3}(?:\.\d{1,3}){3}[0-9A-Za-z.]*`)
+	ipv6CandRe = lazy.Regexp(`[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*`)
 )
 
 // scrub is the last line of defence: a MAC or IP address in any text value is cut out.
 func scrub(s string) string {
-	s = macRe.ReplaceAllString(s, "<removed>")
+	s = macRe().ReplaceAllString(s, "<removed>")
 	s = scrubIPv6(s)
 	s = scrubIPv4(s)
 	return strings.TrimSpace(s)
@@ -123,12 +123,12 @@ func readFirstLine(path string) string {
 	return scrub(line)
 }
 
-var versionRe = regexp.MustCompile(`(?m)<!ENTITY\s+version\s+"([^"]+)"`)
+var versionRe = lazy.Regexp(`(?m)<!ENTITY\s+version\s+"([^"]+)"`)
 
 // pluginVersion reads the version entity of the installed .plg (a "-next." version is the next channel).
 func pluginVersion(boot string) string {
 	if data, err := os.ReadFile(filepath.Join(boot, "ugreen-nas-control.plg")); err == nil {
-		if m := versionRe.FindSubmatch(data); m != nil {
+		if m := versionRe().FindSubmatch(data); m != nil {
 			return scrub(string(m[1]))
 		}
 	}
@@ -275,7 +275,7 @@ func (c *Ctl) report() int {
 // scrubIPv4 replaces IPv4 addresses: four dotted numbers of 0-255 without leading zeros, standing alone (not part
 // of a longer dotted or alphanumeric token), so versions such as 1.00.00.05 and V1.0.0.12 stay.
 func scrubIPv4(s string) string {
-	return ipv4Re.ReplaceAllStringFunc(s, func(tok string) string {
+	return ipv4Re().ReplaceAllStringFunc(s, func(tok string) string {
 		core := strings.Trim(tok, ".")
 		if isIPv4(core) {
 			return strings.Replace(tok, core, "<removed>", 1)
@@ -304,7 +304,7 @@ func isIPv4(tok string) bool {
 func scrubIPv6(s string) string {
 	var b strings.Builder
 	last := 0
-	for _, m := range ipv6CandRe.FindAllStringIndex(s, -1) {
+	for _, m := range ipv6CandRe().FindAllStringIndex(s, -1) {
 		start, end := m[0], m[1]
 		cand := s[start:end]
 		if _, err := netip.ParseAddr(cand); err != nil {

@@ -14,7 +14,7 @@ import (
 
 var (
 	busI2CRe = regexp.MustCompile(`"bus": "/dev/i2c-([0-9]*)"`)
-	busMemRe = regexp.MustCompile(`"bus": "(/dev/mem|/dev/port)"`)
+	busMemRe = regexp.MustCompile(`"bus": "(/dev/mem#lpss|/dev/mem|/dev/port)"`)
 )
 
 // statusJSON is what the web UI expects: brightness 0 while off, effect none|blink|breath.

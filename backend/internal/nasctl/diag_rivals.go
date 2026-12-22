@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"sort"
 	"strings"
 
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/fan/conflict"
+	"github.com/ugreen-nas-control/ugreen-nas-control/internal/lazy"
 )
 
 // RivalProc is a rival process that runs now.
@@ -117,8 +117,8 @@ func rivalChecks(d RivalDiag) []string {
 }
 
 var (
-	cronToolRe   = regexp.MustCompile(`(?i)fanctrl\w*|autofan|ugreen[\w-]*|pwm\d*|i2cset|it87\w*|ugreen-leds\w*`)
-	scriptToolRe = regexp.MustCompile(`(?i)pwm\d*(_enable)?|i2cset|ugreen[\w-]*|it87\w*|fanctrl\w*`)
+	cronToolRe   = lazy.Regexp(`(?i)fanctrl\w*|autofan|ugreen[\w-]*|pwm\d*|i2cset|it87\w*|ugreen-leds\w*`)
+	scriptToolRe = lazy.Regexp(`(?i)pwm\d*(_enable)?|i2cset|ugreen[\w-]*|it87\w*|fanctrl\w*`)
 )
 
 // cronTools names the tools a cron file runs, never its command lines or its file name.
@@ -127,7 +127,7 @@ func cronTools(data []byte) string {
 	for _, line := range strings.Split(string(data), "\n") {
 		line = strings.TrimSpace(line)
 		if line != "" && !strings.HasPrefix(line, "#") {
-			found = append(found, cronToolRe.FindAllString(line, -1)...)
+			found = append(found, cronToolRe().FindAllString(line, -1)...)
 		}
 	}
 	return strings.Join(uniqueLower(found), ",")
@@ -180,7 +180,7 @@ func (c *Ctl) userScripts() []string {
 		if err != nil {
 			continue
 		}
-		tools := uniqueLower(scriptToolRe.FindAllString(string(data), -1))
+		tools := uniqueLower(scriptToolRe().FindAllString(string(data), -1))
 		if len(tools) == 0 {
 			continue
 		}

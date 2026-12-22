@@ -8,6 +8,81 @@ import (
 	"syscall"
 )
 
+func netlinkIPv6Route() (dev, gateway string) {
+	rib, err := syscall.NetlinkRIB(syscall.RTM_GETROUTE, syscall.AF_INET6)
+	if err != nil {
+		return "", ""
+	}
+	msgs, err := syscall.ParseNetlinkMessage(rib)
+	if err != nil {
+		return "", ""
+	}
+	index, addr := ipv6DefaultRoute(msgs)
+	if index == 0 {
+		return "", ""
+	}
+	iface, err := net.InterfaceByIndex(index)
+	if err != nil {
+		return "", ""
+	}
+	if addr.IsValid() && !addr.IsUnspecified() {
+		gateway = addr.String()
+	}
+	return iface.Name, gateway
+}
+
+// Use the main routing table, as IPv4 discovery does. A route limited to a source prefix
+// cannot be selected without a source address.
+func ipv6DefaultRoute(msgs []syscall.NetlinkMessage) (index int, gateway netip.Addr) {
+	var best uint32
+	for _, m := range msgs {
+		switch m.Header.Type {
+		case syscall.NLMSG_DONE:
+			return index, gateway
+		case syscall.NLMSG_ERROR:
+			return 0, netip.Addr{}
+		case syscall.RTM_NEWROUTE:
+		default:
+			continue
+		}
+		// struct rtmsg: family, destination/source prefix lengths, table and route type.
+		if len(m.Data) < syscall.SizeofRtMsg || m.Data[0] != syscall.AF_INET6 || m.Data[1] != 0 ||
+			m.Data[2] != 0 || m.Data[7] != syscall.RTN_UNICAST {
+			continue
+		}
+		attrs, err := syscall.ParseNetlinkRouteAttr(&m)
+		if err != nil {
+			continue
+		}
+		table := uint32(m.Data[4])
+		var output, metric uint32
+		var via netip.Addr
+		for _, attr := range attrs {
+			switch attr.Attr.Type {
+			case syscall.RTA_OIF, syscall.RTA_PRIORITY, syscall.RTA_TABLE:
+				if len(attr.Value) != 4 {
+					continue
+				}
+				value := binary.NativeEndian.Uint32(attr.Value)
+				switch attr.Attr.Type {
+				case syscall.RTA_OIF:
+					output = value
+				case syscall.RTA_PRIORITY:
+					metric = value
+				case syscall.RTA_TABLE:
+					table = value
+				}
+			case syscall.RTA_GATEWAY:
+				via, _ = netip.AddrFromSlice(attr.Value)
+			}
+		}
+		if table == syscall.RT_TABLE_MAIN && output != 0 && (index == 0 || metric < best) {
+			index, gateway, best = int(output), via, metric
+		}
+	}
+	return index, gateway
+}
+
 // Neighbour states of ndm_state, in the order `ip` prints them.
 var nudNames = []struct {
 	bit  uint16

@@ -63,7 +63,9 @@ type Chip struct {
 	Base     uint16
 	Channels []Channel
 	// floor is the lowest duty SetPWM writes (0 = none): models whose case fan stalls low never get less.
-	floor byte
+	floor      byte
+	probeModel bool
+	noFanMap   bool
 }
 
 // Detect finds an IT8613E through the Super-I/O config ports at 0x2e and
@@ -153,19 +155,25 @@ func (c *Chip) PWM(ch Channel) (duty byte, auto bool, err error) {
 }
 
 func (c *Chip) SetPWM(ch Channel, duty byte) error {
+	_, err := c.setPWM(ch, duty)
+	return err
+}
+
+func (c *Chip) setPWM(ch Channel, duty byte) (bool, error) {
 	if c.floor > 0 && duty < c.floor {
 		duty = c.floor
 	}
 	ctrl, err := c.Read(ch.Ctrl)
 	if err != nil {
-		return err
+		return false, err
 	}
-	if ctrl&ctrlAuto != 0 {
+	wasAuto := ctrl&ctrlAuto != 0
+	if wasAuto {
 		if err := c.Write(ch.Ctrl, ctrl&^ctrlAuto); err != nil {
-			return err
+			return false, err
 		}
 	}
-	return c.Write(ch.Duty, duty)
+	return wasAuto, c.Write(ch.Duty, duty)
 }
 
 func (c *Chip) Temps() []*int {
@@ -187,17 +195,22 @@ func (c *Chip) Temps() []*int {
 func (c *Chip) Snapshot() (Snapshot, error) {
 	s := Snapshot{}
 	for _, ch := range c.Channels {
-		ctrl, err := c.Read(ch.Ctrl)
+		value, err := c.snapshotPWM(ch)
 		if err != nil {
 			return nil, err
 		}
-		duty, err := c.Read(ch.Duty)
-		if err != nil {
-			return nil, err
-		}
-		s[snapKey(ch)] = [2]byte{ctrl, duty}
+		s[snapKey(ch)] = value
 	}
 	return s, nil
+}
+
+func (c *Chip) snapshotPWM(ch Channel) ([2]byte, error) {
+	ctrl, err := c.Read(ch.Ctrl)
+	if err != nil {
+		return [2]byte{}, err
+	}
+	duty, err := c.Read(ch.Duty)
+	return [2]byte{ctrl, duty}, err
 }
 
 // snapKey names a channel in a Snapshot. Header 4 used register 0x7f as control before; a snapshot from that build
@@ -209,25 +222,38 @@ func snapKey(ch Channel) string {
 	return ch.ID
 }
 
+func (c *Chip) savedPWM(s Snapshot, ch Channel, physical bool) ([2]byte, bool, error) {
+	key, oldKey := snapKey(ch), ch.ID
+	if physical {
+		key, oldKey = pwmSnapshotKey(ch), oldHeader4PWMKey(ch)
+	}
+	v, ok := s[key]
+	if ok || ch.Ctrl != iteCtrlHeader4 {
+		return v, ok, nil
+	}
+	// Older header 4 snapshots used 0x7f. Only the duty is valid for 0x1e, which goes back to automatic mode.
+	old, ok := s[oldKey]
+	if !ok {
+		return old, false, nil
+	}
+	cur, err := c.Read(ch.Ctrl)
+	return [2]byte{cur | ctrlAuto, old[1]}, true, err
+}
+
 // Restore writes every channel it can: one that fails does not keep the others in manual mode.
 func (c *Chip) Restore(s Snapshot) error {
 	var errs []error
+	physical := c.probeModel && hasPWMKeys(s)
 	for _, ch := range c.Channels {
-		v, ok := s[snapKey(ch)]
-		if !ok && ch.Ctrl == iteCtrlHeader4 {
-			// Older snapshot: its duty (0x7b) is valid, its control byte belonged to 0x7f and is never written to 0x1e.
-			// The header goes back to automatic mode, which is how UGREEN's driver hands it over too.
-			old, found := s[ch.ID]
-			if !found {
-				continue
+		v, ok, err := c.savedPWM(s, ch, physical)
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		if !ok {
+			if physical && !c.noFanMap {
+				errs = append(errs, fmt.Errorf("no saved BIOS settings for %s (PWM duty register %#x)", ch.ID, ch.Duty))
 			}
-			cur, err := c.Read(ch.Ctrl)
-			if err != nil {
-				errs = append(errs, err)
-				continue
-			}
-			v = [2]byte{cur | ctrlAuto, old[1]}
-		} else if !ok {
 			continue
 		}
 		if err := c.Write(ch.Duty, v[1]); err != nil {

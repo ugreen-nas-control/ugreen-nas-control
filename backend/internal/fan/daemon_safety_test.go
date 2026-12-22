@@ -61,12 +61,12 @@ func startSafetyDaemon(t *testing.T, chip Fans) chan error {
 	if err := os.WriteFile(configPath, []byte(v2Base), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	oldTick, oldRead, oldDet, oldBackoff := tick, readSensors, detectConflicts, restoreBackoff
+	oldTick, oldRead, oldDet, oldBackoff := tick, readSensors, detectFanOwners, restoreBackoff
 	tick, restoreBackoff = 10*time.Millisecond, time.Millisecond
 	readSensors = func() Sensors { return sens(95, 40) }
-	detectConflicts = func() []conflict.Conflict { return nil }
+	detectFanOwners = func() []conflict.Conflict { return nil }
 	t.Cleanup(func() {
-		tick, readSensors, detectConflicts, restoreBackoff, historyPath = oldTick, oldRead, oldDet, oldBackoff, oldHist
+		tick, readSensors, detectFanOwners, restoreBackoff, historyPath = oldTick, oldRead, oldDet, oldBackoff, oldHist
 	})
 	done := make(chan error, 1)
 	go func() { done <- runDaemon(chip) }()

@@ -38,29 +38,62 @@ func (c *Ctl) showLED(led, wanted string) {
 			return
 		}
 		kind, color, brightness := parseWanted(wanted)
-		c.tool(append([]string{"set", led, "color"}, strings.Fields(color)...)...)
-		c.tool("set", led, "brightness", brightness)
+		mode := []string{"set", led, "on"}
 		switch kind {
 		case "breath":
-			c.tool("set", led, "breath", "1500", "1500")
+			mode = []string{"set", led, "breath", "1500", "1500"}
 		case "pulse":
-			c.tool("set", led, "breath", "3000", "3000")
-		default:
-			c.tool("set", led, "on")
+			// Start standby pulses together after all the bays have been updated.
+			mode = nil
+		}
+		rgb := strings.Fields(color)
+		if c.Env.ToolFromEnv {
+			// External tools only implement the individual set commands.
+			c.tool(append([]string{"set", led, "color"}, rgb...)...)
+			c.tool("set", led, "brightness", brightness)
+			if mode != nil {
+				c.tool(mode...)
+			}
+			return
+		}
+		args := make([]string, 0, 9)
+		args = append(args, "apply", led)
+		args = append(args, rgb...)
+		args = append(args, brightness)
+		if mode != nil {
+			args = append(args, mode[2:]...)
+		}
+		if c.tool(args...) == 0 {
+			c.stampPhase(mode)
 		}
 	})
 }
 
-// ledState is what the controller reports per LED ("<mode> <brightness> <R> <G> <B> <on_ms> <off_ms>"),
-// from one `get all`. ok is false when the controller does not answer.
-func (c *Ctl) ledsRead() (state map[string]string, ok bool) {
-	out, rc := c.toolOut(false, "--plain", "get", "all")
+// ledsRead checks only LEDs the daemon will compare. An absent line means that
+// LED needs repair, even when the other LEDs answered.
+func (c *Ctl) ledsRead(applied []string, netWanted string) (state map[string]string, ok bool) {
+	names := make([]string, 0, len(applied))
+	if netWanted != "" && netWanted != "manual" {
+		names = append(names, "netdev")
+	}
+	for bay := 1; bay < len(applied); bay++ {
+		if applied[bay] != "" && applied[bay] != "identify" {
+			names = append(names, "disk"+strconv.Itoa(bay))
+		}
+	}
+	if len(names) == 0 {
+		return nil, true
+	}
+	args := []string{"--plain", "get", "all"}
+	if !c.Env.ToolFromEnv {
+		args = []string{"--plain", "--partial", "get", strings.Join(names, ",")}
+	}
+	out, rc := c.toolOut(false, args...)
 	if rc != 0 {
 		return nil, false
 	}
-	state = map[string]string{}
-	lines, _ := splitTerminated(strings.TrimRight(out, "\n") + "\n")
-	for _, line := range lines {
+	state = make(map[string]string, len(names))
+	for line := range strings.SplitSeq(strings.TrimRight(out, "\n"), "\n") {
 		f := splitRead(line, 2)
 		if f[0] != "" {
 			state[f[0]] = f[1]
@@ -151,7 +184,7 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 
 	applied := make([]string, bays+1)
 	blinking := make([]bool, bays+1)
-	counters := make([]string, bays+1)
+	counters := make([]activitySample, bays+1)
 	devices := make([]string, bays+1)
 	diskActivity := make([]activityReader, bays+1)
 	var netRX, netTX activityReader
@@ -163,7 +196,8 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 		netRX.close()
 		netTX.close()
 	}()
-	netWanted, netCounter := "", ""
+	netWanted := ""
+	var netCounter activitySample
 	netBlinking := false
 	netStatus := "activity"
 	speedOn := false
@@ -181,6 +215,9 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 	}
 	c.log("status daemon started (bays: " + strconv.Itoa(bays) + ", network: " + name + ")")
 	c.powerBoot()
+	if c.validLED("netdev2") && c.isNight() {
+		c.applyNight("netdev2")
+	}
 
 	// Every 30 s: link and gateway. The probe runs beside the LED loop.
 	ctx, cancel := context.WithCancel(ctx)
@@ -213,8 +250,14 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 	ticker := time.NewTicker(c.Tick)
 	defer ticker.Stop()
 
-	// waitTick sleeps one tick; false when the daemon was told to stop, after it handed the LEDs back.
-	waitTick := func() bool {
+	// With no activity LEDs, wake only for the next settings and disk status refresh.
+	// Keep counting in 200 ms units so the controller and rival checks stay on schedule.
+	step := 1
+	waitTick := func(ticks int) bool {
+		if ticks != step {
+			step = ticks
+			ticker.Reset(time.Duration(step) * c.Tick)
+		}
 		select {
 		case <-ctx.Done():
 			c.log("status daemon stopped")
@@ -231,14 +274,15 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 	var retryAt time.Time
 	retryIn := c.rejectBackoff()
 
-	for tick := 0; ; tick++ {
+	for tick := 0; ; tick += step {
 		if c.rejected.Load() && rejectedSince.IsZero() {
 			rejectedSince, retryAt = c.Now(), c.Now().Add(retryIn)
 			c.log(chip.RejectedMessage + "; the status daemon asks again in " + retryIn.String())
 		}
 		if !rejectedSince.IsZero() {
-			if c.Now().Before(retryAt) {
-				if !waitTick() {
+			if remaining := retryAt.Sub(c.Now()); remaining > 0 {
+				// No LED work can run until the next probe. Cancellation still wakes the loop.
+				if !waitTick(max(1, int(remaining/c.Tick))) {
 					return 0
 				}
 				continue
@@ -314,7 +358,7 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 			// everything would restart the breathing of every standby bay each time.
 			// A manual network LED is written once and then left alone (its effect may run).
 			if tick%150 == 0 && tick > 0 {
-				if state, ok := c.ledsRead(); ok {
+				if state, ok := c.ledsRead(applied, netWanted); ok {
 					for bay := 1; bay <= bays; bay++ {
 						if applied[bay] != "" && applied[bay] != "identify" &&
 							!ledMatches(state, "disk"+strconv.Itoa(bay), applied[bay], blinking[bay]) {
@@ -332,6 +376,7 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 				}
 			}
 
+			restartStandbyPulse := false
 			for bay := 1; bay <= bays; bay++ {
 				b := strconv.Itoa(bay)
 				dev := c.bayDevice(bay)
@@ -384,7 +429,18 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 					c.showLED("disk"+b, wanted)
 					applied[bay] = wanted
 					blinking[bay] = false
+					restartStandbyPulse = restartStandbyPulse || strings.HasPrefix(wanted, "pulse|")
 				}
+			}
+
+			if restartStandbyPulse {
+				c.quiet(func() {
+					for bay := 1; bay <= bays; bay++ {
+						if strings.HasPrefix(applied[bay], "pulse|") {
+							c.tool("set", "disk"+strconv.Itoa(bay), "breath", "3000", "3000")
+						}
+					}
+				})
 			}
 
 			if netStatus == "manual" {
@@ -430,69 +486,69 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 			}
 		}
 
+		pollNetwork := netDev != "" && netStatus == "activity" && netWanted != "off" && netWanted != "manual"
+		pollDisks := false
 		for bay := 1; bay <= bays; bay++ {
-			dev := devices[bay]
-			if dev == "" {
+			if devices[bay] == "" {
 				continue
 			}
 			// Dark, breathing during a parity check or in standby, or being identified: no activity blink.
 			if a := applied[bay]; a == "off" || a == "identify" || strings.HasPrefix(a, "breath|") || strings.HasPrefix(a, "pulse|") {
 				continue
 			}
+			blink := false
+			if activityOn != "0" {
+				pollDisks = true
+				line, ok := diskActivity[bay].line(counterBuf[:])
+				if !ok {
+					continue
+				}
+				reads, writes, ok := diskCounts(line)
+				if !ok {
+					continue
+				}
+				blink = counters[bay].changed(reads, writes)
+			}
+			if blink == blinking[bay] {
+				continue
+			}
+			// Identify can start between refreshes. Check its marker just before a write.
 			led := "disk" + strconv.Itoa(bay)
-			if exists(c.Env.IdentifyPrefix + led) {
-				continue
+			if !exists(c.Env.IdentifyPrefix + led) {
+				c.setActivity(led, blink)
+				blinking[bay] = blink
 			}
-
-			if activityOn == "0" {
-				if blinking[bay] {
-					c.quiet(func() { c.tool("set", led, "on") })
-					blinking[bay] = false
-				}
-				continue
-			}
-
-			line, ok := diskActivity[bay].line(counterBuf[:])
-			if !ok {
-				continue
-			}
-			f := splitRead(line, 6)
-			counter := f[0] + " " + f[4]
-
-			if counters[bay] != "" && counters[bay] != counter {
-				if !blinking[bay] {
-					c.quiet(func() { c.tool("set", led, "blink", activityOnMS, activityOffMS) })
-					blinking[bay] = true
-				}
-			} else if blinking[bay] {
-				c.quiet(func() { c.tool("set", led, "on") })
-				blinking[bay] = false
-			}
-			counters[bay] = counter
 		}
 
-		if netDev != "" && netStatus == "activity" && netWanted != "off" && netWanted != "manual" {
-			rx, ok1 := netRX.line(counterBuf[:])
-			tx, ok2 := netTX.line(counterBuf[:])
+		if pollNetwork {
+			rx, ok1 := netRX.value(counterBuf[:])
+			tx, ok2 := netTX.value(counterBuf[:])
 			if ok1 && ok2 {
-				counter := rx + " " + tx
-				if netCounter != "" && netCounter != counter {
-					if !netBlinking {
-						c.quiet(func() { c.tool("set", "netdev", "blink", activityOnMS, activityOffMS) })
-						netBlinking = true
-					}
-				} else if netBlinking {
-					c.quiet(func() { c.tool("set", "netdev", "on") })
-					netBlinking = false
+				if blink := netCounter.changed(rx, tx); blink != netBlinking {
+					c.setActivity("netdev", blink)
+					netBlinking = blink
 				}
-				netCounter = counter
 			}
 		}
 
-		if !waitTick() {
+		ticks := 1
+		if tick%25 == 0 && !pollDisks && !pollNetwork && !c.rejected.Load() {
+			ticks = 25
+		}
+		if !waitTick(ticks) {
 			return 0
 		}
 	}
+}
+
+func (c *Ctl) setActivity(led string, blink bool) {
+	c.quiet(func() {
+		if blink {
+			c.tool("set", led, "blink", activityOnMS, activityOffMS)
+		} else {
+			c.tool("set", led, "on")
+		}
+	})
 }
 
 func (c *Ctl) rejectBackoff() time.Duration {

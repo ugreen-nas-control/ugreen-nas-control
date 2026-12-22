@@ -350,13 +350,13 @@ func TestITEWatchdogWriteListIsStructural(t *testing.T) {
 func TestWatchdogOnlyDaemonFeedsWithoutFanMap(t *testing.T) {
 	r := newWdtRig(t, 1000, cfgSecondsKRST, true)
 	dir := t.TempDir()
-	oldLock, oldTick, oldNow, oldDet := lockPath, tick, now, detectConflicts
+	oldLock, oldTick, oldNow, oldDet := lockPath, tick, now, watchdogOwned
 	lockPath = filepath.Join(dir, "lock")
 	tick = 5 * time.Millisecond
 	var clock atomic.Int64
 	now = func() time.Time { return r.now.Add(time.Duration(clock.Add(1)) * 20 * time.Second) }
-	detectConflicts = func() []conflict.Conflict { return nil }
-	t.Cleanup(func() { lockPath, tick, now, detectConflicts = oldLock, oldTick, oldNow, oldDet })
+	watchdogOwned = func() bool { return false }
+	t.Cleanup(func() { lockPath, tick, now, watchdogOwned = oldLock, oldTick, oldNow, oldDet })
 
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, syscall.SIGTERM) // keeps a late signal from ending the test binary

@@ -115,6 +115,7 @@ func (c *cli) run(args []string) int {
 	busPath := flags.String("bus", "", "")
 	force := flags.Bool("force", false, "")
 	plain := flags.Bool("plain", false, "")
+	partial := flags.Bool("partial", false, "")
 	speed := flags.Int("speed", 2, "")
 	reverse := flags.Bool("reverse", false, "")
 	idleOnly := flags.Bool("idle-only", false, "")
@@ -127,6 +128,9 @@ func (c *cli) run(args []string) int {
 	args = flags.Args()
 
 	if len(args) == 0 || (args[0] != "probe" && args[0] != "scan" && args[0] != "cs201x" && args[0] != "lpss-probe" && len(args) < 2) {
+		return c.usageError()
+	}
+	if *partial && (!*plain || args[0] != "get") {
 		return c.usageError()
 	}
 
@@ -179,10 +183,19 @@ func (c *cli) run(args []string) int {
 	var leds []string
 	var command byte
 	var params [4]byte
+	var look []ledWrite
 
 	switch args[0] {
 	case "probe":
 		leds = ledNames
+	case "apply":
+		if _, err := ledID(args[1]); err != nil {
+			return c.fail(err)
+		}
+		var err error
+		if look, err = buildLook(args[2:]); err != nil {
+			return c.fail(err)
+		}
 	case "get", "set":
 		var err error
 		if leds, err = parseLeds(args[1]); err != nil {
@@ -224,8 +237,8 @@ func (c *cli) run(args []string) int {
 		for _, name := range leds {
 			s, err := b.status(name)
 			if err != nil {
-				// "all" lists what exists; a named LED that doesn't answer is an error.
-				if args[1] == "all" && !errors.Is(err, ErrRejected) {
+				// The daemon needs the same best-effort reads as "all" for its subset.
+				if (args[1] == "all" || *partial) && !errors.Is(err, ErrRejected) {
 					continue
 				}
 				return c.failErr(err)
@@ -244,11 +257,23 @@ func (c *cli) run(args []string) int {
 			c.printJSON(statuses)
 		}
 
+	case "apply":
+		name := args[1]
+		id, _ := ledID(name)
+		for _, w := range look {
+			if err := changeVerified(b, name, id, w.command, w.params); err != nil {
+				return c.failErr(fmt.Errorf("%s: %w", name, err))
+			}
+		}
+
 	case "set":
+		layout := getLayout()
 		for _, name := range leds {
 			id, _ := ledID(name)
 			var brightness byte
-			preserveBrightness := getLayout() == "gt" && command == cmdBlink
+			// A zero-timing blink command resets the effect. Leave that reset alone on the iDX6011 Pro.
+			idxLANBlink := layout == "idx-pro" && (name == "netdev" || name == lan2Name) && params != [4]byte{}
+			preserveBrightness := command == cmdBlink && (layout == "gt" || idxLANBlink)
 			if preserveBrightness {
 				before, err := b.status(name)
 				if err != nil {
@@ -259,7 +284,7 @@ func (c *cli) run(args []string) int {
 			if err := changeVerified(b, name, id, command, params); err != nil {
 				return c.failErr(fmt.Errorf("%s: %w", name, err))
 			}
-			// The DXP4800 GT MCU resets brightness to 180 when blink starts. The open bus holds the hardware lock.
+			// The open bus holds the hardware lock across the read, blink, and brightness restore.
 			if preserveBrightness {
 				if err := changeVerified(b, name, id, cmdBrightness, [4]byte{brightness}); err != nil {
 					return c.failErr(fmt.Errorf("%s: restore blink brightness: %w", name, err))

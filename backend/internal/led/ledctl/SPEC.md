@@ -115,13 +115,15 @@ The Go code reaches them through the `Runner` interface (`Chip` for the LED tool
 Every 5 s (tick 0, 25, ...): reload settings, disks.ini, device paths (and at most every 60 s the table), var.ini
 sync state, night mode; decide each bay `off | steady | breath | pulse` (error > SMART > parity check > temperature
 or own colour; standby dims/pulses); write only what differs from the last write; netdev by link/gateway/speed or
-hands off when `manual`. Every 30 s (tick 150, not at 0): compare with `get all` and rewrite LEDs that differ,
-foreign-monitor check (also at tick 0). Every tick: blink a bay/netdev while its counters move. SIGTERM: log
+hands off when `manual`. Every 30 s (tick 150, not at 0) the daemon reads back the LEDs it manages and
+rewrites any that differ or did not answer. This includes bays kept off and skips Identify and manual network
+LEDs. It checks for a foreign monitor at the same interval and at tick 0. Activity LEDs sample counters every 200 ms and blink while they move.
+When no LED needs activity updates, the loop sleeps until the next 5 s refresh. SIGTERM: log
 `status daemon stopped`, end the activity blink of bays and netdev (back to steady `on`), exit 0; `daemon stop` then applies the saved settings to all LEDs (netdev included). Exit 4 of the chip tool (controller rejects everything): log once, no more writes, probe again after 30 s, doubling to 10 min. The network check (link, then the kernel neighbour entry of the gateway, red after 3 misses in a row) runs in its own goroutine in Go; in the script it blocks the loop.
 
 ## Not covered by parity
 
-- The 30 s paths (compare with `get all` and repair, foreign-monitor check after start, network re-probe): need
+- The 30 s paths (compare managed LEDs and repair, foreign-monitor check after start, network re-probe): need
   30 s of runtime; unit tests drive them with a 2 ms tick (`TestDaemonLoop`).
 - Order of the calls inside `daemon run`: timing dependent, so daemon scenarios compare the sorted multiset of chip
   and stub calls (counts included), the final registers and the state files. Each scenario must also show an effect
@@ -142,7 +144,10 @@ foreign-monitor check (also at tick 0). Every tick: blink a bay/netdev while its
 - `readlink -f` over several arguments (a vanished device shifts the lines) and `find -mmin` rounding: Go resolves
   per path and uses an exact 10 minutes.
 - Octal reading of numbers with leading zeros (`$((hot - 15))` with `hot="08"`): Go reads decimal.
-- The controller is still driven by running `ugreen-led-i2c` once per write (`ExecChip`, the default). `InProcChip`
+- The daemon uses one bundled `ugreen-led-i2c` process (`ExecChip`, the default) per status change on a single LED.
+  Its internal `apply` command sends colour, brightness and optional mode in order, with the usual check for each
+  write. Standby pulses still start together afterwards. The internal `--plain --partial get` accepts missing
+  LEDs like `get all`. External tools keep the separate `set` calls and `get all`. `InProcChip`
   calls `internal/led/chip` in the same process instead (`UGREEN_LED_CHIP=inproc`, opt-in); it is tested on a fake bus
   but not verified on hardware. A panic in the chip code becomes exit code 1. The layout (`iDX6011`) follows
   `UGREEN_PRODUCT` or the DMI file of `Env`, read lazily. Effects always go to the exec tool.

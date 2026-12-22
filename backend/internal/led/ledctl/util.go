@@ -66,15 +66,11 @@ func readLines(path string) ([]string, bool) {
 		return nil, false
 	}
 	s := string(data)
-	var out []string
-	for {
-		i := strings.IndexByte(s, '\n')
-		if i < 0 {
-			return out, true
-		}
-		out = append(out, s[:i])
-		s = s[i+1:]
+	end := strings.LastIndexByte(s, '\n')
+	if end < 0 {
+		return nil, true
 	}
+	return strings.Split(s[:end], "\n"), true
 }
 
 // splitRead mimics `read -r a b c`: n fields, the last one takes the rest.
@@ -146,6 +142,9 @@ func isByte(s string) bool {
 
 // globMatch is a shell `case` pattern match (*, ?, [set]).
 func globMatch(pattern, s string) bool {
+	if prefix, ok := strings.CutSuffix(pattern, "*"); ok && !strings.ContainsAny(prefix, "*?[") {
+		return strings.HasPrefix(s, prefix)
+	}
 	var b strings.Builder
 	b.WriteString("^")
 	for i := 0; i < len(pattern); i++ {
