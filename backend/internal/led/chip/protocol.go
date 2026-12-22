@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/hw"
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/testenv"
@@ -372,10 +373,8 @@ func buildPlainCommand(args []string) (byte, [4]byte, error) {
 // white LED. UGREEN's N76E003 driver lists 0x31 and 0x26 as candidate addresses
 // (dxp480t/leds-mcu-n76e003.c:40-43@c75c5ab); 0x26 is the one reported on a device. Register 0xa0 SETS bits of the
 // LED bit field (bit 0 white, bit 1 orange, shifted by the LED's position), 0xb1 CLEARS them, 0x50 and 0x51 are the
-// mode registers of white and orange (0 = none; same file :21-23,30-33,236-241,257-270). So the five writes are:
-// white on, orange on, orange off, orange mode none, white mode none. The end state (white on, orange off, both modes
-// none) equals UGREEN's own init, which writes modes none, clears orange, sets white (:404-420); only a short orange
-// flash in between is ours. Kept as tested by ich777 on a DXP480T Plus.
+// mode registers of white and orange (0 = none; same file :21-23,30-33,236-241,257-270). Follow UGREEN's
+// mcu_init (:404-420): reset both modes, clear orange, then set white.
 const (
 	dxp480tAddr = 0x26
 
@@ -389,12 +388,18 @@ const (
 	modeNone      = 0
 )
 
-var dxp480tWhite = [][2]byte{
-	{regSetBits, bitWhite},
-	{regSetBits, bitOrange},
-	{regClearBits, bitOrange},
-	{regModeOrange, modeNone},
-	{regModeWhite, modeNone},
+type powerLEDWrite struct {
+	register byte
+	value    byte
+	settle   time.Duration
+}
+
+// UGREEN's smbus_write8 waits 10 ms after a mode write and 2 ms after a bit write.
+var dxp480tWhite = [...]powerLEDWrite{
+	{regModeWhite, modeNone, 10 * time.Millisecond},
+	{regModeOrange, modeNone, 10 * time.Millisecond},
+	{regClearBits, bitOrange, 2 * time.Millisecond},
+	{regSetBits, bitWhite, 2 * time.Millisecond},
 }
 
 // IdxLayout is the layout of an iDX601x front panel by its DMI product name: "idx-pro" for exactly

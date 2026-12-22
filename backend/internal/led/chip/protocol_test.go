@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestCommandPacketMatchesKernelDriver(t *testing.T) {
@@ -147,17 +148,15 @@ func TestBuildCommand(t *testing.T) {
 }
 
 func TestDXP480TWhite(t *testing.T) {
-	// Same writes as `i2cset -y <bus> 0x26 <register> <value> b` in ich777's driver: set white, set orange, clear
-	// orange, orange mode none, white mode none (0xa0 sets bits, 0xb1 clears them).
-	want := [][2]byte{{0xa0, 1}, {0xa0, 2}, {0xb1, 2}, {0x51, 0}, {0x50, 0}}
-
-	if dxp480tAddr != 0x26 || len(dxp480tWhite) != len(want) {
-		t.Fatalf("got address 0x%x and %d writes", dxp480tAddr, len(dxp480tWhite))
+	// UGREEN's mcu_init resets both channels before selecting steady white.
+	want := [...]powerLEDWrite{
+		{0x50, 0, 10 * time.Millisecond},
+		{0x51, 0, 10 * time.Millisecond},
+		{0xb1, 2, 2 * time.Millisecond},
+		{0xa0, 1, 2 * time.Millisecond},
 	}
-	for i := range want {
-		if dxp480tWhite[i] != want[i] {
-			t.Errorf("write %d: got %x, want %x", i, dxp480tWhite[i], want[i])
-		}
+	if dxp480tAddr != 0x26 || dxp480tWhite != want {
+		t.Errorf("address 0x%x and writes %+v, want 0x26 and %+v", dxp480tAddr, dxp480tWhite, want)
 	}
 }
 
