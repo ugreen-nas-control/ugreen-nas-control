@@ -64,6 +64,10 @@ func TestFeedbackSummary(t *testing.T) {
 			"ok: bays, lan_ports. Fan chip it8613. LED probe ok at 0x3a, 6 LEDs."},
 		{"led probe failed", []FBCheck{{ID: "led_controller", OK: okp(false)}}, Report{Fan: FanReport{}, LED: LEDReport{Probe: "failed"}}, I2CDiag{},
 			"MISMATCH: led_controller. Fan chip not found. LED probe failed."},
+		{"fan probe error", nil, Report{Fan: FanReport{Error: "no supported fan controller found (Super-I/O chip id 0x8625)"}, LED: led}, I2CDiag{},
+			"Fan chip not found: no supported fan controller found (Super-I/O chip id 0x8625). LED probe ok at 0x3a, 6 LEDs."},
+		{"fan probe error ends in a period", nil, Report{Fan: FanReport{Error: "timed out."}, LED: LEDReport{Probe: "failed"}}, I2CDiag{},
+			"Fan chip not found: timed out. LED probe failed."},
 		{"unbound controller", nil, Report{Fan: fan, LED: LEDReport{Probe: "failed"}},
 			I2CDiag{Controllers: []I2CCtl{{BDF: "0000:00:15.0", Driver: "none"}, {BDF: "0000:00:1f.4", Driver: "i801_smbus"}}},
 			"Fan chip it8613. LED probe failed. I2C controllers without driver: 0000:00:15.0."},
@@ -167,5 +171,16 @@ func TestFeedbackSummaryCountsTheModelsLEDs(t *testing.T) {
 	f := BuildFeedback(Anon{}, ev, &RegModel{LED: "bays", Bays: &bays}, rep, I2CDiag{}, "k", "", 0)
 	if !strings.Contains(f.Summary, "0x3a, 4 LEDs.") {
 		t.Errorf("summary %q", f.Summary)
+	}
+}
+
+func TestFeedbackSummaryClipsLongFanError(t *testing.T) {
+	r := Report{Fan: FanReport{Error: strings.Repeat("ä", 200)}, LED: LEDReport{Probe: "failed"}}
+	got := feedbackSummary(nil, r, I2CDiag{}, -1, nil)
+	if !utf8.ValidString(got) || !strings.Contains(got, "…. LED probe failed.") {
+		t.Errorf("got %q", got)
+	}
+	if n := len(strings.TrimSuffix(strings.TrimPrefix(got, "Fan chip not found: "), ". LED probe failed.")); n > fanErrMax {
+		t.Errorf("fan error has %d bytes, max %d", n, fanErrMax)
 	}
 }

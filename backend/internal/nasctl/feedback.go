@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/ugreen-nas-control/ugreen-nas-control/internal/led/chip"
 )
@@ -44,6 +45,21 @@ type FBCheck struct {
 
 // summaryMax bounds the summary in bytes: the page puts it into a link of limited length.
 const summaryMax = 600
+
+// fanErrMax bounds the fan probe error in the summary, so the fixed clauses leave room for the check ids.
+const fanErrMax = 120
+
+// clip cuts s to at most n bytes on a rune boundary and marks the cut with "…".
+func clip(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	cut := n - len("…")
+	for cut > 0 && !utf8.RuneStart(s[cut]) {
+		cut--
+	}
+	return s[:cut] + "…"
+}
 
 // feedbackChecks flattens the evidence areas in their fixed order.
 func feedbackChecks(ev Evidence) []FBCheck {
@@ -112,6 +128,9 @@ func feedbackSummary(checks []FBCheck, r Report, i2c I2CDiag, leds int, reg *Reg
 		}
 	}
 	fan := "Fan chip not found."
+	if e := strings.TrimSpace(r.Fan.Error); e != "" {
+		fan = "Fan chip not found: " + clip(strings.TrimSuffix(e, "."), fanErrMax) + "."
+	}
 	if r.Fan.Found {
 		fan = "Fan chip " + r.Fan.Chip + "."
 	}
