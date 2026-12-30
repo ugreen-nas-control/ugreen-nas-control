@@ -2727,7 +2727,11 @@ function main(root: HTMLElement): void {
         };
         const ram = (y: number, mod: Dimm | undefined, n: number): string => {
             const filled = Boolean(mod?.size_mb);
-            const socket = `<rect x="30" y="${y}" width="350" height="112" rx="5" style="fill:var(--bd-sock);stroke:var(--bd-sockedge)" stroke-width="2"/><rect x="30" y="${y + (plus ? 0 : 100)}" width="350" height="12" rx="3" style="fill:var(--bd-sock2)"/><rect x="22" y="${y + 40}" width="8" height="30" rx="2" fill="#aeb6bf"/><rect x="380" y="${y + 40}" width="8" height="30" rx="2" fill="#aeb6bf"/>`;
+            // Plus: DIMM1 lies over DIMM2. DIMM2 is drawn lighter, and DIMM1 casts a shadow onto it, so the overlap stays visible.
+            const over = plus && n === 1;
+            const fill = plus && n === 2 ? 'var(--bd-sock2)' : 'var(--bd-sock)';
+            const shadow = over ? `<rect x="30" y="${y - 6}" width="350" height="6" rx="2" fill="#000" opacity=".45"/>` : '';
+            const socket = `${shadow}<rect x="30" y="${y}" width="350" height="112" rx="5" style="fill:${fill};stroke:var(--bd-sockedge)" stroke-width="${over ? 3 : 2}"/><rect x="30" y="${y + (plus ? 0 : 100)}" width="350" height="12" rx="3" style="fill:var(--bd-sock2)"/><rect x="22" y="${y + 40}" width="8" height="30" rx="2" fill="#aeb6bf"/><rect x="380" y="${y + 40}" width="8" height="30" rx="2" fill="#aeb6bf"/>`;
             const body = mod && filled ? `<g transform="translate(35 ${y + 4})">${ramModule(340, 96, mod, plus)}</g>` : '';
             return `${socket}${body}${plus ? '' : ramLabel(y + 132, mod, n)}`;
         };
