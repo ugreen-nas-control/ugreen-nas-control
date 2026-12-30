@@ -215,9 +215,7 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 	}
 	c.log("status daemon started (bays: " + strconv.Itoa(bays) + ", network: " + name + ")")
 	c.powerBoot()
-	if c.validLED("netdev2") && c.isNight() {
-		c.applyNight("netdev2")
-	}
+	c.nightLAN2()
 
 	// Every 30 s: link and gateway. The probe runs beside the LED loop.
 	ctx, cancel := context.WithCancel(ctx)
@@ -296,6 +294,8 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 			}
 			// Answers again: start over as after a fresh start.
 			c.log("the LED controller answers again, status daemon resumes")
+			// The loop below never writes LAN 2; a controller that lost its state would leave it at daytime brightness.
+			c.nightLAN2()
 			rejectedSince, retryIn = time.Time{}, c.rejectBackoff()
 			applied = make([]string, bays+1)
 			blinking = make([]bool, bays+1)
@@ -538,6 +538,13 @@ func (c *Ctl) daemonRun(ctx context.Context) int {
 		if !waitTick(ticks) {
 			return 0
 		}
+	}
+}
+
+// nightLAN2 dims the iDX6011 Pro's second LAN LED at night. The daemon loop does not drive that LED.
+func (c *Ctl) nightLAN2() {
+	if c.validLED("netdev2") && c.isNight() {
+		c.applyNight("netdev2")
 	}
 }
 
