@@ -2711,8 +2711,9 @@ function main(root: HTMLElement): void {
     }
 
     // Plus: issue 297's owner photo shows overlapping SO-DIMM sockets at the right, M2-KEYM1 beside them and
-    // M2-KEYM3 farther left. DIMM1 overlaps DIMM2, so each label sits on the outer edge of its own socket (DIMM2
-    // above, DIMM1 below). Firmware locators are listed separately until they can be mapped to the sockets.
+    // M2-KEYM3 farther left. DIMM1 lies over DIMM2, and DIMM2 sticks out on the side away from the contacts
+    // (the contacts face the M.2 connectors). Each label sits on the outer edge of its own socket (DIMM1 above,
+    // DIMM2 below). Firmware locators are listed separately until they can be mapped to the sockets.
     // The Pro retains the manual's layout until its board is compared.
     function inside4800Html(hw: Hardware): string {
         const plus = Boolean(caseModel(hw).inside4800plus);
@@ -2730,7 +2731,7 @@ function main(root: HTMLElement): void {
             // Plus: DIMM1 lies over DIMM2. DIMM2 is drawn lighter, and DIMM1 casts a shadow onto it, so the overlap stays visible.
             const over = plus && n === 1;
             const fill = plus && n === 2 ? 'var(--bd-sock2)' : 'var(--bd-sock)';
-            const shadow = over ? `<rect x="30" y="${y - 6}" width="350" height="6" rx="2" fill="#000" opacity=".45"/>` : '';
+            const shadow = over ? `<rect x="30" y="${y + 112}" width="350" height="6" rx="2" fill="#000" opacity=".45"/>` : '';
             const socket = `${shadow}<rect x="30" y="${y}" width="350" height="112" rx="5" style="fill:${fill};stroke:var(--bd-sockedge)" stroke-width="${over ? 3 : 2}"/><rect x="30" y="${y + (plus ? 0 : 100)}" width="350" height="12" rx="3" style="fill:var(--bd-sock2)"/><rect x="22" y="${y + 40}" width="8" height="30" rx="2" fill="#aeb6bf"/><rect x="380" y="${y + 40}" width="8" height="30" rx="2" fill="#aeb6bf"/>`;
             const body = mod && filled ? `<g transform="translate(35 ${y + 4})">${ramModule(340, 96, mod, plus)}</g>` : '';
             return `${socket}${body}${plus ? '' : ramLabel(y + 132, mod, n)}`;
@@ -2759,7 +2760,7 @@ function main(root: HTMLElement): void {
                 <rect x="120" y="40" width="760" height="560" rx="4" fill="url(#unc-ribs)"/>
                 <g transform="translate(120 40)">
                     <circle cx="420" cy="22" r="8" fill="#b87333"/><circle cx="22" cy="536" r="8" fill="#b87333"/><circle cx="738" cy="22" r="8" fill="#b87333"/><circle cx="738" cy="536" r="8" fill="#b87333"/>
-                    <g transform="translate(${ramX} 0)">${plus ? `${ram(90, undefined, 2)}${ram(125, undefined, 1)}${boardText(30, 259, 'DIMM1')}${boardText(30, 56, 'DIMM2')}` : `${ram(40, memory[0], 1)}${caseModel(hw).ramSlots === 1 ? '' : ram(230, memory[1], 2)}`}</g>
+                    <g transform="translate(${ramX} 0)">${plus ? `${ram(160, undefined, 2)}${ram(125, undefined, 1)}${boardText(30, 113, 'DIMM1')}${boardText(30, 294, 'DIMM2')}` : `${ram(40, memory[0], 1)}${caseModel(hw).ramSlots === 1 ? '' : ram(230, memory[1], 2)}`}</g>
                     ${m2(plus ? 180 : m2Left ? 40 : 440, m2One, 1)}
                     ${m2(plus ? 40 : m2Left ? 180 : 580, m2Two, 2)}
                     ${m2Left ? `<text x="540" y="${plus ? 510 : 440}" style="fill:var(--bd-ink)" font-size="54" font-weight="900" text-anchor="middle" letter-spacing="5">UGREEN</text>` : `<g transform="rotate(-90 700 300)"><text x="700" y="318" style="fill:var(--bd-ink)" font-size="54" font-weight="900" text-anchor="middle" letter-spacing="5">UGREEN</text></g>`}
