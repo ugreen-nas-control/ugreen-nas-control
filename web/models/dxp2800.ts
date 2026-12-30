@@ -42,7 +42,7 @@ export default {
         fans: {
             status: 'community',
             ...SUB2_REPORT,
-            note: 'The SUB2 report shows an IT8613E, a confirmed case fan on header 3, and a running fan daemon. DanielRuppen also reported a fan on tach 3 in #244. The fan probe finds which output drives each fan, and control stays off until its result is confirmed.'
+            note: 'The SUB2 report shows an IT8613E, a confirmed case fan on header 3, and a running fan daemon. DanielRuppen also reported a fan on tach 3 in #244. On plugin 6.1.0, d4nnltd reported fan control working after the fan probe found the case fan on PWM3/fan3, at about 1000 rpm on the Standard profile (#462). The fan probe finds which output drives each fan, and control stays off until its result is confirmed.'
         },
         case: {
             status: 'community',
