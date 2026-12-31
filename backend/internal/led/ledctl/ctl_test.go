@@ -523,6 +523,24 @@ func TestNetworkDeviceResolvesBridge(t *testing.T) {
 	}
 }
 
+// #469: a bridge with an unplugged port listed first follows the port with the link.
+func TestNetworkDeviceBridgePrefersPortWithCarrier(t *testing.T) {
+	r := newRig(t, "DXP4800 Plus")
+	r.run.outputs["ip route show default"] = "default via 1.1.1.1 dev br0\n"
+	for _, p := range []string{"eth0", "eth1"} {
+		r.write("sys/net/br0/brif/"+p+"/x", "")
+	}
+	r.write("sys/net/eth0/carrier", "0\n")
+	r.write("sys/net/eth1/carrier", "1\n")
+	if got := r.c.networkDevice(); got != "eth1" {
+		t.Errorf("device = %q, want the port with a carrier", got)
+	}
+	r.write("sys/net/eth1/carrier", "0\n")
+	if got := r.c.networkDevice(); got != "eth0" {
+		t.Errorf("no carrier anywhere = %q, want the first port", got)
+	}
+}
+
 func TestSpawnErrorsAreReported(t *testing.T) {
 	for _, args := range [][]string{{"daemon", "start"}, {"fx", "start"}, {"identify", "disk1", "5"}, {"shutdown", "--test"}} {
 		r := newRig(t, "DXP6800 Pro")
