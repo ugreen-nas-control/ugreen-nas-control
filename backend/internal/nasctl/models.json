@@ -446,33 +446,33 @@
           "status": "verified",
           "by": "maintainer (tower)",
           "ref": "https://github.com/ugreen-nas-control/ugreen-nas-control/issues/152",
-          "version": "5.7.0",
-          "date": "2026-11-30",
-          "note": "AMD DesignWare via /dev/mem. Bay Identify and power colours verified. On Tower (6.0.0-next.000415), Identify, RGB and restoration matched controller readback on all four bay channels. VSeidel-Lab confirmed SMBus block writes with the upstream CLI on two TrueNAS/HexOS units and left-to-right SATA bay order on one."
+          "version": "6.1.0",
+          "date": "2026-12-31",
+          "note": "AMD DesignWare via /dev/mem. On Tower (6.2.0-next.000465), Identify lit bay 2 white (seen at the box), power white, network green and the sleeping bays pulsed orange; an RGB write, Identify and restoration matched controller readback. VSeidel-Lab confirmed SMBus block writes with the upstream CLI on two TrueNAS/HexOS units and left-to-right SATA bay order on one."
         },
         "fans": {
           "status": "verified",
           "by": "maintainer (tower)",
           "ref": "https://github.com/ugreen-nas-control/ugreen-nas-control/issues/152",
-          "version": "5.7.0",
-          "date": "2026-11-30",
-          "note": "CPU and case fan roles verified. On Tower (6.0.0-next.000415), both fans followed a 65% custom curve and full mode, reported RPM and returned to BIOS automatic control."
+          "version": "6.1.0",
+          "date": "2026-12-31",
+          "note": "CPU and case fan roles verified. On Tower (6.2.0-next.000465), the case fan went from 782 to 1151 rpm at a manual 60%, both fans reported RPM and returned to BIOS automatic control on restore."
         },
         "case": {
           "status": "verified",
           "by": "maintainer (tower)",
           "ref": "https://github.com/ugreen-nas-control/ugreen-nas-control/issues/152",
-          "version": "5.7.0",
-          "date": "2026-11-30",
-          "note": "Inside view drawn from the service panel. LAN 1 is eth0 (checked by unplugging it). Tower (6.0.0-next.000415) reported all four bays, both M.2 slots and both LAN interfaces. Physical RAM and M.2 numbering remains provisional."
+          "version": "6.1.0",
+          "date": "2026-12-31",
+          "note": "Inside view drawn from the service panel. LAN 1 is eth0 (checked by unplugging it). Tower (6.2.0-next.000465) reported all four bays, both M.2 slots (m2-1, m2-2), both LAN interfaces and both RAM modules. Physical RAM and M.2 numbering remains provisional."
         },
         "sensors": {
           "status": "verified",
           "by": "maintainer (tower)",
           "ref": "https://github.com/ugreen-nas-control/ugreen-nas-control/issues/152",
-          "version": "5.7.0",
-          "date": "2026-11-30",
-          "note": "CPU temperature (k10temp), board temperature from the IT5571, NVMe and disk temperatures. On Tower (6.0.0-next.000415), CPU, board and both NVMe temperatures were reported. The three HDDs stayed in standby."
+          "version": "6.1.0",
+          "date": "2026-12-31",
+          "note": "CPU temperature (k10temp), board temperature from the IT5571, NVMe and disk temperatures. On Tower (6.2.0-next.000465), CPU, board, both NVMe and both NIC temperatures were reported. The disks stayed in standby."
         },
         "panel": { "status": "expected", "note": "Buttons from UGREEN's driver source; the vendor driver has no beeper for this model." }
       },
