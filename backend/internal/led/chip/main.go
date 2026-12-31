@@ -272,8 +272,8 @@ func (c *cli) run(args []string) int {
 			id, _ := ledID(name)
 			var brightness byte
 			// A zero-timing blink command resets the effect. Leave that reset alone on the iDX6011 Pro.
-			idxLANBlink := layout == "idx-pro" && (name == "netdev" || name == lan2Name) && params != [4]byte{}
-			preserveBrightness := command == cmdBlink && (layout == "gt" || idxLANBlink)
+			idxTimedBlink := layout == "idx-pro" && params != [4]byte{}
+			preserveBrightness := command == cmdBlink && (layout == "gt" || idxTimedBlink)
 			if preserveBrightness {
 				before, err := b.status(name)
 				if err != nil {

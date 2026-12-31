@@ -160,6 +160,33 @@ func TestDaemonBacksOffWhenControllerRejects(t *testing.T) {
 	}
 }
 
+// iDX6011 Pro at night: LAN 2 is outside the daemon loop, so a controller that comes back must get its night
+// brightness again (issue 324).
+func TestDaemonReappliesLAN2NightAfterControllerReturns(t *testing.T) {
+	r := newRig(t, "iDX6011 Pro")
+	r.config("mode=\"status\"\nnight_enabled=\"1\"\nnight_action=\"dim\"\nnight_brightness=\"20\"\nnetdev2_brightness=\"204\"\n")
+	r.c.Env.Now = "2300"
+	writeSystem(r)
+	r.chip.setRC(chip.ExitRejected)
+	r.c.RejectBackoff, r.c.RejectBackoffMax = 40*time.Millisecond, 80*time.Millisecond
+	stop, clock := startDaemon(t, r)
+	waitFor(t, r, "rejection logged", func() bool { return r.run.logged("rejects every read and write") == 1 })
+
+	// The controller lost its state while it was away.
+	lost := r.chip.get("netdev2")
+	lost[0], lost[1] = "on", "255"
+	r.chip.set("netdev2", lost)
+	settle(t, r, clock)
+	r.chip.setRC(0)
+	clock.advance(80 * time.Millisecond)
+	waitFor(t, r, "LAN 2 dimmed again", func() bool {
+		return r.run.logged("answers again") == 1 && r.chip.get("netdev2")[1] == "20"
+	})
+	if rc := stop(); rc != 0 {
+		t.Errorf("rc = %d", rc)
+	}
+}
+
 func TestStatusReportsLPSSController(t *testing.T) {
 	r := newRig(t, "DXP2800")
 	r.chip.probeBus = "/dev/mem#lpss"

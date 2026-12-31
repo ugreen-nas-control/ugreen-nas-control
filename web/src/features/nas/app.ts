@@ -2711,8 +2711,10 @@ function main(root: HTMLElement): void {
     }
 
     // Plus: issue 297's owner photo shows overlapping SO-DIMM sockets at the right, M2-KEYM1 beside them and
-    // M2-KEYM3 farther left. DIMM1 overlaps DIMM2, so each label sits on the outer edge of its own socket (DIMM2
-    // above, DIMM1 below) instead of both below. The Pro retains the manual's layout until its board is compared.
+    // M2-KEYM3 farther left. DIMM1 lies over DIMM2, and DIMM2 sticks out on the side away from the contacts
+    // (the contacts face the M.2 connectors). Each label sits on the outer edge of its own socket (DIMM1 above,
+    // DIMM2 below). Firmware locators are listed separately until they can be mapped to the sockets.
+    // The Pro retains the manual's layout until its board is compared.
     function inside4800Html(hw: Hardware): string {
         const plus = Boolean(caseModel(hw).inside4800plus);
         const m2Left = plus || Boolean(caseModel(hw).m2Left);
@@ -2726,7 +2728,11 @@ function main(root: HTMLElement): void {
         };
         const ram = (y: number, mod: Dimm | undefined, n: number): string => {
             const filled = Boolean(mod?.size_mb);
-            const socket = `<rect x="30" y="${y}" width="350" height="112" rx="5" style="fill:var(--bd-sock);stroke:var(--bd-sockedge)" stroke-width="2"/><rect x="30" y="${y + (plus ? 0 : 100)}" width="350" height="12" rx="3" style="fill:var(--bd-sock2)"/><rect x="22" y="${y + 40}" width="8" height="30" rx="2" fill="#aeb6bf"/><rect x="380" y="${y + 40}" width="8" height="30" rx="2" fill="#aeb6bf"/>`;
+            // Plus: DIMM1 lies over DIMM2. DIMM2 is drawn lighter, and DIMM1 casts a shadow onto it, so the overlap stays visible.
+            const over = plus && n === 1;
+            const fill = plus && n === 2 ? 'var(--bd-sock2)' : 'var(--bd-sock)';
+            const shadow = over ? `<rect x="30" y="${y + 112}" width="350" height="6" rx="2" fill="#000" opacity=".45"/>` : '';
+            const socket = `${shadow}<rect x="30" y="${y}" width="350" height="112" rx="5" style="fill:${fill};stroke:var(--bd-sockedge)" stroke-width="${over ? 3 : 2}"/><rect x="30" y="${y + (plus ? 0 : 100)}" width="350" height="12" rx="3" style="fill:var(--bd-sock2)"/><rect x="22" y="${y + 40}" width="8" height="30" rx="2" fill="#aeb6bf"/><rect x="380" y="${y + 40}" width="8" height="30" rx="2" fill="#aeb6bf"/>`;
             const body = mod && filled ? `<g transform="translate(35 ${y + 4})">${ramModule(340, 96, mod, plus)}</g>` : '';
             return `${socket}${body}${plus ? '' : ramLabel(y + 132, mod, n)}`;
         };
@@ -2754,7 +2760,7 @@ function main(root: HTMLElement): void {
                 <rect x="120" y="40" width="760" height="560" rx="4" fill="url(#unc-ribs)"/>
                 <g transform="translate(120 40)">
                     <circle cx="420" cy="22" r="8" fill="#b87333"/><circle cx="22" cy="536" r="8" fill="#b87333"/><circle cx="738" cy="22" r="8" fill="#b87333"/><circle cx="738" cy="536" r="8" fill="#b87333"/>
-                    <g transform="translate(${ramX} 0)">${plus ? `${ram(90, memory[1], 2)}${ram(125, memory[0], 1)}${ramLabel(259, memory[0], 1)}${ramLabel(56, memory[1], 2)}` : `${ram(40, memory[0], 1)}${caseModel(hw).ramSlots === 1 ? '' : ram(230, memory[1], 2)}`}</g>
+                    <g transform="translate(${ramX} 0)">${plus ? `${ram(160, undefined, 2)}${ram(125, undefined, 1)}${boardText(30, 113, 'DIMM1')}${boardText(30, 294, 'DIMM2')}` : `${ram(40, memory[0], 1)}${caseModel(hw).ramSlots === 1 ? '' : ram(230, memory[1], 2)}`}</g>
                     ${m2(plus ? 180 : m2Left ? 40 : 440, m2One, 1)}
                     ${m2(plus ? 40 : m2Left ? 180 : 580, m2Two, 2)}
                     ${m2Left ? `<text x="540" y="${plus ? 510 : 440}" style="fill:var(--bd-ink)" font-size="54" font-weight="900" text-anchor="middle" letter-spacing="5">UGREEN</text>` : `<g transform="rotate(-90 700 300)"><text x="700" y="318" style="fill:var(--bd-ink)" font-size="54" font-weight="900" text-anchor="middle" letter-spacing="5">UGREEN</text></g>`}
@@ -2812,7 +2818,11 @@ function main(root: HTMLElement): void {
         if (caseModel(hw).inside4800) {
             q(target).classList.add('board-svg');
             setHint(q('#unc-inside-hint'), caseModel(hw).hint);
-            q(target).innerHTML = inside4800Html(hw);
+            const modules = caseModel(hw).inside4800plus ? hw.memory.filter(m => m.size_mb > 0) : [];
+            const inventory = modules.length
+                ? `${sectionHead(t('sensors.group_mem'))}<div class="unc-sn-list">${memoryRows(modules, true).join('')}</div>`
+                : '';
+            q(target).innerHTML = inside4800Html(hw) + inventory;
             return;
         }
 
@@ -3158,11 +3168,11 @@ function main(root: HTMLElement): void {
             </div>`;
     }
 
-    const memoryRows = (modules: Dimm[]): string[] =>
+    const memoryRows = (modules: Dimm[], useFirmwareLocator = false): string[] =>
         modules.map((m, i) =>
             sensorRow({
                 ico: icon('ram'),
-                name: t('case.ram_slot', { n: i + 1 }),
+                name: useFirmwareLocator ? m.locator || t('system.memory') : t('case.ram_slot', { n: i + 1 }),
                 src: m.size_mb ? [m.manufacturer, m.part_number].filter(Boolean).join(' · ') : '',
                 title: m.configured_mt && m.configured_mt !== m.speed_mt ? t('case.running_at', { speed: m.configured_mt, max: m.speed_mt }) : '',
                 vals: m.size_mb

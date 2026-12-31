@@ -2,6 +2,18 @@
 
 User-visible changes per release, newest first. Written by `bun plugin/tools/changes.ts release` from the files in .changes/; the plugin's change list is generated from this file.
 
+## 6.1.1
+
+- Network LED: A bridge with several ports, such as `br0` with an unplugged onboard port and a connected add-in port, follows the port that has a link instead of the first one, so the LED no longer shows red while the network works. Thanks to [svenachilles1](https://github.com/svenachilles1) for the report and the analysis (#469).
+- Feedback: The report summary says why the fan chip was not found, so a model report shows the cause without the full diagnostics. Thanks to [d4nnltd](https://github.com/d4nnltd) for the DXP2800 report (#462) that showed the gap.
+- iDX6011 Pro: Disk activity blinking keeps the set brightness, so Night Mode stays dim while a drive is busy. Thanks to [Killerkomando](https://github.com/Killerkomando) for the report (#324).
+- iDX6011 Pro: LAN 2 returns to its Night Mode brightness when the LED controller answers again after rejecting commands. Thanks to [Killerkomando](https://github.com/Killerkomando) for the report (#324).
+- Next channel: Keep build numbers moving forward when a stable release deploys the website.
+- DXP4800 Plus: The Case view now draws DIMM2 sticking out on the side away from the contacts, as on the board. Thanks to [ivolution](https://github.com/ivolution) for the photos (#297).
+- DXP4800 Plus: The Case view labels the physical DIMM sockets and lists installed memory by its firmware locator below the drawing. This avoids assigning a module to the wrong socket when the firmware-to-board mapping is unknown. Thanks to [ivolution](https://github.com/ivolution) for confirming the physical socket labels (#297).
+- DXP4800 Plus: The Case view draws the rear RAM socket lighter and gives the front socket a shadow, so the overlap of DIMM1 and DIMM2 is easier to see. Thanks to [ivolution](https://github.com/ivolution) for the feedback (#297).
+- DXP2800: record fan control working on 6.1.0 after the fan probe found the case fan on fan 3. Thanks to [d4nnltd](https://github.com/d4nnltd) for the report (#462).
+
 ## 6.1.0
 
 - Fans: Log when an IT8613E fan returns to automatic mode during plugin control and show the per-fan counts in status and diagnostics.

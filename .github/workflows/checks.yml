@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       e2e:
-        description: Run the Linux e2e job (Chromium; fails on the WebKit golden, see docs/harness.md)
+        description: Run the Linux Chromium e2e job against the shared golden
         type: boolean
         default: false
 
@@ -331,7 +331,7 @@ jobs:
       - uses: ./.github/actions/prefetch-nix-src # zizmor: ignore[self-repository] actionlint rejects the $/ form
       - run: nix develop .#web -c just web-check
 
-  # Manual only (workflow_dispatch input e2e), not in ci-ok: the golden is recorded with WebKit, see docs/harness.md.
+  # Manual only (workflow_dispatch input e2e), see docs/harness.md.
   e2e:
     if: ${{ inputs.e2e }}
     runs-on: ubuntu-latest

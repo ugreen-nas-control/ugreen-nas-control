@@ -45,6 +45,8 @@ export const TESTERS: { login: string; did: string }[] = [
     { login: 'alextprice', did: 'DXP6800 Pro: unassigned-drive temperature request with a sensors.d workaround (#434)' },
     { login: 'titandrive', did: 'DXP4800 Plus model report and out-of-sync standby LED pulses (#441, #442)' },
     { login: 'coen-vs', did: 'DXP4800 Plus fan probe, case and sensor confirmation, and BIOS power-loss recovery test (#440)' },
+    { login: 'd4nnltd', did: 'DXP2800 model report with LED, case, sensor and fan control confirmation, which showed the missing fan probe reason (#462)' },
+    { login: 'svenachilles1', did: 'DXP4800 Plus: network LED on a two-port bridge, with the cause traced in the code (#469)' },
     { login: 'VSeidel-Lab', did: 'Upstream LED CLI tests on two DXP4800 GTs and two DXP2800s, plus GT SATA bay-order confirmation (miskcoo PR 100)' }
 ];
 
