@@ -60,14 +60,20 @@ func (c *Ctl) uplinkRoute() (dev, gateway string) {
 }
 
 // networkDevice is the interface behind the default route; a bridge is resolved to its uplink
-// (e.g. br0 -> bond0).
+// (e.g. br0 -> bond0), the first port with a carrier when it has several.
 func (c *Ctl) networkDevice() string {
 	dev, _ := c.uplinkRoute()
 	for depth := 0; dev != "" && depth < 5; depth++ {
 		next := ""
 		if isDir(c.Env.SysNet + "/" + dev + "/brif") {
 			for _, port := range listDir(c.Env.SysNet + "/" + dev + "/brif") {
-				if !globAny(port, "veth*", "vnet*", "tap*", "docker*", "virbr*") {
+				if globAny(port, "veth*", "vnet*", "tap*", "docker*", "virbr*") {
+					continue
+				}
+				if next == "" {
+					next = port
+				}
+				if carrier, _ := readLine(c.Env.SysNet + "/" + port + "/carrier"); carrier == "1" {
 					next = port
 					break
 				}
