@@ -99,6 +99,7 @@ type PubState struct {
 	Storage    *PubStorage `json:"storage"`
 	Parity     *PubParity  `json:"parity"`
 	Alarms     []Alarm     `json:"alarms"`
+	System     *PubSystem  `json:"system"`
 }
 
 type Notification struct {
@@ -356,6 +357,8 @@ type collector struct {
 	prevNet map[string]netCounters
 	prevAt  time.Time
 	rates   map[string][2]int64
+	// prevStat is the last reading of /proc/stat, for the CPU utilisation between two states.
+	prevStat *statReading
 }
 
 func newCollector() *collector {
@@ -414,5 +417,6 @@ func (c *collector) state(now time.Time) PubState {
 		s.Net = append(s.Net, PubNet{Name: p.Name, Link: p.Link, SpeedMbit: p.SpeedMbit, MaxMbit: p.MaxMbit, RxBps: r[0], TxBps: r[1], IP: ifaceIPv4(p.Name)})
 	}
 	s.Alarms = buildAlarms(sensors.CPU, c.hw.Bays, c.hw.NVMe, st, cfg)
+	s.System = c.system()
 	return s
 }
