@@ -9,6 +9,7 @@ One line per file: what it answers. One topic per file; a topic that appears els
 - [docs/hardware.md](hardware.md) — What each verification status means, the per-model evidence, how to add a model.
 - [docs/cli.md](cli.md) — Which commands exist (`ugreen-nas-fan`, `ugreen-nas-ctl`), what `status` and `report` print, how to report a model.
 - [docs/mqtt.md](mqtt.md) — How to publish status to MQTT or Home Assistant, and which commands a display may send.
+- [docs/home-assistant.md](home-assistant.md) — A worked Home Assistant setup: MQTT sensors and a dashboard for the MQTT state.
 - [docs/unraid.md](unraid.md) — Which Unraid and PHP versions are supported, how a release is tested against them.
 - [docs/unraid-8.md](unraid-8.md) — What is known about Unraid 8 plugins and what would start the port.
 

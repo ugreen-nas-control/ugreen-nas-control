@@ -1,0 +1,448 @@
+# UGREEN NAS Control: MQTT sensors for Home Assistant (see docs/home-assistant.md).
+# Topics: ugreen-nas/nas/... ("nas" is the name set in the MQTT card of the plugin; replace it if yours differs).
+# No `device:` block on purpose: with one, newer Home Assistant puts the device name in front of every entity id.
+# Goes into configuration.yaml (or a file it includes) as the `mqtt:` key. Six bays, four M.2 slots and two network ports, as on a DXP6800 Pro.
+# Needs a plugin build with the `system` block in the state (CPU, memory, load); the other sensors work with older ones.
+mqtt:
+  sensor:
+    - name: UGREEN Model
+      unique_id: ugreen_nas_v2_model
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ value_json.model }}'
+      icon: mdi:nas
+    - name: UGREEN Unraid
+      unique_id: ugreen_nas_v2_unraid
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ value_json.unraid }}'
+      icon: mdi:information-outline
+    - name: UGREEN Fan Mode
+      unique_id: ugreen_nas_v2_mode
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ value_json.mode }}'
+      icon: mdi:fan
+    - name: UGREEN Uptime
+      unique_id: ugreen_nas_v2_uptime
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ (value_json.uptime / 3600) | round(1) }}'
+      unit_of_measurement: h
+      device_class: duration
+      state_class: measurement
+    - name: UGREEN CPU Temperature
+      unique_id: ugreen_nas_v2_temp_cpu
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ value_json.cpu }}'
+      unit_of_measurement: °C
+      device_class: temperature
+      state_class: measurement
+    - name: UGREEN Board Temperature
+      unique_id: ugreen_nas_v2_temp_board
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ value_json.board }}'
+      unit_of_measurement: °C
+      device_class: temperature
+      state_class: measurement
+    - name: UGREEN Case Temperature
+      unique_id: ugreen_nas_v2_temp_case
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ value_json.case_temp }}'
+      unit_of_measurement: °C
+      device_class: temperature
+      state_class: measurement
+    - name: UGREEN Fan CPU RPM
+      unique_id: ugreen_nas_v2_fan_cpu_rpm
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: "{% set f = (value_json.fans | selectattr('role', 'eq', 'cpu') | list | first) %}{{ f.rpm if f is defined else none }}"
+      unit_of_measurement: RPM
+      state_class: measurement
+      icon: mdi:fan
+    - name: UGREEN Fan CPU Percent
+      unique_id: ugreen_nas_v2_fan_cpu_pct
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: "{% set f = (value_json.fans | selectattr('role', 'eq', 'cpu') | list | first) %}{{ f.pct if f is defined else none }}"
+      unit_of_measurement: '%'
+      state_class: measurement
+      icon: mdi:fan-speed-1
+    - name: UGREEN Fan Case RPM
+      unique_id: ugreen_nas_v2_fan_case_rpm
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: "{% set f = (value_json.fans | selectattr('role', 'eq', 'case') | list | first) %}{{ f.rpm if f is defined else none }}"
+      unit_of_measurement: RPM
+      state_class: measurement
+      icon: mdi:fan
+    - name: UGREEN Fan Case Percent
+      unique_id: ugreen_nas_v2_fan_case_pct
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: "{% set f = (value_json.fans | selectattr('role', 'eq', 'case') | list | first) %}{{ f.pct if f is defined else none }}"
+      unit_of_measurement: '%'
+      state_class: measurement
+      icon: mdi:fan-speed-1
+    - name: UGREEN CPU Usage
+      unique_id: ugreen_nas_v2_cpu_pct
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ value_json.system.cpu_pct }}'
+      unit_of_measurement: '%'
+      state_class: measurement
+      icon: mdi:cpu-64-bit
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{{ {'kerne': value_json.system.cores | map(attribute='pct') | list, 'kerne_mhz': value_json.system.cores | map(attribute='mhz') | list} | tojson }}"
+    - name: UGREEN CPU Frequency
+      unique_id: ugreen_nas_v2_cpu_mhz
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ value_json.system.cpu_mhz }}'
+      unit_of_measurement: MHz
+      device_class: frequency
+      state_class: measurement
+    - name: UGREEN Load 1m
+      unique_id: ugreen_nas_v2_load1
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ value_json.system.load[0] }}'
+      state_class: measurement
+      icon: mdi:chart-line
+    - name: UGREEN Load 5m
+      unique_id: ugreen_nas_v2_load5
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ value_json.system.load[1] }}'
+      state_class: measurement
+      icon: mdi:chart-line
+    - name: UGREEN Load 15m
+      unique_id: ugreen_nas_v2_load15
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ value_json.system.load[2] }}'
+      state_class: measurement
+      icon: mdi:chart-line
+    - name: UGREEN RAM Used
+      unique_id: ugreen_nas_v2_ram_pct
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ value_json.system.mem.used_pct }}'
+      unit_of_measurement: '%'
+      state_class: measurement
+      icon: mdi:memory
+    - name: UGREEN RAM Free
+      unique_id: ugreen_nas_v2_ram_free
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ (value_json.system.mem.available / 1073741824) | round(2) }}'
+      unit_of_measurement: GiB
+      state_class: measurement
+      icon: mdi:memory
+    - name: UGREEN RAM Total
+      unique_id: ugreen_nas_v2_ram_total
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ (value_json.system.mem.total / 1073741824) | round(1) }}'
+      unit_of_measurement: GiB
+      icon: mdi:memory
+    - name: UGREEN Swap Used
+      unique_id: ugreen_nas_v2_swap_pct
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ value_json.system.swap.used_pct if value_json.system.swap else none }}'
+      unit_of_measurement: '%'
+      state_class: measurement
+      icon: mdi:swap-horizontal
+    - name: UGREEN Bay 1
+      unique_id: ugreen_nas_v2_bay1
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 1) | list | first) %}{{ b.temp if b is defined and b.present else none }}"
+      unit_of_measurement: °C
+      device_class: temperature
+      state_class: measurement
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 1) | list | first) %}{{ {'belegt': b.present, 'status': ('leer' if not b.present else ('Standby' if b.standby else 'aktiv')), 'rolle': b.get('role', ''), 'geraet': b.get('device', ''), 'modell': b.get('model', ''), 'typ': ('' if not b.present else ('HDD' if b.hdd else 'SSD')), 'groesse_bytes': b.get('size_bytes', 0)} | tojson if b is defined else '{}' }}"
+    - name: UGREEN Bay 2
+      unique_id: ugreen_nas_v2_bay2
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 2) | list | first) %}{{ b.temp if b is defined and b.present else none }}"
+      unit_of_measurement: °C
+      device_class: temperature
+      state_class: measurement
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 2) | list | first) %}{{ {'belegt': b.present, 'status': ('leer' if not b.present else ('Standby' if b.standby else 'aktiv')), 'rolle': b.get('role', ''), 'geraet': b.get('device', ''), 'modell': b.get('model', ''), 'typ': ('' if not b.present else ('HDD' if b.hdd else 'SSD')), 'groesse_bytes': b.get('size_bytes', 0)} | tojson if b is defined else '{}' }}"
+    - name: UGREEN Bay 3
+      unique_id: ugreen_nas_v2_bay3
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 3) | list | first) %}{{ b.temp if b is defined and b.present else none }}"
+      unit_of_measurement: °C
+      device_class: temperature
+      state_class: measurement
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 3) | list | first) %}{{ {'belegt': b.present, 'status': ('leer' if not b.present else ('Standby' if b.standby else 'aktiv')), 'rolle': b.get('role', ''), 'geraet': b.get('device', ''), 'modell': b.get('model', ''), 'typ': ('' if not b.present else ('HDD' if b.hdd else 'SSD')), 'groesse_bytes': b.get('size_bytes', 0)} | tojson if b is defined else '{}' }}"
+    - name: UGREEN Bay 4
+      unique_id: ugreen_nas_v2_bay4
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 4) | list | first) %}{{ b.temp if b is defined and b.present else none }}"
+      unit_of_measurement: °C
+      device_class: temperature
+      state_class: measurement
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 4) | list | first) %}{{ {'belegt': b.present, 'status': ('leer' if not b.present else ('Standby' if b.standby else 'aktiv')), 'rolle': b.get('role', ''), 'geraet': b.get('device', ''), 'modell': b.get('model', ''), 'typ': ('' if not b.present else ('HDD' if b.hdd else 'SSD')), 'groesse_bytes': b.get('size_bytes', 0)} | tojson if b is defined else '{}' }}"
+    - name: UGREEN Bay 5
+      unique_id: ugreen_nas_v2_bay5
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 5) | list | first) %}{{ b.temp if b is defined and b.present else none }}"
+      unit_of_measurement: °C
+      device_class: temperature
+      state_class: measurement
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 5) | list | first) %}{{ {'belegt': b.present, 'status': ('leer' if not b.present else ('Standby' if b.standby else 'aktiv')), 'rolle': b.get('role', ''), 'geraet': b.get('device', ''), 'modell': b.get('model', ''), 'typ': ('' if not b.present else ('HDD' if b.hdd else 'SSD')), 'groesse_bytes': b.get('size_bytes', 0)} | tojson if b is defined else '{}' }}"
+    - name: UGREEN Bay 6
+      unique_id: ugreen_nas_v2_bay6
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 6) | list | first) %}{{ b.temp if b is defined and b.present else none }}"
+      unit_of_measurement: °C
+      device_class: temperature
+      state_class: measurement
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 6) | list | first) %}{{ {'belegt': b.present, 'status': ('leer' if not b.present else ('Standby' if b.standby else 'aktiv')), 'rolle': b.get('role', ''), 'geraet': b.get('device', ''), 'modell': b.get('model', ''), 'typ': ('' if not b.present else ('HDD' if b.hdd else 'SSD')), 'groesse_bytes': b.get('size_bytes', 0)} | tojson if b is defined else '{}' }}"
+    - name: UGREEN Bay 1 Status
+      unique_id: ugreen_nas_v2_bay1_status
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 1) | list | first) %}{{ 'unbekannt' if b is not defined else ('leer' if not b.present else ('Standby' if b.standby else 'aktiv')) }}"
+      icon: mdi:harddisk
+    - name: UGREEN Bay 2 Status
+      unique_id: ugreen_nas_v2_bay2_status
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 2) | list | first) %}{{ 'unbekannt' if b is not defined else ('leer' if not b.present else ('Standby' if b.standby else 'aktiv')) }}"
+      icon: mdi:harddisk
+    - name: UGREEN Bay 3 Status
+      unique_id: ugreen_nas_v2_bay3_status
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 3) | list | first) %}{{ 'unbekannt' if b is not defined else ('leer' if not b.present else ('Standby' if b.standby else 'aktiv')) }}"
+      icon: mdi:harddisk
+    - name: UGREEN Bay 4 Status
+      unique_id: ugreen_nas_v2_bay4_status
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 4) | list | first) %}{{ 'unbekannt' if b is not defined else ('leer' if not b.present else ('Standby' if b.standby else 'aktiv')) }}"
+      icon: mdi:harddisk
+    - name: UGREEN Bay 5 Status
+      unique_id: ugreen_nas_v2_bay5_status
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 5) | list | first) %}{{ 'unbekannt' if b is not defined else ('leer' if not b.present else ('Standby' if b.standby else 'aktiv')) }}"
+      icon: mdi:harddisk
+    - name: UGREEN Bay 6 Status
+      unique_id: ugreen_nas_v2_bay6_status
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: "{% set b = (value_json.bays | selectattr('bay', 'eq', 6) | list | first) %}{{ 'unbekannt' if b is not defined else ('leer' if not b.present else ('Standby' if b.standby else 'aktiv')) }}"
+      icon: mdi:harddisk
+    - name: UGREEN Bays Standby
+      unique_id: ugreen_nas_v2_bays_standby
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: "{{ value_json.bays | selectattr('present') | selectattr('standby') | list | length }}"
+      icon: mdi:sleep
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{{ {'belegt': value_json.bays | selectattr('present') | list | length} | tojson }}"
+    - name: UGREEN NVMe 1
+      unique_id: ugreen_nas_v2_nvme1
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{% set d = value_json.nvme[0] %}{{ d.temp if d is defined else none }}'
+      unit_of_measurement: °C
+      device_class: temperature
+      state_class: measurement
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{% set d = value_json.nvme[0] %}{{ {'name': d.name, 'slot': d.slot} | tojson if d is defined else '{}' }}"
+    - name: UGREEN NVMe 2
+      unique_id: ugreen_nas_v2_nvme2
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{% set d = value_json.nvme[1] %}{{ d.temp if d is defined else none }}'
+      unit_of_measurement: °C
+      device_class: temperature
+      state_class: measurement
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{% set d = value_json.nvme[1] %}{{ {'name': d.name, 'slot': d.slot} | tojson if d is defined else '{}' }}"
+    - name: UGREEN NVMe 3
+      unique_id: ugreen_nas_v2_nvme3
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{% set d = value_json.nvme[2] %}{{ d.temp if d is defined else none }}'
+      unit_of_measurement: °C
+      device_class: temperature
+      state_class: measurement
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{% set d = value_json.nvme[2] %}{{ {'name': d.name, 'slot': d.slot} | tojson if d is defined else '{}' }}"
+    - name: UGREEN NVMe 4
+      unique_id: ugreen_nas_v2_nvme4
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{% set d = value_json.nvme[3] %}{{ d.temp if d is defined else none }}'
+      unit_of_measurement: °C
+      device_class: temperature
+      state_class: measurement
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{% set d = value_json.nvme[3] %}{{ {'name': d.name, 'slot': d.slot} | tojson if d is defined else '{}' }}"
+    - name: UGREEN LAN 1 Download
+      unique_id: ugreen_nas_v2_lan1_rx
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{% set p = value_json.net[0] %}{{ (p.rx_bps * 8 / 1000000) | round(2) if p is defined else none }}'
+      unit_of_measurement: Mbit/s
+      state_class: measurement
+      icon: mdi:download-network
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{% set p = value_json.net[0] %}{{ {'port': p.name, 'ip': p.get('ip', ''), 'link_mbit': p.speed_mbit, 'max_mbit': p.max_mbit} | tojson if p is defined else '{}' }}"
+    - name: UGREEN LAN 1 Upload
+      unique_id: ugreen_nas_v2_lan1_tx
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{% set p = value_json.net[0] %}{{ (p.tx_bps * 8 / 1000000) | round(2) if p is defined else none }}'
+      unit_of_measurement: Mbit/s
+      state_class: measurement
+      icon: mdi:upload-network
+    - name: UGREEN LAN 1 Link Speed
+      unique_id: ugreen_nas_v2_lan1_speed
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{% set p = value_json.net[0] %}{{ p.speed_mbit if p is defined and p.link else none }}'
+      unit_of_measurement: Mbit/s
+      icon: mdi:ethernet
+    - name: UGREEN LAN 2 Download
+      unique_id: ugreen_nas_v2_lan2_rx
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{% set p = value_json.net[1] %}{{ (p.rx_bps * 8 / 1000000) | round(2) if p is defined else none }}'
+      unit_of_measurement: Mbit/s
+      state_class: measurement
+      icon: mdi:download-network
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{% set p = value_json.net[1] %}{{ {'port': p.name, 'ip': p.get('ip', ''), 'link_mbit': p.speed_mbit, 'max_mbit': p.max_mbit} | tojson if p is defined else '{}' }}"
+    - name: UGREEN LAN 2 Upload
+      unique_id: ugreen_nas_v2_lan2_tx
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{% set p = value_json.net[1] %}{{ (p.tx_bps * 8 / 1000000) | round(2) if p is defined else none }}'
+      unit_of_measurement: Mbit/s
+      state_class: measurement
+      icon: mdi:upload-network
+    - name: UGREEN LAN 2 Link Speed
+      unique_id: ugreen_nas_v2_lan2_speed
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{% set p = value_json.net[1] %}{{ p.speed_mbit if p is defined and p.link else none }}'
+      unit_of_measurement: Mbit/s
+      icon: mdi:ethernet
+    - name: UGREEN Array Used
+      unique_id: ugreen_nas_v2_array_pct
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{% set a = value_json.storage.array if value_json.storage else none %}{{ (a.used_bytes / a.size_bytes * 100) | round(1) if a else none }}'
+      unit_of_measurement: '%'
+      state_class: measurement
+      icon: mdi:harddisk
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{% set a = value_json.storage.array if value_json.storage else none %}{{ {'groesse_tb': (a.size_bytes / 1e12) | round(2), 'frei_tb': (a.free_bytes / 1e12) | round(2), 'platten': a.disks} | tojson if a else '{}' }}"
+    - name: UGREEN Array Free
+      unique_id: ugreen_nas_v2_array_free
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{% set a = value_json.storage.array if value_json.storage else none %}{{ (a.free_bytes / 1e12) | round(2) if a else none }}'
+      unit_of_measurement: TB
+      state_class: measurement
+      icon: mdi:harddisk
+    - name: UGREEN Pool 1 Used
+      unique_id: ugreen_nas_v2_pool1_pct
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{% set p = (value_json.storage.pools[0] if value_json.storage and value_json.storage.pools | length > 0 else none) %}{{ (p.used_bytes / p.size_bytes * 100) | round(1) if p else none }}'
+      unit_of_measurement: '%'
+      state_class: measurement
+      icon: mdi:database
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{% set p = (value_json.storage.pools[0] if value_json.storage and value_json.storage.pools | length > 0 else none) %}{{ {'name': p.name, 'dateisystem': p.fs, 'groesse_tb': (p.size_bytes / 1e12) | round(2), 'frei_tb': (p.free_bytes / 1e12) | round(2)} | tojson if p else '{}' }}"
+    - name: UGREEN Pool 2 Used
+      unique_id: ugreen_nas_v2_pool2_pct
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{% set p = (value_json.storage.pools[1] if value_json.storage and value_json.storage.pools | length > 1 else none) %}{{ (p.used_bytes / p.size_bytes * 100) | round(1) if p else none }}'
+      unit_of_measurement: '%'
+      state_class: measurement
+      icon: mdi:database
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{% set p = (value_json.storage.pools[1] if value_json.storage and value_json.storage.pools | length > 1 else none) %}{{ {'name': p.name, 'dateisystem': p.fs, 'groesse_tb': (p.size_bytes / 1e12) | round(2), 'frei_tb': (p.free_bytes / 1e12) | round(2)} | tojson if p else '{}' }}"
+    - name: UGREEN Parity Progress
+      unique_id: ugreen_nas_v2_parity_pct
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ value_json.parity.percent if value_json.parity else 0 }}'
+      unit_of_measurement: '%'
+      state_class: measurement
+      icon: mdi:shield-sync
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{{ {'aktion': value_json.parity.action if value_json.parity else 'keine', 'eta_s': value_json.parity.eta_s if value_json.parity else 0} | tojson }}"
+    - name: UGREEN Alarms
+      unique_id: ugreen_nas_v2_alarms
+      state_topic: ugreen-nas/nas/state
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ value_json.alarms | length }}'
+      icon: mdi:alert-circle-outline
+      json_attributes_topic: ugreen-nas/nas/state
+      json_attributes_template: "{{ {'texte': value_json.alarms | map(attribute='text') | list, 'stufen': value_json.alarms | map(attribute='level') | list} | tojson }}"
+    - name: UGREEN Notifications
+      unique_id: ugreen_nas_v2_notifications
+      state_topic: ugreen-nas/nas/notifications
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ value_json | length }}'
+      icon: mdi:bell-outline
+      json_attributes_topic: ugreen-nas/nas/notifications
+      json_attributes_template: "{{ {'titel': value_json | map(attribute='title') | list, 'stufen': value_json | map(attribute='level') | list} | tojson }}"
+    - name: UGREEN Updates
+      unique_id: ugreen_nas_v2_updates
+      state_topic: ugreen-nas/nas/updates
+      availability_topic: ugreen-nas/nas/availability
+      value_template: '{{ value_json | length }}'
+      icon: mdi:update
+      json_attributes_topic: ugreen-nas/nas/updates
+      json_attributes_template: "{{ {'namen': value_json | map(attribute='name') | list} | tojson }}"
+  binary_sensor:
+    - name: UGREEN Fan Control
+      unique_id: ugreen_nas_v2_fan_control
+      state_topic: ugreen-nas/nas/state
+      value_template: "{{ 'ON' if value_json.fan_control else 'OFF' }}"
+      payload_on: 'ON'
+      payload_off: 'OFF'
+      availability_topic: ugreen-nas/nas/availability
+    - name: UGREEN Online
+      unique_id: ugreen_nas_v2_online
+      state_topic: ugreen-nas/nas/availability
+      value_template: '{{ value }}'
+      payload_on: online
+      payload_off: offline
+      device_class: connectivity
+    - name: UGREEN Alarm
+      unique_id: ugreen_nas_v2_alarm_on
+      state_topic: ugreen-nas/nas/state
+      value_template: "{{ 'ON' if value_json.alarms | length > 0 else 'OFF' }}"
+      payload_on: 'ON'
+      payload_off: 'OFF'
+      availability_topic: ugreen-nas/nas/availability
+      device_class: problem

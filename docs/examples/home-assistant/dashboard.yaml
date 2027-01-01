@@ -1,0 +1,288 @@
+# UGREEN NAS Control: dashboard for Home Assistant (see docs/home-assistant.md). Labels are German; change them freely.
+# Use: open a dashboard, edit (pencil), three dots, raw configuration editor, replace everything.
+# Or paste the part from "- title: NAS" under "views:" of an existing dashboard.
+# Needs the sensors of mqtt-sensors.yaml (entity ids sensor.ugreen_*, binary_sensor.ugreen_*).
+# Only built-in cards, nothing from HACS.
+title: UGREEN NAS
+views:
+  - title: NAS
+    path: nas
+    icon: mdi:nas
+    cards:
+      - type: entities
+        title: UGREEN NAS
+        show_header_toggle: false
+        entities:
+          - entity: binary_sensor.ugreen_online
+            name: Erreichbar
+          - entity: sensor.ugreen_model
+            name: Modell
+          - entity: sensor.ugreen_unraid
+            name: Unraid
+          - entity: sensor.ugreen_uptime
+            name: Laufzeit
+          - entity: sensor.ugreen_fan_mode
+            name: Lüftermodus
+          - entity: binary_sensor.ugreen_fan_control
+            name: Lüftersteuerung des Plugins
+          - entity: sensor.ugreen_bays_standby
+            name: Platten im Standby
+
+      - type: conditional
+        conditions:
+          - entity: binary_sensor.ugreen_alarm
+            state: 'on'
+        card:
+          type: markdown
+          title: Alarme
+          content: >-
+            {% for t in state_attr('sensor.ugreen_alarms', 'texte') or [] %}
+            - ⚠️ {{ t }}
+            {% endfor %}
+
+      - type: horizontal-stack
+        cards:
+          - type: gauge
+            entity: sensor.ugreen_cpu_usage
+            name: CPU
+            min: 0
+            max: 100
+            severity:
+              green: 0
+              yellow: 70
+              red: 90
+          - type: gauge
+            entity: sensor.ugreen_ram_used
+            name: RAM
+            min: 0
+            max: 100
+            severity:
+              green: 0
+              yellow: 80
+              red: 92
+          - type: gauge
+            entity: sensor.ugreen_cpu_temperature
+            name: CPU Temperatur
+            min: 20
+            max: 100
+            needle: true
+            severity:
+              green: 20
+              yellow: 70
+              red: 85
+
+      - type: horizontal-stack
+        cards:
+          - type: gauge
+            entity: sensor.ugreen_array_used
+            name: Array belegt
+            min: 0
+            max: 100
+            severity:
+              green: 0
+              yellow: 80
+              red: 92
+          - type: gauge
+            entity: sensor.ugreen_pool_1_used
+            name: Pool belegt
+            min: 0
+            max: 100
+            severity:
+              green: 0
+              yellow: 80
+              red: 92
+
+      - type: entities
+        title: Kühlung
+        show_header_toggle: false
+        entities:
+          - entity: sensor.ugreen_fan_cpu_rpm
+            name: CPU-Lüfter
+          - entity: sensor.ugreen_fan_cpu_percent
+            name: CPU-Lüfter Leistung
+          - entity: sensor.ugreen_fan_case_rpm
+            name: Gehäuselüfter
+          - entity: sensor.ugreen_fan_case_percent
+            name: Gehäuselüfter Leistung
+          - type: divider
+          - entity: sensor.ugreen_cpu_temperature
+            name: CPU
+          - entity: sensor.ugreen_board_temperature
+            name: Mainboard
+          - entity: sensor.ugreen_case_temperature
+            name: Gehäuse
+
+      - type: markdown
+        title: Schächte
+        content: >-
+          | Schacht | Rolle | Platte | Typ | Status | Temperatur |
+
+          |:--|:--|:--|:--|:--|--:|
+
+          {% for n in range(1, 7) -%}
+          {% set e = 'sensor.ugreen_bay_' ~ n -%}
+          {% set t = states(e) -%}
+          | {{ n }} | {{ state_attr(e, 'rolle') or '–' }} | {{ state_attr(e, 'modell') or '–' }} | {{ state_attr(e, 'typ') or '–' }} | {{ ('💤 Standby' if state_attr(e, 'status') == 'Standby' else state_attr(e, 'status')) or '–' }} | {{ (t ~ ' °C') if t not in ['unknown', 'unavailable', 'None', ''] else '–' }} |
+
+          {% endfor %}
+
+      - type: entities
+        title: Platten-Status
+        show_header_toggle: false
+        entities:
+          - entity: sensor.ugreen_bay_1_status
+            name: Schacht 1
+          - entity: sensor.ugreen_bay_2_status
+            name: Schacht 2
+          - entity: sensor.ugreen_bay_3_status
+            name: Schacht 3
+          - entity: sensor.ugreen_bay_4_status
+            name: Schacht 4
+          - entity: sensor.ugreen_bay_5_status
+            name: Schacht 5
+          - entity: sensor.ugreen_bay_6_status
+            name: Schacht 6
+
+      - type: markdown
+        title: NVMe (M.2)
+        content: >-
+          | Platz | Name | Temperatur |
+
+          |:--|:--|--:|
+
+          {% for n in range(1, 5) -%}
+          {% set e = 'sensor.ugreen_nvme_' ~ n -%}
+          {% set t = states(e) -%}
+          {% if state_attr(e, 'slot') -%}
+          | {{ state_attr(e, 'slot') }} | {{ state_attr(e, 'name') }} | {{ (t ~ ' °C') if t not in ['unknown', 'unavailable', 'None', ''] else '–' }} |
+
+          {% endif -%}
+          {% endfor %}
+
+      - type: entities
+        title: Prozessor und Speicher
+        show_header_toggle: false
+        entities:
+          - entity: sensor.ugreen_cpu_usage
+            name: CPU-Auslastung
+          - entity: sensor.ugreen_cpu_frequency
+            name: CPU-Takt
+          - entity: sensor.ugreen_load_1m
+            name: Load 1 Minute
+          - entity: sensor.ugreen_load_5m
+            name: Load 5 Minuten
+          - entity: sensor.ugreen_load_15m
+            name: Load 15 Minuten
+          - type: divider
+          - entity: sensor.ugreen_ram_used
+            name: RAM belegt
+          - entity: sensor.ugreen_ram_free
+            name: RAM frei
+          - entity: sensor.ugreen_ram_total
+            name: RAM gesamt
+          - entity: sensor.ugreen_swap_used
+            name: Swap belegt
+
+      - type: markdown
+        title: CPU-Kerne
+        content: >-
+          {% set p = state_attr('sensor.ugreen_cpu_usage', 'kerne') or [] -%}
+          {% set f = state_attr('sensor.ugreen_cpu_usage', 'kerne_mhz') or [] -%}
+          | Kern | Auslastung | Takt |
+
+          |:--|--:|--:|
+
+          {% for v in p -%}
+          | {{ loop.index0 }} | {{ (v ~ ' %') if v is not none else '–' }} | {{ (f[loop.index0] ~ ' MHz') if f | length > loop.index0 and f[loop.index0] is not none else '–' }} |
+
+          {% endfor %}
+
+      - type: markdown
+        title: Speicher
+        content: >-
+          {% set d = state_attr('sensor.ugreen_array_used', 'platten') or [] -%}
+          {% if d | length > 0 -%}
+          | Platte | belegt | frei |
+
+          |:--|--:|--:|
+
+          {% for x in d -%}
+          | {{ x.name }} | {{ ((x.used_bytes / x.size_bytes * 100) | round(0) | int) if x.size_bytes else '–' }} % | {{ (x.free_bytes / 1e12) | round(2) }} TB |
+
+          {% endfor -%}
+          {% else -%}
+          Keine Array-Daten.
+          {% endif %}
+
+          Parity-Aktion: {{ state_attr('sensor.ugreen_parity_progress', 'aktion') or '–' }} ({{ states('sensor.ugreen_parity_progress') }} %)
+
+      - type: entities
+        title: Netzwerk
+        show_header_toggle: false
+        entities:
+          - entity: sensor.ugreen_lan_1_link_speed
+            name: LAN 1 Verbindung
+          - entity: sensor.ugreen_lan_1_download
+            name: LAN 1 Download
+          - entity: sensor.ugreen_lan_1_upload
+            name: LAN 1 Upload
+          - type: divider
+          - entity: sensor.ugreen_lan_2_link_speed
+            name: LAN 2 Verbindung
+          - entity: sensor.ugreen_lan_2_download
+            name: LAN 2 Download
+          - entity: sensor.ugreen_lan_2_upload
+            name: LAN 2 Upload
+
+      - type: history-graph
+        title: Auslastung und Load
+        hours_to_show: 6
+        entities:
+          - entity: sensor.ugreen_cpu_usage
+            name: CPU %
+          - entity: sensor.ugreen_ram_used
+            name: RAM %
+          - entity: sensor.ugreen_load_1m
+            name: Load 1m
+
+      - type: history-graph
+        title: Temperaturen
+        hours_to_show: 12
+        entities:
+          - entity: sensor.ugreen_cpu_temperature
+            name: CPU
+          - entity: sensor.ugreen_case_temperature
+            name: Gehäuse
+          - entity: sensor.ugreen_nvme_1
+            name: NVMe 1
+          - entity: sensor.ugreen_bay_1
+            name: Schacht 1
+          - entity: sensor.ugreen_bay_2
+            name: Schacht 2
+
+      - type: history-graph
+        title: Lüfter
+        hours_to_show: 12
+        entities:
+          - entity: sensor.ugreen_fan_cpu_rpm
+            name: CPU-Lüfter
+          - entity: sensor.ugreen_fan_case_rpm
+            name: Gehäuselüfter
+
+      - type: history-graph
+        title: Netzwerk (Mbit/s)
+        hours_to_show: 6
+        entities:
+          - entity: sensor.ugreen_lan_1_download
+            name: LAN 1 Download
+          - entity: sensor.ugreen_lan_1_upload
+            name: LAN 1 Upload
+
+      - type: entities
+        title: Meldungen und Updates
+        show_header_toggle: false
+        entities:
+          - entity: sensor.ugreen_notifications
+            name: Ungelesene Unraid-Meldungen
+          - entity: sensor.ugreen_updates
+            name: Verfügbare Updates

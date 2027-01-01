@@ -53,6 +53,8 @@ Below `ugreen-nas/<name>/`, payloads are JSON:
 
 `system` in `state` holds what `top`, `uptime` and `free` show: `cpu_pct` (all logical CPUs together, in %), `cores` (one entry per logical CPU in order: `pct` and `mhz`, its current frequency), `cpu_mhz` (mean of the cores' frequencies), `load` (1, 5 and 15 minutes), `mem` and `swap` (`total`, `available`, `used` in bytes and `used_pct`; `used` is total minus `MemAvailable`, so reclaimable cache counts as free; `swap` is `null` without swap). A utilisation compares two states, so `cpu_pct` and every `pct` are `null` in the first state after the publisher starts; a frequency is `null` where the kernel reports none (a virtual machine).
 
+A worked Home Assistant setup, with sensors for these fields and a dashboard, is in [Home Assistant](home-assistant.md).
+
 `updates` reads what Unraid wrote itself: the fresh `.plg` copies in `/tmp/plugins`, the container status in `/var/lib/docker/unraid-update-status.json` and the OS check in `/tmp/unraidcheck/result.json`. It checks and downloads nothing.
 
 Alarms carry a `code` (`cpu_hot`, `cpu_unreadable`, `disk_hot`, `nvme_hot`, `fan_stalled`) for a display to translate. They use the limits the fan daemon uses, so they also show while the daemon is not running.
