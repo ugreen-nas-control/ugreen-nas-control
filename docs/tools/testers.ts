@@ -42,6 +42,7 @@ export const TESTERS: { login: string; did: string }[] = [
     { login: 'kenchiichi', did: 'DXP6800 Pro: model report with the raw watchdog registers, the watchdog fix test and the reset-button test (#405)' },
     { login: 'Adnouf', did: 'DXP4800 GT: model report on a second box with a newer BIOS and kernel (#406)' },
     { login: 'Morpho-54', did: 'DXP2800 SUB2: model report and armed watchdog readback (#433)' },
+    { login: 'stevenkeller1', did: 'DXP4800 Pro: MQTT CPU and RAM telemetry request (#475)' },
     { login: 'alextprice', did: 'DXP6800 Pro: unassigned-drive temperature request with a sensors.d workaround (#434)' },
     { login: 'titandrive', did: 'DXP4800 Plus model report and out-of-sync standby LED pulses (#441, #442)' },
     { login: 'coen-vs', did: 'DXP4800 Plus fan probe, case and sensor confirmation, and BIOS power-loss recovery test (#440)' },
